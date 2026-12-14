@@ -1,0 +1,10 @@
+# Secrets : ne jamais publier
+.env
+config/
+client_secret*.json
+token*.json
+
+# Fichiers générés
+output/
+__pycache__/
+*.pyc

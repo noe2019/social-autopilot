@@ -1,0 +1,56 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Vérifie la configuration sans rien publier :
+  python tools/check_setup.py
+Lit le fichier .env (et config/token.json pour YouTube).
+"""
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from autopilot import config, content, instagram, youtube  # noqa: E402
+
+ok = True
+
+
+def line(status, what, detail=""):
+    global ok
+    ok &= status is not False
+    mark = {True: "✓", False: "✗", None: "–"}[status]
+    print(f" {mark} {what}" + (f" : {detail}" if detail else ""))
+
+
+print("Vérification de la configuration\n")
+if config.GEMINI_API_KEY:
+    try:
+        line(True, "Gemini", content.pick_gemini_model())
+    except Exception as e:
+        line(False, "Gemini", e)
+else:
+    line(None, "Gemini", "pas de clé → banque hors-ligne (contenu répétitif)")
+
+if youtube.is_configured():
+    try:
+        youtube._service()
+        line(True, "YouTube", "jeton valide")
+    except Exception as e:
+        line(False, "YouTube", e)
+else:
+    line(None, "YouTube", "pas de jeton → pas d'upload")
+
+if instagram.is_configured():
+    try:
+        line(True, "Instagram", "@" + str(instagram.account_name()))
+    except Exception as e:
+        line(False, "Instagram", e)
+else:
+    line(None, "Instagram", "IG_USER_ID / IG_ACCESS_TOKEN absents → pas de publication")
+
+if not ok:
+    print("\nCorrige les points marqués ✗.")
+elif not (youtube.is_configured() or instagram.is_configured()):
+    print("\nAucune plateforme configurée : rien ne sera publié (voir README, étapes 3 et 4).")
+else:
+    print("\nTout ce qui est configuré fonctionne (les points « – » sont désactivés).")
+sys.exit(0 if ok else 1)

@@ -1,0 +1,88 @@
+name: Publication quotidienne
+
+on:
+  schedule:
+    # 11h30 UTC = 6h30 à Toronto en hiver (7h30 en été). GitHub peut décaler de quelques minutes.
+    - cron: "30 11 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Simulation : générer les vidéos sans rien publier"
+        type: boolean
+        default: true
+      force:
+        description: "Republier même si le jour est déjà fait"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Installer ffmpeg et les polices
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-liberation
+
+      - name: Installer les dépendances Python
+        run: pip install -r requirements.txt
+
+      - name: Générer et publier
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          YT_TOKEN_JSON: ${{ secrets.YT_TOKEN_JSON }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          # Réglages facultatifs (Settings > Secrets and variables > Actions > Variables)
+          LANGS: ${{ vars.LANGS }}
+          THEMES: ${{ vars.THEMES }}
+          YT_PRIVACY: ${{ vars.YT_PRIVACY }}
+          IG_LANG: ${{ vars.IG_LANG }}
+          IG_AUTO_REEL: ${{ vars.IG_AUTO_REEL }}
+          ENABLE_YOUTUBE: ${{ vars.ENABLE_YOUTUBE }}
+          ENABLE_INSTAGRAM: ${{ vars.ENABLE_INSTAGRAM }}
+          TTS_VOICE_EN: ${{ vars.TTS_VOICE_EN }}
+          TTS_VOICE_FR: ${{ vars.TTS_VOICE_FR }}
+          BRAND_HANDLE: ${{ vars.BRAND_HANDLE }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          META_API_VERSION: ${{ vars.META_API_VERSION }}
+        run: |
+          ARGS=""
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.dry_run }}" = "true" ]; then ARGS="$ARGS --dry-run"; fi
+          if [ "${{ inputs.force }}" = "true" ]; then ARGS="$ARGS --force"; fi
+          python -m autopilot.main $ARGS
+
+      - name: Garder les vidéos 7 jours (onglet Artifacts du run)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: videos-${{ github.run_id }}
+          path: |
+            output/*.mp4
+            output/*.txt
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Enregistrer l'historique
+        if: always()
+        run: |
+          git config user.name "social-autopilot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/history.json data/posts.csv
+          git diff --cached --quiet || (git commit -m "Publication du $(TZ=America/Toronto date +%F)" && git push)
