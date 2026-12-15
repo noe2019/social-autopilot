@@ -13,6 +13,7 @@ Chaque langue : title, hook, hacks[{n, tool, tip}], cta, description, tags,
 import json
 import random
 import re
+import time
 
 import requests
 
@@ -40,10 +41,15 @@ def _version_key(name):
 
 
 def pick_gemini_model():
-    """Choisit automatiquement le modèle « flash » stable le plus récent
-    (les noms de modèles changent souvent ; GEMINI_MODEL permet d'imposer)."""
+    """Modèle principal (utilisé par tools/check_setup.py)."""
+    return pick_gemini_models()[0]
+
+
+def pick_gemini_models():
+    """Modèles « flash » stables, du plus récent au plus ancien
+    (les noms changent souvent ; GEMINI_MODEL permet d'imposer le premier)."""
     if config.GEMINI_MODEL:
-        return config.GEMINI_MODEL
+        return [config.GEMINI_MODEL]
     r = requests.get(f"{GEMINI_BASE}/models", params={"pageSize": 200},
                      headers={"x-goog-api-key": config.GEMINI_API_KEY}, timeout=30)
     if r.status_code >= 400:
@@ -66,7 +72,7 @@ def pick_gemini_model():
     stable = [m for m in models if "preview" not in m] or models
     # préfère « flash » à « flash-lite » à version égale (meilleure qualité, 2 appels/jour)
     stable.sort(key=lambda n: (_version_key(n), "lite" not in n), reverse=True)
-    return stable[0]
+    return stable[:3]
 
 
 PROMPT = """You write scripts for a daily 25-35 second YouTube Short / Instagram Reel.
@@ -92,13 +98,16 @@ Return JSON only, with this exact shape:
 }}"""
 
 
-def _gemini_generate(theme, history):
+class Busy(Exception):
+    """Modèle saturé ou quota momentané (429 / 500 / 503) : réessayer."""
+
+
+def _gemini_generate(theme, history, model):
     recent = []
     for h in history[-21:]:
         for hk in h.get("hacks", []):
             recent.append(f"{hk.get('tool')}: {hk.get('tip')}")
     avoid = "; ".join(recent[-40:]) or "(none)"
-    model = pick_gemini_model()
     print(f"   IA : Gemini ({model})")
     body = {
         "contents": [{"role": "user", "parts": [{"text": PROMPT.format(theme=theme, avoid=avoid)}]}],
@@ -108,6 +117,12 @@ def _gemini_generate(theme, history):
                       headers={"x-goog-api-key": config.GEMINI_API_KEY,
                                "Content-Type": "application/json"},
                       json=body, timeout=90)
+    if r.status_code in (429, 500, 503):
+        try:
+            msg = r.json().get("error", {}).get("message", "")
+        except Exception:
+            msg = r.text
+        raise Busy(f"Gemini {r.status_code} : {msg[:160]}")
     if r.status_code >= 400:
         raise RuntimeError(f"Gemini {r.status_code}: {r.text[:300]}")
     parts = r.json()["candidates"][0]["content"]["parts"]
@@ -181,20 +196,41 @@ def _finalize(per_lang, theme):
     return per_lang
 
 
+def _mask(e):
+    note = str(e)
+    if config.GEMINI_API_KEY:
+        note = note.replace(config.GEMINI_API_KEY, "***")
+    return re.sub(r"AIza[0-9A-Za-z_-]+", "***", note)[:240]
+
+
 def make_content(theme, history, seed=None):
     seed = seed if seed is not None else random.randint(0, 10**9)
     note = "pas de secret GEMINI_API_KEY"
     if config.GEMINI_API_KEY:
-        for attempt in (1, 2):
-            try:
-                raw, model = _gemini_generate(theme, history)
-                per_lang = _validate(raw)
-                return {"theme": theme, "source": f"gemini:{model}",
-                        **_finalize(per_lang, theme)}
-            except Exception as e:
-                note = str(e).replace(config.GEMINI_API_KEY, "***")
-                note = re.sub(r"AIza[0-9A-Za-z_-]+", "***", note)[:240]
-                print(f"   ⚠ Gemini (essai {attempt}) : {note}")
+        try:
+            models = pick_gemini_models()
+        except Exception as e:
+            models = []
+            note = _mask(e)
+            print(f"   ⚠ Gemini : {note}")
+        for model in models:
+            for attempt in range(1, 4):
+                try:
+                    raw, _ = _gemini_generate(theme, history, model)
+                    per_lang = _validate(raw)
+                    return {"theme": theme, "source": f"gemini:{model}",
+                            **_finalize(per_lang, theme)}
+                except Busy as e:
+                    note = _mask(e)
+                    print(f"   ⚠ {model} saturé (essai {attempt}/3) : {note}")
+                    if attempt < 3:
+                        time.sleep(20 * attempt)
+                except Exception as e:
+                    note = _mask(e)
+                    print(f"   ⚠ {model} (essai {attempt}/3) : {note}")
+                    if attempt >= 2:
+                        break
+            print(f"   → {model} abandonné, modèle suivant")
         print("   → repli sur la banque hors-ligne")
     else:
         print("   IA : pas de GEMINI_API_KEY → banque hors-ligne")
