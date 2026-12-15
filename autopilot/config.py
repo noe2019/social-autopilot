@@ -63,7 +63,7 @@ IG_USER_ID = env("IG_USER_ID")
 IG_ACCESS_TOKEN = env("IG_ACCESS_TOKEN")
 IG_LANG = env("IG_LANG", "fr")              # langue de la vidéo publiée en Reel
 IG_API_HOST = env("IG_API_HOST", "graph.facebook.com")
-META_API_VERSION = env("META_API_VERSION", "v21.0")
+META_API_VERSION = env("META_API_VERSION", "v27.0")
 # "auto" : Reel automatique sauf si un post manuel est prévu ce jour-là dans data/posts.csv
 # "always" : Reel automatique en plus du post manuel ; "never" : seulement les posts manuels
 IG_AUTO_REEL = env("IG_AUTO_REEL", "auto").lower()
