@@ -178,6 +178,7 @@ def _finalize(per_lang, theme):
 
 def make_content(theme, history, seed=None):
     seed = seed if seed is not None else random.randint(0, 10**9)
+    note = "pas de secret GEMINI_API_KEY"
     if config.GEMINI_API_KEY:
         for attempt in (1, 2):
             try:
@@ -186,11 +187,13 @@ def make_content(theme, history, seed=None):
                 return {"theme": theme, "source": f"gemini:{model}",
                         **_finalize(per_lang, theme)}
             except Exception as e:
-                print(f"   ⚠ Gemini (essai {attempt}) : {e}")
+                note = re.sub(r"AIza[0-9A-Za-z_-]+", "***", str(e))[:240]
+                print(f"   ⚠ Gemini (essai {attempt}) : {note}")
         print("   → repli sur la banque hors-ligne")
     else:
         print("   IA : pas de GEMINI_API_KEY → banque hors-ligne")
-    return {"theme": theme, "source": "bank", **_finalize(_bank_generate(theme, seed), theme)}
+    return {"theme": theme, "source": f"bank (Gemini non utilisé : {note})",
+            **_finalize(_bank_generate(theme, seed), theme)}
 
 
 def segments_for(d, lang):
