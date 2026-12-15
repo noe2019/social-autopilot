@@ -1,1 +1,26 @@
-[]
+[
+  {
+    "date": "2026-12-15",
+    "theme": "sales",
+    "source": "en = gemini:gemini-3.6-flash · fr = gemini:gemini-3.8-flash",
+    "tool": {
+      "en": "ChatGPT",
+      "fr": "ChatGPT"
+    },
+    "titles": {
+      "en": "Automate Sales Follow-Up Emails with ChatGPT #Shorts",
+      "fr": "Relancer un prospect silencieux sans insister #Shorts"
+    },
+    "voice": {
+      "en": "Edge TTS en-US-AndrewMultilingualNeural",
+      "fr": "Edge TTS fr-CA-SylvieNeural"
+    },
+    "youtube": {},
+    "instagram": "17901325776682686",
+    "errors": [
+      "YouTube [en] : <HttpError 401 when requesting None returned \"Unauthorized\". Details: \"[{'message': 'Unauthorized', 'domain': 'youtube.header', 'reason': 'youtubeSignupRequired', 'location': 'Authorization', 'locationType': 'header'}]\">",
+      "YouTube [fr] : <HttpError 401 when requesting None returned \"Unauthorized\". Details: \"[{'message': 'Unauthorized', 'domain': 'youtube.header', 'reason': 'youtubeSignupRequired', 'location': 'Authorization', 'locationType': 'header'}]\">"
+    ],
+    "ok": false
+  }
+]
