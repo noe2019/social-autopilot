@@ -38,8 +38,11 @@ Chaque matin, vers 6 h 30 (heure de Toronto), GitHub Actions lance le pipeline :
    Google affichera « application non validée » : c'est normal, clique sur *Paramètres avancés > Continuer*.
 3. *Identifiants > Créer > ID client OAuth > Application de bureau*. Télécharge le JSON et enregistre-le sous `config/client_secret.json` dans ce dossier, sur ton ordinateur.
 4. Sur ton ordinateur :
+   Dans Anaconda Prompt, crée un environnement dédié (pour ne pas toucher à tes autres projets) :
    ```
-   pip install -r requirements.txt
+   conda create -n autopilot python=3.12 -y
+   conda activate autopilot
+   python -m pip install -r requirements.txt
    python tools/get_youtube_token.py
    ```
    Le script affiche un JSON. Copie-le en entier pour le secret `YT_TOKEN_JSON`.
@@ -92,7 +95,7 @@ Facultatif, dans l'onglet **Variables** du même écran :
 - **Heure de publication** : ligne `cron` dans `.github/workflows/daily.yml`, en heure UTC. `30 11 * * *` correspond à 6 h 30 l'hiver et 7 h 30 l'été à Toronto.
 - **Imposer un thème** : crée `data/calendar.csv` avec les colonnes `date,theme` (par exemple `2027-01-10,jobsearch`).
 - **Posts Instagram manuels** (images, carrousels) : `data/posts.csv`, comme dans l'outil d'origine. Seules les lignes avec de vraies URL `https://` publiques sont publiées, les autres sont ignorées.
-- **Vérifier la config en local** : copie `.env.example` en `.env`, remplis-le, puis lance `python tools/check_setup.py`.
+- **Vérifier la config en local** (après `conda activate autopilot`) : copie `.env.example` en `.env`, remplis-le, puis lance `python tools/check_setup.py`.
 - **Générer une vidéo en local sans publier** : `python -m autopilot.main --dry-run` (il faut ffmpeg).
 - **Pause** : *Actions > Publication quotidienne > ⋯ > Disable workflow*.
 
