@@ -57,10 +57,13 @@ def summary(lines):
 
 def run(date, dry_run=False, force=False):
     history = load_history()
-    done = [h for h in history if h.get("date") == date.isoformat() and h.get("ok")]
-    if done and not force and not dry_run:
+    prev = next((h for h in reversed(history) if h.get("date") == date.isoformat()), None)
+    if prev and prev.get("ok") and not force and not dry_run:
         print(f"Déjà publié pour {date} (utilise --force pour refaire).")
         return True
+    # Ce qui a déjà réussi ce jour-là n'est pas republié (évite les doublons)
+    done_ig = prev.get("instagram") if (prev and not force) else None
+    done_yt = dict(prev.get("youtube") or {}) if (prev and not force) else {}
 
     theme = pick_theme(date)
     print(f"=== Social Autopilot — {date} — thème : {theme} {'(DRY-RUN)' if dry_run else ''} ===")
@@ -98,6 +101,10 @@ def run(date, dry_run=False, force=False):
         if not youtube.is_configured():
             entry["errors"].append("YouTube : secret YT_TOKEN_JSON manquant")
         for lang, mp4 in videos.items():
+            if lang in done_yt:
+                entry["youtube"][lang] = done_yt[lang]
+                print(f"   YouTube [{lang}] déjà publié aujourd'hui → ignoré")
+                continue
             if not youtube.is_configured():
                 break
             d = pack[lang]
@@ -108,7 +115,10 @@ def run(date, dry_run=False, force=False):
                 print(f"   ✗ YouTube [{lang}] : {e}")
 
     # 3) Instagram
-    if not dry_run and config.ENABLE_INSTAGRAM:
+    if not dry_run and config.ENABLE_INSTAGRAM and done_ig:
+        entry["instagram"] = done_ig
+        print("   Instagram déjà publié aujourd'hui → ignoré")
+    elif not dry_run and config.ENABLE_INSTAGRAM:
         if not instagram.is_configured():
             entry["errors"].append("Instagram : secrets IG_USER_ID / IG_ACCESS_TOKEN manquants")
         else:
