@@ -28,11 +28,13 @@ def _elevenlabs(text, lang, out_path):
         f.write(r.content)
 
 
-def _edge(text, lang, out_path):
-    import edge_tts
-    edge_tts.Communicate(text, config.TTS_VOICE[lang], rate=config.TTS_RATE).save_sync(out_path)
-    if not os.path.exists(out_path) or os.path.getsize(out_path) < 1000:
-        raise RuntimeError("Edge TTS : audio vide")
+def _edge_voice(voice):
+    def fn(text, lang, out_path):
+        import edge_tts
+        edge_tts.Communicate(text, voice, rate=config.TTS_RATE).save_sync(out_path)
+        if not os.path.exists(out_path) or os.path.getsize(out_path) < 1000:
+            raise RuntimeError(f"Edge TTS ({voice}) : audio vide")
+    return fn
 
 
 def _gtts(text, lang, out_path):
@@ -40,11 +42,15 @@ def _gtts(text, lang, out_path):
     gTTS(text=text, lang=lang).save(out_path)
 
 
-def _engines():
+def _engines(lang="en"):
     engines = []
     if config.ELEVENLABS_API_KEY:
         engines.append(("ElevenLabs", _elevenlabs))
-    engines += [("Edge TTS", _edge), ("gTTS", _gtts)]
+    voices = [config.TTS_VOICE[lang]]
+    if config.TTS_BACKUP[lang] not in voices:
+        voices.append(config.TTS_BACKUP[lang])
+    engines += [(f"Edge TTS {v}", _edge_voice(v)) for v in voices]
+    engines.append(("gTTS (voix de secours, robotique)", _gtts))
     return engines
 
 
@@ -59,7 +65,7 @@ def synthesize_segments(texts, lang, workdir):
     """Synthétise chaque texte, ajoute une courte pause, concatène.
     Renvoie (chemin_audio_final, [durées par segment], moteur_utilisé)."""
     os.makedirs(workdir, exist_ok=True)
-    engines = _engines()
+    engines = _engines(lang)
     used = None
     wavs, durs = [], []
     for i, text in enumerate(texts):

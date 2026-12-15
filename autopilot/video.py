@@ -40,7 +40,7 @@ def _ts(t):
 
 
 def _esc(text):
-    return text.replace("\n", " ").replace("{", "(").replace("}", ")")
+    return text.replace("\n", " ")
 
 
 def build_ass(segments, durations, out_path):
@@ -55,8 +55,8 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Pop,{f},78,&H00FFFFFF,&H000000FF,&H00201010,&H64000000,-1,0,0,0,100,100,0,0,1,6,3,5,110,110,80,1
-Style: Accent,{f},88,&H0066E0FF,&H000000FF,&H00201010,&H64000000,-1,0,0,0,100,100,0,0,1,7,3,5,110,110,80,1
+Style: Pop,{f},64,&H00FFFFFF,&H000000FF,&H00201010,&H64000000,-1,0,0,0,100,100,0,0,1,6,3,5,110,110,80,1
+Style: Accent,{f},80,&H0066E0FF,&H000000FF,&H00201010,&H64000000,-1,0,0,0,100,100,0,0,1,7,3,5,110,110,80,1
 Style: Tool,{f},112,&H0080FF5C,&H000000FF,&H00201010,&H64000000,-1,0,0,0,100,100,0,0,1,8,3,5,110,110,80,1
 Style: Handle,{f},46,&H00FFFFFF,&H000000FF,&H00201010,&H64000000,-1,0,0,0,100,100,0,0,1,3,0,2,60,60,150,1
 
@@ -69,7 +69,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                       f"{{\\fad(100,60)}}{_esc(shown)}")
         t += d
     if config.BRAND_HANDLE:
-        events.append(f"Dialogue: 1,{_ts(0)},{_ts(t)},Handle,,0,0,0,,{_esc(config.BRAND_HANDLE)}")
+        events.append(f"Dialogue: 1,{_ts(0)},{_ts(t)},Handle,,0,0,0,,{_esc(config.BRAND_HANDLE).replace('{', '(').replace('}', ')')}")
     with open(out_path, "w", encoding="utf-8") as fh:
         fh.write(header + "\n".join(events) + "\n")
     return out_path

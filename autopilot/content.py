@@ -2,13 +2,17 @@
 """
 Génération du contenu du jour (texte)
 =====================================
-1. Gemini (palier gratuit) écrit un nouveau script EN + FR avec les mêmes hacks,
-   en évitant les outils/astuces déjà publiés récemment.
+Format : UN cas concret par vidéo, pour professionnels et entrepreneurs.
+  accroche (le problème) → l'outil → 3 étapes précises → le résultat → appel à l'action
+
+1. Gemini (palier gratuit) rédige chaque langue SÉPARÉMENT, directement dans
+   cette langue (pas de traduction), en évitant ce qui a déjà été publié.
+   Le français est contrôlé : un texte mélangé d'anglais est refusé et réécrit.
 2. Si l'IA est absente ou échoue, repli sur la banque hors-ligne (bank.py).
 
-Sortie : {"en": {...}, "fr": {...}, "theme": str, "source": "gemini"|"bank"}
-Chaque langue : title, hook, hacks[{n, tool, tip}], cta, description, tags,
-                ig_caption, hashtags
+Sortie : {"theme", "source", "en": {...}, "fr": {...}}
+Chaque langue : title, hook, tool, steps[{n, label, say}], result, cta,
+                ig_caption, hashtags, description, tags, source
 """
 import json
 import random
@@ -22,14 +26,16 @@ from . import bank
 
 GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta"
 
-THEME_LABELS = {
-    "study": ("Study", "Réviser"), "writing": ("Writing", "Écrire"),
-    "research": ("Research", "Recherche"), "organization": ("Organization", "Organisation"),
-    "coding": ("Coding", "Code"), "jobsearch": ("Job Search", "Recherche d'emploi"),
-    "focus": ("Focus", "Concentration"),
+THEMES = {
+    "email": ("managing email and client replies", "gérer ses courriels et ses réponses clients"),
+    "meetings": ("meetings: preparing, note-taking and follow-up", "les réunions : préparation, notes et suivi"),
+    "writing": ("business writing: proposals, posts, reports", "la rédaction pro : offres, posts, rapports"),
+    "research": ("market watch and research", "la veille et la recherche d'informations"),
+    "planning": ("planning the week and prioritising", "planifier sa semaine et prioriser"),
+    "sales": ("prospecting and sales follow-up", "la prospection et le suivi commercial"),
+    "automation": ("automating repetitive admin tasks", "automatiser les tâches administratives répétitives"),
+    "data": ("spreadsheets, numbers and reporting", "les tableurs, les chiffres et le reporting"),
 }
-
-YT_TAGS = bank.TAGS
 
 
 # --------------------------------------------------------------------------- #
@@ -70,48 +76,88 @@ def pick_gemini_models():
     if not models:
         raise RuntimeError("Aucun modèle Gemini « flash » disponible pour cette clé.")
     stable = [m for m in models if "preview" not in m] or models
-    # préfère « flash » à « flash-lite » à version égale (meilleure qualité, 2 appels/jour)
     stable.sort(key=lambda n: (_version_key(n), "lite" not in n), reverse=True)
     return stable[:3]
 
 
-PROMPT = """You write scripts for a daily 25-35 second YouTube Short / Instagram Reel.
-Channel niche: practical day-to-day productivity hacks using AI tools, for university students and freshers (first job).
-Today's theme: {theme}.
+PROMPT_EN = """You write the script of a 35-45 second YouTube Short / Instagram Reel.
+Channel: one concrete, ready-to-use AI workflow per day for professionals, freelancers and entrepreneurs.
+Today's topic: {topic}.
 
-Write exactly 3 hacks. Rules:
-- Use only real, widely available tools and only features they really have (no invented features, prices or statistics).
-- Each tip is concrete and actionable in under 20 words, starting with a verb.
-- Do NOT reuse any of these recently published tool+tip combos: {avoid}
-- Vary the tools: at most one of ChatGPT / Claude / Gemini in the same video.
-- Tone: energetic, friendly, second person ("you" / "tu"). No emojis in hook, tips or cta.
-- The French version uses the same 3 hacks, natural French (tutoiement), not a literal translation.
+Pick ONE real work situation and ONE real tool, then explain exactly how to do it in 3 steps.
+Rules:
+- Real tools only, and only features they really have today. No invented features, prices, numbers or statistics.
+- Each step is a precise action: what to open, click or type. When the step uses a chat AI, give the exact instruction to type, in quotes, under 15 words.
+- No generic advice ("use AI to save time", "be more organised"). A viewer must be able to repeat it right after watching.
+- The hook states a specific, relatable work problem in under 14 words. No clichés like "stop wasting time".
+- The result describes the concrete outcome, without percentages or invented time savings.
+- Tone: direct, confident, friendly, second person. No emojis except in ig_caption.
+- Do NOT reuse a tool + situation already published recently: {avoid}
 
-Return JSON only, with this exact shape:
-{{
-  "en": {{"title": "max 60 chars, no hashtag", "hook": "max 12 words",
-          "hacks": [{{"tool": "...", "tip": "..."}}, {{"tool": "...", "tip": "..."}}, {{"tool": "...", "tip": "..."}}],
-          "cta": "max 14 words, invites to follow and comment",
-          "ig_caption": "2-4 short lines for Instagram, ends with a question, emojis allowed, no hashtags",
-          "hashtags": ["#...", "#...", "#...", "#..."]}},
-  "fr": {{ same keys, in French }}
-}}"""
+Return JSON only:
+{{"title": "max 60 characters, no hashtag",
+  "hook": "max 14 words",
+  "tool": "main tool name",
+  "steps": [{{"label": "max 5 words, shown on screen", "say": "max 28 words, spoken"}}, {{...}}, {{...}}],
+  "result": "max 18 words",
+  "cta": "max 12 words, invites to follow",
+  "ig_caption": "3-5 short lines for Instagram summarising the 3 steps, ends with a question, emojis allowed, no hashtags",
+  "hashtags": ["#...", "#...", "#...", "#..."]}}"""
+
+PROMPT_FR = """Tu écris le script d'un Short YouTube / Reel Instagram de 35 à 45 secondes.
+Chaîne : une méthode IA concrète et prête à l'emploi chaque jour, pour les professionnels, les indépendants et les entrepreneurs.
+Sujet du jour : {topic}.
+
+Choisis UNE situation de travail réelle et UN outil réel, puis explique exactement comment faire en 3 étapes.
+Règles :
+- Uniquement des outils réels et des fonctions qui existent vraiment aujourd'hui. Aucune fonction, aucun prix, aucun chiffre ni statistique inventés.
+- Chaque étape est une action précise : quoi ouvrir, sur quoi cliquer, quoi taper. Quand l'étape utilise une IA conversationnelle, donne la consigne exacte à taper, entre guillemets « », en moins de 15 mots, en français.
+- Pas de conseil générique (« utilise l'IA pour gagner du temps », « organise-toi mieux »). Le spectateur doit pouvoir refaire la méthode juste après la vidéo.
+- L'accroche décrit un problème de travail précis et parlant, en moins de 14 mots. Pas de clichés.
+- Le résultat décrit le bénéfice concret, sans pourcentage ni gain de temps inventé.
+- Ton : direct, assuré, chaleureux, tutoiement. Pas d'émoji sauf dans ig_caption.
+- TOUT le texte est en français correct et naturel. Aucun mot ni aucune phrase en anglais, sauf le nom propre de l'outil. Écris « courriel », « réunion », « consigne », « tableur », « méthode », jamais « email », « meeting », « prompt », « workflow », « tips ».
+- Ne reprends pas un outil + une situation déjà publiés récemment : {avoid}
+
+Réponds uniquement en JSON :
+{{"title": "60 caractères max, sans hashtag",
+  "hook": "14 mots max",
+  "tool": "nom de l'outil principal",
+  "steps": [{{"label": "5 mots max, affiché à l'écran", "say": "28 mots max, lu par la voix"}}, {{...}}, {{...}}],
+  "result": "18 mots max",
+  "cta": "12 mots max, invite à s'abonner",
+  "ig_caption": "3 à 5 lignes courtes pour Instagram qui résument les 3 étapes, finit par une question, émojis permis, sans hashtags",
+  "hashtags": ["#...", "#...", "#...", "#..."]}}"""
+
+# Mots anglais qui ne doivent jamais apparaître dans le texte français
+EN_WORDS = {"the", "and", "your", "you", "with", "this", "that", "for", "from", "then",
+            "click", "meeting", "meetings", "workflow", "workflows", "prompt", "prompts",
+            "email", "emails", "tips", "hack", "hacks", "boost", "team", "check", "follow",
+            "save", "now", "just", "time", "how"}
 
 
 class Busy(Exception):
     """Modèle saturé ou quota momentané (429 / 500 / 503) : réessayer."""
 
 
-def _gemini_generate(theme, history, model):
-    recent = []
-    for h in history[-21:]:
-        for hk in h.get("hacks", []):
-            recent.append(f"{hk.get('tool')}: {hk.get('tip')}")
-    avoid = "; ".join(recent[-40:]) or "(none)"
-    print(f"   IA : Gemini ({model})")
+def _avoid_list(history):
+    seen = []
+    for h in history[-30:]:
+        for lang in ("en", "fr"):
+            tool = (h.get("tool") or {}).get(lang) if isinstance(h.get("tool"), dict) else None
+            title = (h.get("titles") or {}).get(lang)
+            if tool or title:
+                seen.append(f"{tool or '?'} — {title or ''}")
+    return "; ".join(seen[-40:]) or "(none)"
+
+
+def _gemini_generate(theme, lang, history, model):
+    topic = THEMES.get(theme, (theme, theme))[0 if lang == "en" else 1]
+    prompt = (PROMPT_EN if lang == "en" else PROMPT_FR).format(topic=topic, avoid=_avoid_list(history))
+    print(f"   IA [{lang}] : Gemini ({model})")
     body = {
-        "contents": [{"role": "user", "parts": [{"text": PROMPT.format(theme=theme, avoid=avoid)}]}],
-        "generationConfig": {"responseMimeType": "application/json", "temperature": 0.9},
+        "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+        "generationConfig": {"responseMimeType": "application/json", "temperature": 0.8},
     }
     r = requests.post(f"{GEMINI_BASE}/models/{model}:generateContent",
                       headers={"x-goog-api-key": config.GEMINI_API_KEY,
@@ -128,7 +174,7 @@ def _gemini_generate(theme, history, model):
     parts = r.json()["candidates"][0]["content"]["parts"]
     text = "".join(p.get("text", "") for p in parts if not p.get("thought"))
     text = re.sub(r"^```(?:json)?|```$", "", text.strip()).strip()
-    return json.loads(text), model
+    return json.loads(text)
 
 
 def _clean(s, maxlen):
@@ -136,64 +182,45 @@ def _clean(s, maxlen):
     return s[:maxlen].rstrip()
 
 
-def _validate(raw):
-    out = {}
-    for lang in ("en", "fr"):
-        d = raw.get(lang) or {}
-        hacks = d.get("hacks") or []
-        if len(hacks) < 3:
-            raise ValueError(f"{lang}: moins de 3 hacks")
-        hacks = [{"n": i + 1, "tool": _clean(h.get("tool"), 30), "tip": _clean(h.get("tip"), 160)}
-                 for i, h in enumerate(hacks[:3])]
-        if not all(h["tool"] and h["tip"] for h in hacks):
-            raise ValueError(f"{lang}: hack incomplet")
-        tags = [t if t.startswith("#") else f"#{t}" for t in (d.get("hashtags") or [])][:5]
-        out[lang] = {
-            "title": _clean(d.get("title"), 70),
-            "hook": _clean(d.get("hook"), 120),
-            "hacks": hacks,
-            "cta": _clean(d.get("cta"), 140),
-            "ig_caption": str(d.get("ig_caption") or "").strip()[:1500],
-            "hashtags": [re.sub(r"\s+", "", t) for t in tags],
-        }
-        if not (out[lang]["title"] and out[lang]["hook"] and out[lang]["cta"]):
-            raise ValueError(f"{lang}: champ manquant")
+def english_words(text, tool=""):
+    """Mots anglais trouvés dans un texte censé être en français."""
+    t = text.lower()
+    for name in re.split(r"[\s/,]+", tool.lower()):
+        if name:
+            t = t.replace(name, " ")
+    words = set(re.findall(r"[a-zà-ÿ']+", t))
+    return sorted(words & EN_WORDS)
+
+
+def _validate(d, lang):
+    steps = d.get("steps") or []
+    if len(steps) < 3:
+        raise ValueError("moins de 3 étapes")
+    steps = [{"n": i + 1, "label": _clean(s.get("label"), 45), "say": _clean(s.get("say"), 220)}
+             for i, s in enumerate(steps[:3])]
+    if not all(s["label"] and s["say"] for s in steps):
+        raise ValueError("étape incomplète")
+    tags = [t if t.startswith("#") else f"#{t}" for t in (d.get("hashtags") or [])][:5]
+    out = {
+        "title": _clean(d.get("title"), 70),
+        "hook": _clean(d.get("hook"), 140),
+        "tool": _clean(d.get("tool"), 40),
+        "steps": steps,
+        "result": _clean(d.get("result"), 160),
+        "cta": _clean(d.get("cta"), 120),
+        "ig_caption": str(d.get("ig_caption") or "").strip()[:1500],
+        "hashtags": [re.sub(r"\s+", "", t) for t in tags],
+    }
+    for k in ("title", "hook", "tool", "result", "cta"):
+        if not out[k]:
+            raise ValueError(f"champ manquant : {k}")
+    if lang == "fr":
+        texts = [out["title"], out["hook"], out["result"], out["cta"], out["ig_caption"]] + \
+                [s["label"] + " " + s["say"] for s in steps]
+        bad = english_words(" ".join(texts), out["tool"])
+        if bad:
+            raise ValueError(f"texte français mélangé d'anglais : {', '.join(bad)}")
     return out
-
-
-# --------------------------------------------------------------------------- #
-#  Repli hors-ligne
-# --------------------------------------------------------------------------- #
-def _bank_generate(theme, seed):
-    out = {}
-    for lang in ("en", "fr"):
-        s = bank.build_script(theme=theme, lang=lang, seed=seed)  # même graine = mêmes hacks EN/FR
-        caption = "\n".join([s["hook"], ""] +
-                            [f"{h['n']}. {h['tool']} : {h['tip']}" for h in s["hacks"]] +
-                            ["", s["cta"]])
-        tags = (["#productivité", "#étudiant", "#IA", "#astuces"] if lang == "fr"
-                else ["#productivity", "#students", "#AItools", "#studytips"])
-        out[lang] = {"title": s["title"].replace(" #Shorts", ""), "hook": s["hook"],
-                     "hacks": s["hacks"], "cta": s["cta"], "ig_caption": caption,
-                     "hashtags": tags}
-    return out
-
-
-# --------------------------------------------------------------------------- #
-#  Point d'entrée
-# --------------------------------------------------------------------------- #
-def _finalize(per_lang, theme):
-    for lang, d in per_lang.items():
-        label = THEME_LABELS.get(theme, (theme, theme))[0 if lang == "en" else 1]
-        title = d["title"] or (f"3 AI hacks for {label}" if lang == "en" else f"3 hacks IA : {label}")
-        d["title"] = f"{title} #Shorts"[:100]
-        lines = "\n".join(f"{h['n']}. {h['tool']} - {h['tip']}" for h in d["hacks"])
-        base_tags = "#Shorts #productivity #AItools #students" if lang == "en" \
-            else "#Shorts #productivité #IA #étudiants"
-        d["description"] = f"{d['hook']}\n\n{lines}\n\n{d['cta']}\n\n{base_tags}"
-        d["tags"] = YT_TAGS
-        d["theme"], d["lang"] = theme, lang
-    return per_lang
 
 
 def _mask(e):
@@ -203,47 +230,83 @@ def _mask(e):
     return re.sub(r"AIza[0-9A-Za-z_-]+", "***", note)[:240]
 
 
+def _from_gemini(theme, lang, history, models):
+    """Essaie chaque modèle (3 essais si saturé, 2 si réponse invalide)."""
+    note = ""
+    for model in models:
+        for attempt in range(1, 4):
+            try:
+                d = _validate(_gemini_generate(theme, lang, history, model), lang)
+                d["source"] = f"gemini:{model}"
+                return d, ""
+            except Busy as e:
+                note = _mask(e)
+                print(f"   ⚠ {model} saturé (essai {attempt}/3) : {note}")
+                if attempt < 3:
+                    time.sleep(20 * attempt)
+            except Exception as e:
+                note = _mask(e)
+                print(f"   ⚠ {model} (essai {attempt}/3) : {note}")
+                if attempt >= 2:
+                    break
+        print(f"   → {model} abandonné")
+    return None, note
+
+
+# --------------------------------------------------------------------------- #
+#  Point d'entrée
+# --------------------------------------------------------------------------- #
+def _finalize(d, theme, lang):
+    d["title"] = f"{d['title']} #Shorts"[:100]
+    steps_txt = "\n".join(f"{s['n']}. {s['label']} : {s['say']}" for s in d["steps"])
+    tool_line = f"Tool: {d['tool']}" if lang == "en" else f"Outil : {d['tool']}"
+    base = "#Shorts #productivity #AItools #entrepreneur" if lang == "en" \
+        else "#Shorts #productivité #IA #entrepreneur"
+    d["description"] = f"{d['hook']}\n\n{tool_line}\n{steps_txt}\n\n{d['result']}\n\n{d['cta']}\n\n{base}"
+    if not d.get("ig_caption"):
+        d["ig_caption"] = "\n".join([d["hook"], ""] +
+                                    [f"{s['n']}️⃣ {s['label']}" for s in d["steps"]] +
+                                    ["", d["result"]])
+    d["tags"] = bank.TAGS[lang]
+    d["theme"], d["lang"] = theme, lang
+    return d
+
+
 def make_content(theme, history, seed=None):
     seed = seed if seed is not None else random.randint(0, 10**9)
-    note = "pas de secret GEMINI_API_KEY"
+    models, note = [], "pas de secret GEMINI_API_KEY"
     if config.GEMINI_API_KEY:
         try:
             models = pick_gemini_models()
         except Exception as e:
-            models = []
             note = _mask(e)
             print(f"   ⚠ Gemini : {note}")
-        for model in models:
-            for attempt in range(1, 4):
-                try:
-                    raw, _ = _gemini_generate(theme, history, model)
-                    per_lang = _validate(raw)
-                    return {"theme": theme, "source": f"gemini:{model}",
-                            **_finalize(per_lang, theme)}
-                except Busy as e:
-                    note = _mask(e)
-                    print(f"   ⚠ {model} saturé (essai {attempt}/3) : {note}")
-                    if attempt < 3:
-                        time.sleep(20 * attempt)
-                except Exception as e:
-                    note = _mask(e)
-                    print(f"   ⚠ {model} (essai {attempt}/3) : {note}")
-                    if attempt >= 2:
-                        break
-            print(f"   → {model} abandonné, modèle suivant")
-        print("   → repli sur la banque hors-ligne")
-    else:
-        print("   IA : pas de GEMINI_API_KEY → banque hors-ligne")
-    return {"theme": theme, "source": f"bank (Gemini non utilisé : {note})",
-            **_finalize(_bank_generate(theme, seed), theme)}
+    pack = {"theme": theme}
+    sources = []
+    for lang in ("en", "fr"):
+        d, err = (_from_gemini(theme, lang, history, models) if models else (None, note))
+        if d is None:
+            print(f"   → [{lang}] repli sur la banque hors-ligne")
+            d = bank.build(theme, lang, seed)
+            d["source"] = f"bank (Gemini non utilisé : {err or note})"
+        pack[lang] = _finalize(d, theme, lang)
+        sources.append(f"{lang} = {d['source']}")
+    pack["source"] = " · ".join(sources)
+    return pack
 
 
 def segments_for(d, lang):
-    """Découpe le script en segments (texte lu, texte affiché, style)."""
-    intro = "Number {i}:" if lang == "en" else "Numéro {i} :"
-    segs = [(d["hook"], d["hook"], "Accent")]
-    for h in d["hacks"]:
-        segs.append((f"{intro.format(i=h['n'])} {h['tool']}.", f"{h['n']}. {h['tool']}", "Tool"))
-        segs.append((h["tip"], h["tip"], "Pop"))
-    segs.append((d["cta"], d["cta"], "Accent"))
+    """Découpe le script en segments : (texte lu, texte affiché, style)."""
+    def c(x):
+        return str(x).replace("{", "(").replace("}", ")")
+
+    step_word = "Step" if lang == "en" else "Étape"
+    tool_say = f"The tool: {d['tool']}." if lang == "en" else f"L'outil : {d['tool']}."
+    segs = [(d["hook"], c(d["hook"]), "Accent"),
+            (tool_say, c(d["tool"]), "Tool")]
+    for s in d["steps"]:
+        shown = f"{{\\c&H0080FF5C&\\fs92}}{s['n']}. {c(s['label'])}{{\\r}}\\N{{\\fs26}}\\h{{\\r}}\\N{c(s['say'])}"
+        segs.append((f"{step_word} {s['n']}. {s['say']}", shown, "Pop"))
+    segs.append((d["result"], c(d["result"]), "Accent"))
+    segs.append((d["cta"], c(d["cta"]), "Accent"))
     return segs

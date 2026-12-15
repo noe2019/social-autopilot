@@ -31,7 +31,7 @@ def env_bool(name, default=True):
 
 
 THEMES = [t.strip() for t in env(
-    "THEMES", "study,writing,research,organization,coding,jobsearch,focus").split(",") if t.strip()]
+    "THEMES", "email,meetings,writing,research,planning,sales,automation,data").split(",") if t.strip()]
 LANGS = [l.strip() for l in env("LANGS", "en,fr").split(",") if l.strip()]
 
 # --- IA (texte) : Gemini, palier gratuit ---
@@ -42,9 +42,11 @@ GEMINI_MODEL = env("GEMINI_MODEL")          # vide = choix automatique d'un mod�
 ELEVENLABS_API_KEY = env("ELEVENLABS_API_KEY")   # optionnel (payant au-delà du quota gratuit)
 TTS_VOICE = {
     "en": env("TTS_VOICE_EN", "en-US-AndrewMultilingualNeural"),
-    "fr": env("TTS_VOICE_FR", "fr-FR-DeniseNeural"),
+    "fr": env("TTS_VOICE_FR", "fr-FR-VivienneMultilingualNeural"),
 }
-TTS_RATE = env("TTS_RATE", "+8%")
+TTS_RATE = env("TTS_RATE", "+5%")
+# Voix de secours si la voix choisie est indisponible (avant gTTS, très robotique)
+TTS_BACKUP = {"en": "en-US-AvaMultilingualNeural", "fr": "fr-FR-RemyMultilingualNeural"}
 
 # --- Habillage vidéo ---
 FONT = env("VIDEO_FONT", "Liberation Sans")

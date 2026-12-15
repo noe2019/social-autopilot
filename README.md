@@ -2,8 +2,8 @@
 
 Chaque matin, vers 6 h 30 (heure de Toronto), GitHub Actions lance le pipeline :
 
-1. **Thème du jour** : rotation study, writing, research, organization, coding, jobsearch, focus. On peut imposer un thème avec `data/calendar.csv`.
-2. **Texte** : Gemini (palier gratuit) écrit 3 nouveaux hacks IA en anglais et en français. Il évite ce qui a déjà été publié (`data/history.json`). Sans clé ou en cas de panne, la banque hors-ligne prend le relais.
+1. **Thème du jour**, pour professionnels et entrepreneurs : rotation email, meetings, writing, research, planning, sales, automation, data. On peut imposer un thème avec `data/calendar.csv`.
+2. **Texte** : Gemini (palier gratuit) écrit **un cas concret** par vidéo : un problème de travail, un outil, 3 étapes précises (quoi cliquer, quelle consigne taper) et le résultat. Chaque langue est rédigée séparément, et le français est refusé s'il contient de l'anglais. Le robot évite ce qui a déjà été publié (`data/history.json`). Sans clé ou en cas de panne, la banque hors-ligne prend le relais.
 3. **Voix off** : Microsoft Edge TTS, avec des voix neuronales gratuites et sans clé. gTTS sert de secours.
 4. **Vidéo** : format 1080×1920, fond aux couleurs du thème, sous-titres calés sur la voix, ton @pseudo en bas.
 5. **YouTube Shorts** : une vidéo par langue.
@@ -78,7 +78,7 @@ Facultatif, dans l'onglet **Variables** du même écran :
 | `YT_PRIVACY` | `public` | mets `private` tant que l'audit YouTube n'est pas accepté |
 | `LANGS` | `en,fr` | langues générées (une vidéo par langue sur YouTube) |
 | `IG_LANG` | `fr` | langue de la vidéo publiée en Reel |
-| `TTS_VOICE_FR` | `fr-FR-DeniseNeural` | voix française, par exemple `fr-CA-SylvieNeural` (québécoise) ou `fr-FR-HenriNeural` |
+| `TTS_VOICE_FR` | `fr-FR-VivienneMultilingualNeural` | voix française ; écoute les choix avec `python tools/voice_samples.py` |
 | `TTS_VOICE_EN` | `en-US-AndrewMultilingualNeural` | voix anglaise |
 | `ENABLE_YOUTUBE` / `ENABLE_INSTAGRAM` | `true` | `false` pour couper une plateforme |
 | `IG_AUTO_REEL` | `auto` | `auto` : Reel sauf si un post manuel est prévu ce jour-là dans `data/posts.csv` ; `always` ; `never` |
@@ -96,6 +96,7 @@ Facultatif, dans l'onglet **Variables** du même écran :
 - **Imposer un thème** : crée `data/calendar.csv` avec les colonnes `date,theme` (par exemple `2027-01-10,jobsearch`).
 - **Posts Instagram manuels** (images, carrousels) : `data/posts.csv`, comme dans l'outil d'origine. Seules les lignes avec de vraies URL `https://` publiques sont publiées, les autres sont ignorées.
 - **Vérifier la config en local** (après `conda activate autopilot`) : copie `.env.example` en `.env`, remplis-le, puis lance `python tools/check_setup.py`.
+- **Choisir une voix** : `python tools/voice_samples.py` (ou `en`) crée des échantillons MP3 dans `output/voix/`.
 - **Générer une vidéo en local sans publier** : `python -m autopilot.main --dry-run` (il faut ffmpeg).
 - **Pause** : *Actions > Publication quotidienne > ⋯ > Disable workflow*.
 

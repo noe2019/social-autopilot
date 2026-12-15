@@ -1,216 +1,162 @@
-#!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Banque de hacks hors-ligne (repli si l'IA est indisponible)
-=========================================================
-Thème : « cool day-to-day productivity hacks with AI tools for students & freshers ».
-
-Compose un script structuré à partir d'une banque de hacks, ou d'un thème libre.
-Sortie = dict JSON exploitable par la voix off, les sous-titres et l'upload.
-
-Usage en module :
-    from generate_script import build_script
-    s = build_script(theme="study", lang="en")
-
-Usage en CLI (aperçu) :
-    python generate_script.py --theme study --lang en
-    python generate_script.py --theme writing --lang fr --json
+Banque hors-ligne (repli si Gemini est indisponible)
+====================================================
+Un cas concret par thème, pour professionnels et entrepreneurs :
+un outil, trois étapes précises, un résultat. Chaque langue est rédigée
+séparément (pas de traduction mot à mot).
 """
-import argparse
-import json
 import random
-import textwrap
-
-# --------------------------------------------------------------------------- #
-#  Banque de hacks : theme -> liste de hacks bilingues
-#  Chaque hack : (outil, astuce_en, astuce_fr)
-# --------------------------------------------------------------------------- #
-HACKS = {
-    "study": [
-        ("ChatGPT", "Paste your lecture notes and ask for 5 flashcard Q&As to self-test.",
-         "Colle tes notes de cours et demande 5 questions-réponses pour t'auto-tester."),
-        ("NotebookLM", "Upload your PDFs and get an instant audio summary you can listen to on the bus.",
-         "Importe tes PDF et obtiens un résumé audio à écouter dans le bus."),
-        ("Claude", "Ask it to explain a hard concept 'like I'm 12' until it finally clicks.",
-         "Demande-lui d'expliquer un concept difficile « comme à un enfant » jusqu'à ce que ça clique."),
-        ("Quizlet AI", "Turn any chapter into an auto-generated quiz in seconds.",
-         "Transforme n'importe quel chapitre en quiz auto-généré en quelques secondes."),
-    ],
-    "writing": [
-        ("ChatGPT", "Drop your messy draft and ask for a clearer, shorter version.",
-         "Colle ton brouillon en vrac et demande une version plus claire et plus courte."),
-        ("Grammarly", "Let it fix grammar and tone in one pass before you submit.",
-         "Laisse-le corriger grammaire et ton en une passe avant de rendre."),
-        ("QuillBot", "Paraphrase a paragraph to beat writer's block instantly.",
-         "Paraphrase un paragraphe pour vaincre la page blanche instantanément."),
-        ("Claude", "Ask for a 3-bullet outline before writing, so you never stare at a blank page.",
-         "Demande un plan en 3 points avant d'écrire, fini la page blanche."),
-    ],
-    "research": [
-        ("Perplexity", "Ask any question and get an answer WITH sources you can cite.",
-         "Pose ta question et obtiens une réponse AVEC des sources citables."),
-        ("Elicit", "Find and summarize real research papers in one search.",
-         "Trouve et résume de vrais articles de recherche en une recherche."),
-        ("Consensus", "Get evidence-based answers straight from scientific studies.",
-         "Obtiens des réponses fondées directement sur des études scientifiques."),
-        ("NotebookLM", "Ground answers only in YOUR documents to avoid made-up facts.",
-         "Limite les réponses à TES documents pour éviter les infos inventées."),
-    ],
-    "organization": [
-        ("Notion AI", "Turn a brain-dump into a clean, structured to-do list.",
-         "Transforme un fouillis d'idées en to-do list claire et structurée."),
-        ("Motion", "Let AI auto-schedule your tasks around your classes.",
-         "Laisse l'IA planifier tes tâches autour de tes cours."),
-        ("Reclaim", "Auto-block focus time in your calendar so it never disappears.",
-         "Bloque automatiquement du temps de focus dans ton agenda."),
-        ("ChatGPT", "Ask it to turn your week's goals into a daily 1-3-5 plan.",
-         "Demande-lui un plan quotidien 1-3-5 à partir de tes objectifs de la semaine."),
-    ],
-    "coding": [
-        ("GitHub Copilot", "Let it autocomplete boilerplate so you focus on logic.",
-         "Laisse-le compléter le code répétitif pour te concentrer sur la logique."),
-        ("Claude", "Paste an error message and ask for the fix + why it happened.",
-         "Colle un message d'erreur et demande le correctif + la cause."),
-        ("Cursor", "Describe a feature in plain English and watch it scaffold the code.",
-         "Décris une fonctionnalité en langage clair et regarde le code s'écrire."),
-        ("ChatGPT", "Ask it to add comments to messy code so you actually understand it.",
-         "Demande-lui de commenter du code confus pour enfin le comprendre."),
-    ],
-    "jobsearch": [
-        ("ChatGPT", "Tailor your CV to a job description in 30 seconds.",
-         "Adapte ton CV à une offre d'emploi en 30 secondes."),
-        ("Teal", "Track applications and auto-match your resume to each role.",
-         "Suis tes candidatures et adapte ton CV à chaque poste."),
-        ("Claude", "Run a mock interview and get feedback on your answers.",
-         "Fais un entretien blanc et reçois un retour sur tes réponses."),
-        ("LinkedIn AI", "Rewrite your headline so recruiters actually stop scrolling.",
-         "Réécris ton titre LinkedIn pour que les recruteurs s'arrêtent."),
-    ],
-    "focus": [
-        ("Goblin Tools", "Break a scary task into tiny do-able steps with one click.",
-         "Découpe une tâche intimidante en micro-étapes en un clic."),
-        ("ChatGPT", "Ask for a 25-minute focus plan to start a task you're avoiding.",
-         "Demande un plan focus de 25 min pour démarrer une tâche que tu fuis."),
-        ("Otter.ai", "Auto-transcribe lectures so you can actually listen, not scribble.",
-         "Transcris tes cours automatiquement pour écouter au lieu de gribouiller."),
-        ("Saner.ai", "Let an AI inbox surface only what needs your attention today.",
-         "Laisse une boîte mail IA ne remonter que l'essentiel du jour."),
-    ],
-}
-
-# Hooks par langue (rotation)
-HOOKS = {
-    "en": [
-        "Stop wasting hours. These AI tools do it for you.",
-        "3 AI hacks every student should steal today.",
-        "If you're still doing this by hand, watch this.",
-        "Your professors won't tell you these AI shortcuts.",
-        "Freshers: these AI tools save you a full hour a day.",
-    ],
-    "fr": [
-        "Arrête de perdre des heures. Ces outils IA le font pour toi.",
-        "3 hacks IA que tout étudiant devrait voler aujourd'hui.",
-        "Si tu fais encore ça à la main, regarde ça.",
-        "Les profs ne te diront pas ces raccourcis IA.",
-        "Étudiants : ces outils IA te font gagner 1h par jour.",
-    ],
-}
 
 CTAS = {
-    "en": ["Follow for a new AI hack every day. Which one will you try?",
-           "Save this and send it to a friend who's always busy."],
-    "fr": ["Abonne-toi pour un hack IA chaque jour. Tu testes lequel ?",
-           "Enregistre ça et envoie-le à un ami toujours débordé."],
+    "en": ["Follow for one ready-to-use AI workflow every day.",
+           "Save this and try it on your next workday."],
+    "fr": ["Abonne-toi pour une méthode IA concrète chaque jour.",
+           "Enregistre cette vidéo et teste-la dès demain matin."],
 }
 
-INTRO_HACK = {"en": "Number {i}:", "fr": "Numéro {i} :"}
+WORKFLOWS = {
+    "email": [{
+        "tool": "Claude",
+        "en": {"title": "Answer repeat emails in two clicks",
+               "hook": "Still typing the same email replies every single week?",
+               "steps": [("List your top questions", "Write down the five questions clients ask you most often."),
+                         ("Draft the replies", "Ask Claude: \"Write a short, friendly reply to each question, signed with my name.\""),
+                         ("Save them as templates", "In Gmail, turn on Templates in advanced settings and save each reply.")],
+               "result": "Your recurring emails now take two clicks instead of ten minutes."},
+        "fr": {"title": "Répondre aux courriels récurrents en deux clics",
+               "hook": "Tu tapes encore les mêmes réponses à tes clients chaque semaine ?",
+               "steps": [("Liste tes questions types", "Note les cinq questions que tes clients te posent le plus souvent."),
+                         ("Fais rédiger les réponses", "Demande à Claude : « Rédige une réponse courte et cordiale à chaque question, signée de mon nom. »"),
+                         ("Enregistre des modèles", "Dans Gmail, active les modèles dans les paramètres avancés et enregistre chaque réponse.")],
+               "result": "Tes réponses récurrentes partent maintenant en deux clics."},
+    }],
+    "meetings": [{
+        "tool": "Otter.ai",
+        "en": {"title": "Never take meeting notes again",
+               "hook": "You lead the meeting and take notes at the same time?",
+               "steps": [("Connect your calendar", "Link Otter to your Google or Outlook calendar so its assistant joins your video calls."),
+                         ("Let it transcribe", "During the call, Otter writes the live transcript while you stay focused on people."),
+                         ("Share the summary", "After the call, open the summary and action items and share them with attendees.")],
+               "result": "Everyone leaves with the same notes and clear next steps."},
+        "fr": {"title": "Ne prends plus jamais de notes en réunion",
+               "hook": "Tu animes la réunion et tu prends les notes en même temps ?",
+               "steps": [("Connecte ton agenda", "Relie Otter à ton agenda Google ou Outlook pour que son assistant rejoigne tes visioconférences."),
+                         ("Laisse-le transcrire", "Pendant l'appel, Otter rédige la transcription en direct et tu restes concentré sur les échanges."),
+                         ("Partage le résumé", "Après l'appel, ouvre le résumé et la liste des actions, puis envoie-les aux participants.")],
+               "result": "Tout le monde repart avec les mêmes notes et les prochaines étapes."},
+    }],
+    "writing": [{
+        "tool": "ChatGPT",
+        "en": {"title": "Write LinkedIn posts in your own voice",
+               "hook": "Your LinkedIn posts take an hour and still sound generic?",
+               "steps": [("Teach it your style", "Paste three of your best posts and ask: \"Describe my writing style in five points.\""),
+                         ("Give your raw idea", "Then ask: \"Write a 120-word post in that style about this idea,\" and paste your notes."),
+                         ("Pick the best hook", "Ask for three different opening lines and keep the one you would actually say.")],
+               "result": "A ready-to-post draft in ten minutes that still sounds like you."},
+        "fr": {"title": "Écrire tes posts LinkedIn avec ton propre style",
+               "hook": "Tes posts LinkedIn te prennent une heure et sonnent quand même creux ?",
+               "steps": [("Apprends-lui ton style", "Colle trois de tes meilleurs posts et demande : « Décris mon style d'écriture en cinq points. »"),
+                         ("Donne ton idée brute", "Puis demande : « Écris un post de 120 mots dans ce style sur cette idée », et colle tes notes."),
+                         ("Choisis la meilleure accroche", "Demande trois premières phrases différentes et garde celle que tu dirais vraiment.")],
+               "result": "Un brouillon prêt à publier en dix minutes, qui te ressemble."},
+    }],
+    "research": [{
+        "tool": "Perplexity",
+        "en": {"title": "A 10-minute market watch with sources",
+               "hook": "No time to follow what is changing in your market?",
+               "steps": [("Ask with a time frame", "Ask Perplexity: \"What changed in my industry in the last 30 days? Cite your sources.\""),
+                         ("Check two sources", "Open two of the cited links to confirm the key facts before you use them."),
+                         ("Save it in a Space", "Create a Space for your market so every follow-up question keeps the same context.")],
+               "result": "A sourced market update every Monday, ready to share with your team."},
+        "fr": {"title": "Une veille de marché sourcée en dix minutes",
+               "hook": "Pas le temps de suivre ce qui bouge dans ton secteur ?",
+               "steps": [("Pose une question datée", "Demande à Perplexity : « Qu'est-ce qui a changé dans mon secteur ces 30 derniers jours ? Cite tes sources. »"),
+                         ("Vérifie deux sources", "Ouvre deux des liens cités pour confirmer les faits importants avant de t'en servir."),
+                         ("Range-la dans un espace", "Crée un espace dédié à ton marché pour garder le contexte à chaque nouvelle question.")],
+               "result": "Une veille sourcée chaque lundi, prête à partager avec ton équipe."},
+    }],
+    "planning": [{
+        "tool": "Claude",
+        "en": {"title": "Plan your whole week in 10 minutes",
+               "hook": "Monday morning, forty tasks, and no idea where to start?",
+               "steps": [("Dump everything", "Paste every task on your mind into Claude, in any order."),
+                         ("Sort and estimate", "Ask: \"Sort these by urgency and importance, and estimate how long each one takes.\""),
+                         ("Block your top three", "Put the three most important tasks in your calendar before checking email.")],
+               "result": "A realistic week plan, with your priorities protected in your calendar."},
+        "fr": {"title": "Planifier toute ta semaine en dix minutes",
+               "hook": "Lundi matin, quarante tâches, et aucune idée par où commencer ?",
+               "steps": [("Vide ta tête", "Colle dans Claude toutes les tâches qui te viennent, dans le désordre."),
+                         ("Trie et estime", "Demande : « Classe ces tâches par urgence et importance, et estime la durée de chacune. »"),
+                         ("Bloque tes trois priorités", "Place les trois tâches les plus importantes dans ton agenda avant d'ouvrir tes courriels.")],
+               "result": "Une semaine réaliste, avec tes priorités protégées dans ton agenda."},
+    }],
+    "sales": [{
+        "tool": "ChatGPT",
+        "en": {"title": "Personal prospect messages in 2 minutes",
+               "hook": "Your cold messages get ignored because they all look the same?",
+               "steps": [("Collect two facts", "Copy the prospect's profile summary and one line about their company."),
+                         ("Write a short message", "Ask: \"Write an 80-word message linking their situation to my offer, no jargon.\""),
+                         ("Prepare the follow-up", "Ask for a polite follow-up to send three days later if there is no reply.")],
+               "result": "Every prospect gets a personal message and a planned follow-up."},
+        "fr": {"title": "Des messages de prospection personnalisés en deux minutes",
+               "hook": "Tes messages de prospection restent sans réponse parce qu'ils se ressemblent tous ?",
+               "steps": [("Récupère deux faits", "Copie le résumé du profil de ton prospect et une phrase sur son entreprise."),
+                         ("Rédige un message court", "Demande : « Écris un message de 80 mots qui relie sa situation à mon offre, sans jargon. »"),
+                         ("Prépare la relance", "Demande une relance polie à envoyer trois jours plus tard en l'absence de réponse.")],
+               "result": "Chaque prospect reçoit un message personnel et une relance déjà prête."},
+    }],
+    "automation": [{
+        "tool": "Zapier",
+        "en": {"title": "File every invoice automatically",
+               "hook": "Still downloading invoices from your inbox one by one?",
+               "steps": [("Pick the trigger", "In Zapier, create a Zap with Gmail, New Attachment, and search for the word invoice."),
+                         ("Add the action", "Add Google Drive, Upload File, and choose your Invoices folder."),
+                         ("Test and turn it on", "Send yourself a test invoice, check the file in Drive, then publish the Zap.")],
+               "result": "Every invoice lands in the right folder without you touching it."},
+        "fr": {"title": "Classer chaque facture automatiquement",
+               "hook": "Tu télécharges encore tes factures une par une depuis ta boîte de réception ?",
+               "steps": [("Choisis le déclencheur", "Dans Zapier, crée un Zap avec Gmail, nouvelle pièce jointe, filtré sur le mot facture."),
+                         ("Ajoute l'action", "Ajoute Google Drive, téléversement de fichier, et choisis ton dossier Factures."),
+                         ("Teste et active", "Envoie-toi une facture test, vérifie le fichier dans Drive, puis active le Zap.")],
+               "result": "Chaque facture arrive dans le bon dossier sans que tu y touches."},
+    }],
+    "data": [{
+        "tool": "ChatGPT",
+        "en": {"title": "Find your best clients from a spreadsheet",
+               "hook": "Your sales spreadsheet is full of numbers but tells you nothing?",
+               "steps": [("Upload the file", "Export your sales as a CSV file and upload it to ChatGPT."),
+                         ("Ask a business question", "Ask: \"Which five clients bring the most revenue, and how does it change month to month?\""),
+                         ("Get a chart", "Ask for a simple bar chart you can paste straight into your next report.")],
+               "result": "You know where your revenue comes from, with a chart ready to share."},
+        "fr": {"title": "Trouver tes meilleurs clients dans un tableur",
+               "hook": "Ton tableau de ventes est plein de chiffres mais ne te dit rien ?",
+               "steps": [("Importe le fichier", "Exporte tes ventes au format CSV et importe le fichier dans ChatGPT."),
+                         ("Pose une question d'affaires", "Demande : « Quels cinq clients rapportent le plus, et comment ça évolue chaque mois ? »"),
+                         ("Obtiens un graphique", "Demande un graphique en barres simple, à coller directement dans ton prochain rapport.")],
+               "result": "Tu sais d'où vient ton chiffre d'affaires, graphique prêt à partager."},
+    }],
+}
 
-TAGS = ["productivity", "AI tools", "students", "study tips", "freshers",
-        "productivityhacks", "artificialintelligence", "studytok", "shorts",
-        "étudiants", "productivité", "intelligenceartificielle"]
+TAGS = {
+    "en": ["productivity", "AI tools", "entrepreneur", "small business", "workflow",
+           "ChatGPT", "automation", "business tips", "shorts"],
+    "fr": ["productivité", "outils IA", "entrepreneur", "PME", "intelligence artificielle",
+           "ChatGPT", "automatisation", "astuces pro", "shorts"],
+}
 
 
-def build_script(theme=None, lang="en", n_hacks=3, seed=None):
-    """Compose un script structuré pour un Short."""
-    if seed is not None:
-        random.seed(seed)
-    lang = "fr" if lang.lower().startswith("fr") else "en"
-    pool_keys = list(HACKS.keys())
-    theme = theme if theme in HACKS else random.choice(pool_keys)
-
-    chosen = random.sample(HACKS[theme], min(n_hacks, len(HACKS[theme])))
-    idx = 1 if lang == "en" else 2
-
-    hook = random.choice(HOOKS[lang])
-    cta = random.choice(CTAS[lang])
-
-    hacks = []
-    narration_lines = [hook]
-    caption_lines = [hook]
-    for i, h in enumerate(chosen, 1):
-        tool = h[0]
-        tip = h[idx]
-        hacks.append({"n": i, "tool": tool, "tip": tip})
-        intro = INTRO_HACK[lang].format(i=i)
-        narration_lines.append(f"{intro} {tool}. {tip}")
-        caption_lines.append(f"{i}. {tool}")
-        caption_lines.append(tip)
-    narration_lines.append(cta)
-    caption_lines.append(cta)
-
-    topic_label = {
-        "study": ("Study", "Réviser"), "writing": ("Writing", "Écrire"),
-        "research": ("Research", "Recherche"), "organization": ("Organization", "Organisation"),
-        "coding": ("Coding", "Code"), "jobsearch": ("Job Search", "Recherche d'emploi"),
-        "focus": ("Focus", "Concentration"),
-    }[theme][0 if lang == "en" else 1]
-
-    if lang == "en":
-        title = f"{len(chosen)} AI Hacks for {topic_label} (Students & Freshers) #Shorts"
-        desc = (f"{hook}\n\n" +
-                "\n".join(f"{h['n']}. {h['tool']} - {h['tip']}" for h in hacks) +
-                f"\n\n{cta}\n\n#Shorts #productivity #AItools #students")
-    else:
-        title = f"{len(chosen)} hacks IA pour {topic_label} (étudiants & juniors) #Shorts"
-        desc = (f"{hook}\n\n" +
-                "\n".join(f"{h['n']}. {h['tool']} - {h['tip']}" for h in hacks) +
-                f"\n\n{cta}\n\n#Shorts #productivité #IA #étudiants")
-
+def build(theme, lang, seed=None):
+    """Renvoie un script prêt (même structure que celle produite par Gemini)."""
+    rnd = random.Random(seed)
+    pool = WORKFLOWS.get(theme) or WORKFLOWS[rnd.choice(list(WORKFLOWS))]
+    wf = rnd.choice(pool)
+    d = wf[lang]
     return {
-        "theme": theme,
-        "lang": lang,
-        "title": title,
-        "hook": hook,
-        "hacks": hacks,
-        "cta": cta,
-        "description": desc,
-        "tags": TAGS,
-        "narration": " ".join(narration_lines),
-        "narration_lines": narration_lines,
-        "caption_lines": caption_lines,
+        "title": d["title"], "hook": d["hook"], "tool": wf["tool"],
+        "steps": [{"n": i + 1, "label": lab, "say": say} for i, (lab, say) in enumerate(d["steps"])],
+        "result": d["result"], "cta": rnd.choice(CTAS[lang]),
+        "ig_caption": "",
+        "hashtags": (["#productivité", "#entrepreneur", "#IA", "#outilsIA"] if lang == "fr"
+                     else ["#productivity", "#entrepreneur", "#AItools", "#smallbusiness"]),
     }
-
-
-def _cli():
-    ap = argparse.ArgumentParser(description="Aperçu d'un script de Short")
-    ap.add_argument("--theme", default=None, help="study|writing|research|organization|coding|jobsearch|focus")
-    ap.add_argument("--lang", default="en", help="en|fr")
-    ap.add_argument("--hacks", type=int, default=3)
-    ap.add_argument("--seed", type=int, default=None)
-    ap.add_argument("--json", action="store_true", help="sortie JSON brute")
-    a = ap.parse_args()
-    s = build_script(a.theme, a.lang, a.hacks, a.seed)
-    if a.json:
-        print(json.dumps(s, ensure_ascii=False, indent=2))
-        return
-    print("=" * 60)
-    print("TITRE :", s["title"])
-    print("THEME :", s["theme"], "| LANGUE :", s["lang"])
-    print("-" * 60)
-    print(textwrap.fill(s["narration"], 60))
-    print("-" * 60)
-    print("DESCRIPTION :\n", s["description"])
-
-
-if __name__ == "__main__":
-    _cli()

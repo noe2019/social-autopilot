@@ -68,7 +68,7 @@ def run(date, dry_run=False, force=False):
 
     os.makedirs(config.OUT_DIR, exist_ok=True)
     entry = {"date": date.isoformat(), "theme": theme, "source": pack["source"],
-             "hacks": pack["en"]["hacks"], "titles": {}, "youtube": {}, "instagram": None,
+             "tool": {}, "titles": {}, "voice": {}, "youtube": {}, "instagram": None,
              "errors": []}
     videos = {}
 
@@ -76,10 +76,12 @@ def run(date, dry_run=False, force=False):
     for lang in config.LANGS:
         d = pack[lang]
         entry["titles"][lang] = d["title"]
+        entry["tool"][lang] = d["tool"]
         print(f"\n▶ Vidéo [{lang}] {d['title']}")
         work = os.path.join(config.OUT_DIR, f"{date.isoformat()}_{lang}_work")
         segs = content.segments_for(d, lang)
-        audio, durs, _ = tts.synthesize_segments([s[0] for s in segs], lang, work)
+        audio, durs, voice = tts.synthesize_segments([s[0] for s in segs], lang, work)
+        entry["voice"][lang] = voice
         ass = video.build_ass(segs, durs, os.path.join(work, "captions.ass"))
         mp4 = os.path.join(config.OUT_DIR, f"{date.isoformat()}_{theme}_{lang}.mp4")
         video.assemble(theme, audio, ass, mp4, sum(durs), work)
@@ -135,11 +137,12 @@ def run(date, dry_run=False, force=False):
         history = [h for h in history if h.get("date") != date.isoformat()] + [entry]
         save_history(history[-365:])
 
-    lines = [f"## Publication du {date} — thème « {theme} »",
-             f"- Texte : {pack['source']}"]
+    lines = [f"## Publication du {date} — thème « {theme} »"]
     for lang in videos:
         yt = entry["youtube"].get(lang)
         lines.append(f"- [{lang}] {pack[lang]['title']}" + (f" → https://youtu.be/{yt}" if yt else ""))
+        lines.append(f"    - texte : {pack[lang]['source']}")
+        lines.append(f"    - voix : {entry['voice'].get(lang)}")
     if entry["instagram"]:
         lines.append(f"- Instagram : Reel publié (id {entry['instagram']})")
     for e in entry["errors"]:
