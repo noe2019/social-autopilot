@@ -46,7 +46,12 @@ def pick_gemini_model():
         return config.GEMINI_MODEL
     r = requests.get(f"{GEMINI_BASE}/models", params={"pageSize": 200},
                      headers={"x-goog-api-key": config.GEMINI_API_KEY}, timeout=30)
-    r.raise_for_status()
+    if r.status_code >= 400:
+        try:
+            msg = r.json().get("error", {}).get("message", r.text)
+        except Exception:
+            msg = r.text
+        raise RuntimeError(f"liste des modèles {r.status_code} : {msg[:200]}")
     models = []
     for m in r.json().get("models", []):
         name = m.get("name", "").replace("models/", "")
@@ -187,7 +192,8 @@ def make_content(theme, history, seed=None):
                 return {"theme": theme, "source": f"gemini:{model}",
                         **_finalize(per_lang, theme)}
             except Exception as e:
-                note = re.sub(r"AIza[0-9A-Za-z_-]+", "***", str(e))[:240]
+                note = str(e).replace(config.GEMINI_API_KEY, "***")
+                note = re.sub(r"AIza[0-9A-Za-z_-]+", "***", note)[:240]
                 print(f"   ⚠ Gemini (essai {attempt}) : {note}")
         print("   → repli sur la banque hors-ligne")
     else:
