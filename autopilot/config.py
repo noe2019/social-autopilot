@@ -55,6 +55,9 @@ BRAND_HANDLE = env("BRAND_HANDLE")          # ex. @mon_compte (affiché en bas d
 # --- YouTube ---
 ENABLE_YOUTUBE = env_bool("ENABLE_YOUTUBE", True)
 YT_TOKEN_JSON = env("YT_TOKEN_JSON")        # contenu JSON produit par tools/get_youtube_token.py
+YT_TOKEN_JSON_EN = env("YT_TOKEN_JSON_EN")   # facultatif : 2e chaîne YouTube (anglais)
+YT_TOKEN_FILE_EN = os.path.join(ROOT, "config", "token_en.json")
+PUBLISH_AT = env("PUBLISH_AT", "07:30")    # heure de publication (heure de Toronto), vide = immédiat
 YT_TOKEN_FILE = env("YT_TOKEN_FILE", os.path.join(ROOT, "config", "token.json"))
 YT_PRIVACY = env("YT_PRIVACY", "public")
 YT_CATEGORY_ID = env("YT_CATEGORY_ID", "27")

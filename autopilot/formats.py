@@ -33,9 +33,35 @@ SERIES = {
 }
 
 CTA = {
-    "en": "Follow for one useful AI update every workday.",
-    "fr": "Abonne-toi pour une nouveauté IA utile chaque jour ouvrable.",
+    "en": "Follow for one practical AI tip every day.",
+    "fr": "Abonne-toi : une astuce IA concrète chaque jour.",
 }
+
+COMMENT_Q = {
+    "en": "Would you use it? Tell me in the comments.",
+    "fr": "Tu l'utiliserais pour quoi ? Dis-le en commentaire.",
+}
+
+
+def prompts_of(d):
+    """Consignes exactes citées dans le script (pour la description et la légende)."""
+    from .layout import PROMPT_RE
+    out = []
+    for seg in d.get("segments", []):
+        for m in PROMPT_RE.finditer(seg[0]):
+            p = m.group(1).strip()
+            if p not in out:
+                out.append(p)
+    return out
+
+
+def prompt_block(d, lang):
+    ps = prompts_of(d)
+    if not ps:
+        return ""
+    head = "📋 Prompt to copy:" if lang == "en" else "📋 Consigne à copier :"
+    q = ("“{}”" if lang == "en" else "« {} »")
+    return head + "\n" + "\n".join(q.format(p) for p in ps)
 
 
 def plan():
@@ -68,13 +94,18 @@ def _tags(d, lang):
 
 
 def _finish(d, fmt, lang, n, extra_desc=""):
-    """Titre de série numéroté, description, mots-clés (pratique des chaînes à séries)."""
+    """Titre orienté bénéfice (la série reste à l'écran et dans la description),
+    consigne exacte en tête de description et de légende, question pour les commentaires."""
     series = SERIES[fmt][lang]
-    suffix = f" | {series} n°{n}" if lang == "fr" else f" | {series} #{n}"
     shorts = "" if fmt == "recap" else " #Shorts"
-    d["title"] = (d["title"][: 100 - len(suffix) - len(shorts)] + suffix + shorts).strip()
+    d["title"] = (d["title"].split(" | ")[0][: 100 - len(shorts)] + shorts).strip()
     base = "#productivité #IA #entrepreneur" if lang == "fr" else "#productivity #AI #entrepreneur"
-    d["description"] = "\n\n".join(x for x in (d["hook"], extra_desc, d["cta"], base) if x)
+    serie_line = f"{series} · n°{n}" if lang == "fr" else f"{series} · #{n}"
+    pb = prompt_block(d, lang) if d.get("segments") else ""
+    d["description"] = "\n\n".join(x for x in (pb, d["hook"], extra_desc, COMMENT_Q[lang], d["cta"],
+                                                serie_line, base) if x)
+    if d.get("ig_caption") and pb and pb not in d["ig_caption"]:
+        d["ig_caption"] = f"{d['ig_caption']}\n\n{pb}"
     d["tags"] = content.bank.TAGS[lang]
     d["series"] = f"{series} · n°{n}" if lang == "fr" else f"{series} · #{n}"
     d["format"], d["lang"] = fmt, lang
@@ -98,8 +129,8 @@ Source ({source}): {title}
 {text}
 
 Return JSON only:
-{{"title": "max 55 characters, no hashtag",
-  "hook": "max 12 words, why a busy professional should care",
+{{"title": "max 55 characters, no hashtag: the concrete benefit or change for the viewer, names the product",
+  "hook": "max 12 words: the most concrete consequence for the viewer's work, said first (no 'big news', no 'game changer')",
   "headline": "max 12 words, what was announced",
   "points": ["max 25 words", "max 25 words"],
   "impact": "max 30 words: what it concretely changes in someone's work, or how to try it",
@@ -116,8 +147,8 @@ Source ({source}) : {title}
 {text}
 
 Réponds uniquement en JSON :
-{{"title": "55 caractères max, sans hashtag",
-  "hook": "12 mots max : pourquoi un pro pressé devrait s'y intéresser",
+{{"title": "55 caractères max, sans hashtag : le bénéfice ou le changement concret pour le spectateur, avec le nom du produit",
+  "hook": "12 mots max : la conséquence la plus concrète pour le travail du spectateur, dite d'emblée (pas de « grosse nouvelle », pas de « révolution »)",
   "headline": "12 mots max : ce qui a été annoncé",
   "points": ["25 mots max", "25 mots max"],
   "impact": "30 mots max : ce que ça change concrètement dans le travail, ou comment l'essayer",
@@ -189,8 +220,8 @@ Each use is concrete: what you do with it at work, in one sentence.
 
 Return JSON only:
 {{"tool": "tool name", "url": "official homepage https URL",
-  "title": "max 55 characters, no hashtag",
-  "hook": "max 12 words",
+  "title": "max 55 characters, no hashtag: what the viewer gets, with the tool name (e.g. 'Meeting notes that write themselves with Otter')",
+  "hook": "max 12 words: show the end result first, as if the viewer were looking at it",
   "what": "max 20 words: what the tool is",
   "uses": [{{"label": "max 4 words", "say": "max 22 words"}}, {{...}}, {{...}}],
   "for_who": "max 18 words: who it's best for",
@@ -205,8 +236,8 @@ Tout le texte est en français naturel (tutoiement). Aucun mot anglais sauf le n
 
 Réponds uniquement en JSON :
 {{"tool": "nom de l'outil", "url": "adresse https de la page d'accueil officielle",
-  "title": "55 caractères max, sans hashtag",
-  "hook": "12 mots max",
+  "title": "55 caractères max, sans hashtag : ce que le spectateur obtient, avec le nom de l'outil (ex. « Des comptes rendus qui s'écrivent seuls avec Otter »)",
+  "hook": "12 mots max : montre d'abord le résultat final, comme si le spectateur l'avait sous les yeux",
   "what": "20 mots max : ce qu'est l'outil",
   "uses": [{{"label": "4 mots max", "say": "22 mots max"}}, {{...}}, {{...}}],
   "for_who": "18 mots max : pour qui il est le plus utile",
@@ -286,7 +317,10 @@ def make_outil(theme, history, n):
 # --------------------------------------------------------------------------- #
 def make_methode(theme, history, n, seed):
     p = content.make_content(theme, history, seed=seed)
-    pack = {"format": "methode", "visual_url": "", "credit": "",
+    url = (p.get("en") or {}).get("tool_url", "")
+    url = url if url and _url_ok(url) else ""
+    pack = {"format": "methode", "visual_url": url,
+            "credit": re.sub(r"^https?://(www\.)?([^/]+).*", r"\2", url) if url else "",
             "source_note": p["source"]}
     for lang in ("en", "fr"):
         d = p[lang]
@@ -295,7 +329,9 @@ def make_methode(theme, history, n, seed):
         d["brief"] = f"{d['hook']} {d['tool']} : " + " ; ".join(s["label"] for s in d["steps"])
         desc = d["description"].split("\n\n#Shorts")[0]
         d2 = _finish(d, "methode", lang, n)
-        d2["description"] = desc + "\n\n" + d2["description"].split("\n\n")[-1]
+        parts = d2["description"].split("\n\n")
+        pb = prompt_block(d2, lang)
+        d2["description"] = "\n\n".join(x for x in ([pb, desc, COMMENT_Q[lang]] + parts[-2:]) if x)
         pack[lang] = d2
     return pack, ""
 

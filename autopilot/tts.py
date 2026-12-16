@@ -6,7 +6,9 @@ Ordre : ElevenLabs (si clé) → Microsoft Edge TTS (gratuit, voix neuronales,
 sans clé) → gTTS (gratuit, repli). Chaque segment est synthétisé séparément,
 ce qui donne un calage exact des sous-titres.
 """
+import json
 import os
+import re
 import subprocess
 
 import requests
@@ -31,10 +33,60 @@ def _elevenlabs(text, lang, out_path):
 def _edge_voice(voice):
     def fn(text, lang, out_path):
         import edge_tts
-        edge_tts.Communicate(text, voice, rate=config.TTS_RATE).save_sync(out_path)
+        meta = out_path + ".words.jsonl"
+        try:
+            edge_tts.Communicate(text, voice, rate=config.TTS_RATE,
+                                 boundary="WordBoundary").save_sync(out_path, meta)
+        except TypeError:  # ancienne version d'edge-tts : sans minutage des mots
+            edge_tts.Communicate(text, voice, rate=config.TTS_RATE).save_sync(out_path)
         if not os.path.exists(out_path) or os.path.getsize(out_path) < 1000:
             raise RuntimeError(f"Edge TTS ({voice}) : audio vide")
     return fn
+
+
+def _edge_words(meta):
+    """Minutage des mots fourni par Edge TTS : [(début, fin, mot)] en secondes."""
+    out = []
+    if os.path.exists(meta):
+        with open(meta, encoding="utf-8") as f:
+            for line in f:
+                try:
+                    m = json.loads(line)
+                except ValueError:
+                    continue
+                if m.get("type") == "WordBoundary" and m.get("text", "").strip():
+                    t0 = m["offset"] / 1e7
+                    out.append((t0, t0 + m["duration"] / 1e7, m["text"].strip()))
+    return out
+
+
+def _estimate_words(text, dur):
+    """Minutage estimé (autres moteurs de voix) : proportionnel à la longueur des mots."""
+    words = text.split()
+    if not words:
+        return []
+    weights = [len(re.sub(r"\W", "", w)) + 2 for w in words]
+    total, t, out = sum(weights), 0.0, []
+    for w, k in zip(words, weights):
+        d = dur * k / total
+        out.append((t, t + d, w))
+        t += d
+    return out
+
+
+def _attach_punct(text, words):
+    """Remet la ponctuation du texte sur les mots minutés (pour couper les sous-titres)."""
+    toks = text.split()
+    res, j = [], 0
+    for (a, b, w) in words:
+        core = re.sub(r"\W", "", w).lower()
+        shown = w
+        for k in range(j, min(j + 4, len(toks))):
+            if re.sub(r"\W", "", toks[k]).lower().endswith(core) and core:
+                shown, j = toks[k], k + 1
+                break
+        res.append((a, b, shown))
+    return res
 
 
 def _gtts(text, lang, out_path):
@@ -61,15 +113,18 @@ def duration(path):
     return float(out.stdout.strip())
 
 
-def synthesize_segments(texts, lang, workdir):
+def synthesize_segments(texts, lang, workdir, with_words=False):
     """Synthétise chaque texte, ajoute une courte pause, concatène.
-    Renvoie (chemin_audio_final, [durées par segment], moteur_utilisé)."""
+    Renvoie (chemin_audio_final, [durées par segment], moteur_utilisé)
+    et, si with_words, aussi [[(début, fin, mot)] par segment] (temps relatifs au segment)."""
     os.makedirs(workdir, exist_ok=True)
     engines = _engines(lang)
     used = None
-    wavs, durs = [], []
+    wavs, durs, words = [], [], []
     for i, text in enumerate(texts):
         mp3 = os.path.join(workdir, f"seg{i:02d}.mp3")
+        if os.path.exists(mp3 + ".words.jsonl"):
+            os.remove(mp3 + ".words.jsonl")
         last_err = None
         for name, fn in engines:
             try:
@@ -87,6 +142,8 @@ def synthesize_segments(texts, lang, workdir):
                         "-ar", "44100", "-ac", "1", wav], check=True)
         wavs.append(wav)
         durs.append(duration(wav))
+        ws = _edge_words(mp3 + ".words.jsonl")
+        words.append(_attach_punct(text, ws) if ws else _estimate_words(text, max(durs[-1] - PAUSE, 0.3)))
 
     lst = os.path.join(workdir, "concat.txt")
     with open(lst, "w") as f:
@@ -95,4 +152,6 @@ def synthesize_segments(texts, lang, workdir):
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", lst,
                     "-c", "copy", final], check=True, cwd=workdir)
     print(f"   Voix : {used} ({sum(durs):.1f} s)")
+    if with_words:
+        return final, durs, used, words
     return final, durs, used

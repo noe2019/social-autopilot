@@ -44,17 +44,19 @@ Tout le texte est en français naturel. Aucun mot anglais sauf les noms propres 
 Écris « courriel », « réunion », « consigne », « tableur », jamais « email », « meeting », « prompt », « workflow »."""
 
 JSON_SHAPE = """Return JSON only:
-{{"title": "max 60 characters, no hashtag, specific and curiosity-driven",
-  "intro": "90-120 words",
-  "chapters": [{{"title": "max 6 words", "text": "{words} words", "broll": "2-3 English keywords for a stock photo"}}, ...exactly {n} chapters],
+{{"title": "max 60 characters, no hashtag, no series name: a specific benefit or a curiosity gap, names the tool when there is one",
+  "thumb": "2-4 punchy words for the thumbnail, different from the title (e.g. 'EMAILS ON AUTOPILOT')",
+  "intro": "90-120 words; the first sentence states the concrete result the viewer will get",
+  "chapters": [{{"title": "max 6 words", "text": "{words} words", "points": ["3 or 4 on-screen key points, max 6 words each, in the order they are said"], "broll": "2-3 English keywords for a stock photo"}}, ...exactly {n} chapters],
   "conclusion": "90-120 words: the 3 things to remember, then invite to subscribe",
   "names": ["proper nouns used"],
   "hashtags": ["#...", "#...", "#..."]}}"""
 
 JSON_SHAPE_FR = """Réponds uniquement en JSON :
-{{"title": "60 caractères max, sans hashtag, précis et intrigant",
-  "intro": "90 à 120 mots",
-  "chapters": [{{"title": "6 mots max", "text": "{words} mots", "broll": "2-3 mots-clés en anglais pour une photo d'illustration"}}, ...exactement {n} chapitres],
+{{"title": "60 caractères max, sans hashtag, sans nom de série : un bénéfice précis ou une question qui intrigue, avec le nom de l'outil s'il y en a un",
+  "thumb": "2 à 4 mots percutants pour la miniature, différents du titre (ex. « TES COURRIELS EN PILOTE AUTO »)",
+  "intro": "90 à 120 mots ; la première phrase annonce le résultat concret que le spectateur va obtenir",
+  "chapters": [{{"title": "6 mots max", "text": "{words} mots", "points": ["3 ou 4 points clés affichés à l'écran, 6 mots max chacun, dans l'ordre où ils sont dits"], "broll": "2-3 mots-clés en anglais pour une photo d'illustration"}}, ...exactement {n} chapitres],
   "conclusion": "90 à 120 mots : les 3 choses à retenir, puis invitation à s'abonner",
   "names": ["noms propres utilisés"],
   "hashtags": ["#...", "#...", "#..."]}}"""
@@ -67,9 +69,11 @@ def _words(s):
 def _val_long(lang, n):
     def v(raw):
         cl = content._clean
-        ch = [{"title": cl(c.get("title"), 60), "text": cl(c.get("text"), 3000), "broll": cl(c.get("broll"), 60)}
+        ch = [{"title": cl(c.get("title"), 60), "text": cl(c.get("text"), 3000), "broll": cl(c.get("broll"), 60),
+               "points": [cl(x, 60) for x in (c.get("points") or [])[:4] if cl(x, 60)]}
               for c in (raw.get("chapters") or [])[:n]]
-        d = {"title": cl(raw.get("title"), 62), "intro": cl(raw.get("intro"), 1200), "chapters": ch,
+        d = {"title": cl(raw.get("title"), 62), "thumb": cl(raw.get("thumb"), 40),
+             "intro": cl(raw.get("intro"), 1200), "chapters": ch,
              "conclusion": cl(raw.get("conclusion"), 1200), "names": [str(x) for x in raw.get("names") or []],
              "hashtags": raw.get("hashtags")}
         if not (d["title"] and d["intro"] and d["conclusion"] and len(ch) == n
@@ -80,8 +84,8 @@ def _val_long(lang, n):
             raise ValueError(f"texte trop court ({total} mots, minimum {MIN_WORDS})")
         d["words"] = total
         if lang == "fr":
-            _check_fr(d, [d["title"], d["intro"], d["conclusion"]] + [c["title"] + " " + c["text"] for c in ch],
-                      d["names"])
+            _check_fr(d, [d["title"], d["thumb"], d["intro"], d["conclusion"]]
+                      + [c["title"] + " " + c["text"] + " " + " ".join(c["points"]) for c in ch], d["names"])
         return d
     return v
 
@@ -218,47 +222,76 @@ def sentences(text, max_chars=150):
     return out
 
 
+def _points_for(c):
+    """Points affichés pour un chapitre : ceux de l'IA, sinon le début de chaque phrase."""
+    if len(c.get("points") or []) >= 2:
+        return c["points"]
+    pts = []
+    for s in sentences(c["text"])[:4]:
+        w = s.split()
+        pts.append(" ".join(w[:6]) + ("…" if len(w) > 6 else ""))
+    return pts
+
+
 def _build_lang(d, lang, fmt, urls, intro_url, n):
     series = SERIES_LONG[fmt][lang]
     intro_t = "Introduction"
     concl_t = "To remember" if lang == "en" else "À retenir"
+    chap_w = "Chapter" if lang == "en" else "Chapitre"
     segs, vis, marks = [], [], [(intro_t, 0)]
 
     def add(say, show, style, visual):
         segs.append((say, show, style))
         vis.append(visual)
 
-    title_card = {"kind": "card", "text": d["title"]}
-    cyc = [title_card] + ([{"kind": "shot", "url": intro_url}] if intro_url else [])
-    for i, s in enumerate(sentences(d["intro"])):
-        add(s, _c(s), "Pop", cyc[i % len(cyc)])
+    title_card = {"kind": "title", "text": d["title"]}
+    intro_s = sentences(d["intro"])
+    for i, s in enumerate(intro_s):
+        v = title_card
+        if intro_url and i % 2 == 1:
+            v = {"kind": "shot", "url": intro_url, "n": (i // 2) % 3, "fallback": title_card}
+        add(s, _c(s), "Pop", v)
     for i, c in enumerate(d["chapters"], 1):
         marks.append((c["title"], len(segs)))
-        card = {"kind": "card", "text": f"{i}. {c['title']}"}
-        add(f"{i}. {c['title']}.", f"{i}. {_c(c['title'])}", "Tool", card)
+        kicker = f"{chap_w} {i}"
+        add(f"{i}. {c['title']}.", f"{i}. {_c(c['title'])}", "Tool",
+            {"kind": "chapter", "text": c["title"], "kicker": kicker})
         url = urls[i - 1] if i - 1 < len(urls) else ""
-        cyc = ([{"kind": "shot", "url": url}] if url else []) + \
-              [{"kind": "photo", "query": c["broll"] or c["title"], "n": k} for k in range(2)] + [card]
-        for j, s in enumerate(sentences(c["text"])):
-            add(s, _c(s), "Pop", dict(cyc[j % len(cyc)], fallback=card["text"]))
+        pts = _points_for(c)
+        ss = sentences(c["text"])
+        for j, s in enumerate(ss):
+            k = min(j * len(pts) // max(len(ss), 1), len(pts) - 1)
+            pv = {"kind": "points", "heading": c["title"], "points": pts, "k": k, "kicker": kicker}
+            # alterne la liste de points avec une capture (3 cadrages) ou une photo
+            if j % 2 == 1 and url:
+                v = {"kind": "shot", "url": url, "n": (j // 2) % 3, "caption": pts[k], "fallback": pv}
+            elif j % 4 == 3:
+                v = {"kind": "photo", "query": c["broll"] or c["title"], "n": j // 4, "fallback": pv}
+            else:
+                v = pv
+            add(s, _c(s), "Pop", v)
     marks.append((concl_t, len(segs)))
-    end_card = {"kind": "card", "text": concl_t}
-    for s in sentences(d["conclusion"]):
-        add(s, _c(s), "Pop", end_card)
+    recap = [c["title"] for c in d["chapters"]]
+    cs = sentences(d["conclusion"])
+    for j, s in enumerate(cs):
+        k = min(j * len(recap) // max(len(cs), 1), len(recap) - 1)
+        add(s, _c(s), "Pop", {"kind": "points", "heading": concl_t, "points": recap, "k": k})
     d["segments"], d["visuals"], d["chapter_marks"] = segs, vis, marks
     d["cta"] = CTA[lang]
-    d["hook"] = sentences(d["intro"])[0]
+    d["hook"] = intro_s[0]
     d["hashtags"] = _tags(d, lang)
     d["tags"] = content.bank.TAGS[lang]
     d["series"] = f"{series} · n°{n}" if lang == "fr" else f"{series} · #{n}"
-    suffix = f" | {series} n°{n}" if lang == "fr" else f" | {series} #{n}"
-    d["title"] = d["title"][: 100 - len(suffix)] + suffix
+    d["series_name"] = series
+    d["title"] = d["title"][:100]
     d["brief"] = d["intro"][:400]
-    src_label = "Sources" if lang == "en" else "Sources"
+    src_label = "Sources"
     srcs = "\n".join(dict.fromkeys(u for u in urls if u))
     base = "#productivité #IA #entrepreneur" if lang == "fr" else "#productivity #AI #entrepreneur"
+    serie_line = f"{series} · n°{n}" if lang == "fr" else f"{series} · #{n}"
     d["description"] = "\n\n".join(x for x in (d["hook"], "{CHAPITRES}",
-                                                f"{src_label} :\n{srcs}" if srcs else "", d["cta"], base) if x)
+                                                f"{src_label} :\n{srcs}" if srcs else "", d["cta"],
+                                                serie_line, base) if x)
     d["ig_caption"] = ""
     d["format"], d["lang"] = fmt, lang
     return d

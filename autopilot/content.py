@@ -89,18 +89,19 @@ Rules:
 - Real tools only, and only features they really have today. No invented features, prices, numbers or statistics.
 - Each step is a precise action: what to open, click or type. When the step uses a chat AI, give the exact instruction to type, in quotes, under 15 words.
 - No generic advice ("use AI to save time", "be more organised"). A viewer must be able to repeat it right after watching.
-- The hook states a specific, relatable work problem in under 14 words. No clichés like "stop wasting time".
+- The hook (under 14 words) shows the end result first, as if the viewer were looking at it (e.g. "Your follow-up email is written before you leave the meeting."), or names a very specific work pain. No clichés like "stop wasting time", no invented numbers.
 - The result describes the concrete outcome, without percentages or invented time savings.
 - Tone: direct, confident, friendly, second person. No emojis except in ig_caption.
 - Do NOT reuse a tool + situation already published recently: {avoid}
 
 Return JSON only:
-{{"title": "max 60 characters, no hashtag",
+{{"title": "max 60 characters, no hashtag: the concrete benefit, with the tool name",
   "hook": "max 14 words",
   "tool": "main tool name",
+  "tool_url": "official https homepage of the tool",
   "steps": [{{"label": "max 5 words, shown on screen", "say": "max 28 words, spoken"}}, {{...}}, {{...}}],
   "result": "max 18 words",
-  "cta": "max 12 words, invites to follow",
+  "cta": "max 14 words: the exact prompt is in the description, and follow for one method a day",
   "ig_caption": "3-5 short lines for Instagram summarising the 3 steps, ends with a question, emojis allowed, no hashtags",
   "hashtags": ["#...", "#...", "#...", "#..."]}}"""
 
@@ -113,19 +114,19 @@ Règles :
 - Uniquement des outils réels et des fonctions qui existent vraiment aujourd'hui. Aucune fonction, aucun prix, aucun chiffre ni statistique inventés.
 - Chaque étape est une action précise : quoi ouvrir, sur quoi cliquer, quoi taper. Quand l'étape utilise une IA conversationnelle, donne la consigne exacte à taper, entre guillemets « », en moins de 15 mots, en français.
 - Pas de conseil générique (« utilise l'IA pour gagner du temps », « organise-toi mieux »). Le spectateur doit pouvoir refaire la méthode juste après la vidéo.
-- L'accroche décrit un problème de travail précis et parlant, en moins de 14 mots. Pas de clichés.
+- L'accroche (moins de 14 mots) montre d'abord le résultat final, comme si le spectateur l'avait sous les yeux (ex. « Ton courriel de suivi est écrit avant même la fin de la réunion. »), ou nomme une difficulté de travail très précise. Pas de clichés, aucun chiffre inventé.
 - Le résultat décrit le bénéfice concret, sans pourcentage ni gain de temps inventé.
 - Ton : direct, assuré, chaleureux, tutoiement. Pas d'émoji sauf dans ig_caption.
 - TOUT le texte est en français correct et naturel. Aucun mot ni aucune phrase en anglais, sauf le nom propre de l'outil. Écris « courriel », « réunion », « consigne », « tableur », « méthode », jamais « email », « meeting », « prompt », « workflow », « tips ».
 - Ne reprends pas un outil + une situation déjà publiés récemment : {avoid}
 
 Réponds uniquement en JSON :
-{{"title": "60 caractères max, sans hashtag",
+{{"title": "60 caractères max, sans hashtag : le bénéfice concret, avec le nom de l'outil",
   "hook": "14 mots max",
   "tool": "nom de l'outil principal",
   "steps": [{{"label": "5 mots max, affiché à l'écran", "say": "28 mots max, lu par la voix"}}, {{...}}, {{...}}],
   "result": "18 mots max",
-  "cta": "12 mots max, invite à s'abonner",
+  "cta": "14 mots max : la consigne exacte est dans la description, et invite à s'abonner pour une méthode par jour",
   "ig_caption": "3 à 5 lignes courtes pour Instagram qui résument les 3 étapes, finit par une question, émojis permis, sans hashtags",
   "hashtags": ["#...", "#...", "#...", "#..."]}}"""
 
@@ -214,6 +215,7 @@ def _validate(d, lang):
         "title": _clean(d.get("title"), 70),
         "hook": _clean(d.get("hook"), 140),
         "tool": _clean(d.get("tool"), 40),
+        "tool_url": _clean(d.get("tool_url"), 200),
         "steps": steps,
         "result": _clean(d.get("result"), 160),
         "cta": _clean(d.get("cta"), 120),

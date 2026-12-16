@@ -126,23 +126,22 @@ def make_photo_slide(out_path, photo, orientation, series="", caption=""):
     return out_path
 
 
-def slideshow(slides, out_path, orientation, workdir, fps=24):
-    """Une image par phrase, chacune animée par un lent panoramique (direction alternée).
+def slideshow(slides, out_path, orientation, workdir, fps=24, scale=1.06):
+    """Une image par plan, animée par un lent panoramique horizontal (sens alterné).
     Le panoramique par recadrage est bien plus rapide que le zoom image par image.
     slides : [(image, durée)] → vidéo muette."""
     w, h = SIZES[orientation]
-    sw, sh = int(w * 1.10) // 2 * 2, int(h * 1.10) // 2 * 2
+    sw, sh = int(w * scale) // 2 * 2, int(h * scale) // 2 * 2
     clips, cum = [], 0.0
     for k, (img, dur) in enumerate(slides):
         f0, f1 = round(cum * fps), round((cum + dur) * fps)
         cum += dur
         frames = max(f1 - f0, 1)
         dd = max(frames / fps, 0.1)
-        x, y = [(f"(iw-ow)*t/{dd:.3f}", "(ih-oh)/2"), (f"(iw-ow)*(1-t/{dd:.3f})", "(ih-oh)/2"),
-                ("(iw-ow)/2", f"(ih-oh)*t/{dd:.3f}"), ("(iw-ow)/2", f"(ih-oh)*(1-t/{dd:.3f})")][k % 4]
+        x = f"(iw-ow)*t/{dd:.3f}" if k % 2 == 0 else f"(iw-ow)*(1-t/{dd:.3f})"
         clip = os.path.join(workdir, f"clip{k:04d}.mp4")
         subprocess.run(["ffmpeg", "-y", "-v", "error", "-loop", "1", "-framerate", str(fps), "-i", img,
-                        "-vf", f"scale={sw}:{sh},crop={w}:{h}:x='{x}':y='{y}'",
+                        "-vf", f"scale={sw}:{sh},crop={w}:{h}:x='{x}':y='(ih-oh)/2'",
                         "-frames:v", str(frames), "-c:v", "libx264", "-preset", "ultrafast", "-crf", "18",
                         "-pix_fmt", "yuv420p", "-r", str(fps), clip], check=True)
         clips.append(clip)
@@ -152,6 +151,41 @@ def slideshow(slides, out_path, orientation, workdir, fps=24):
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", out_path],
                    check=True, cwd=workdir)
     return out_path
+
+
+def compose(slides, voice, ass, out_path, total, orientation, workdir, cuts=(), pops=(), seed=0):
+    """Montage complet : plans animés + sous-titres mot à mot + barre de progression
+    + voix, musique de fond (si assets/music en contient) et effets aux coupes."""
+    from . import audio, brand
+    fps = 30 if orientation == "vertical" else 24
+    silent = os.path.join(workdir, "silent.mp4")
+    slideshow(slides, silent, orientation, workdir, fps=fps)
+    w, h = SIZES[orientation]
+    inputs = ["-i", silent, "-i", voice]
+    music = audio.pick_music(seed)
+    m_idx = s_idx = None
+    if music:
+        inputs += ["-stream_loop", "-1", "-i", music]
+        m_idx = 2
+    if cuts or pops:
+        fx = audio.sfx_track(cuts, total + 1, os.path.join(workdir, "sfx.wav"), pops=pops)
+        inputs += ["-i", fx]
+        s_idx = 3 if music else 2
+    ass_esc = os.path.abspath(ass).replace("\\", "/").replace(":", "\\:")
+    fdir = brand.FONT_DIR.replace("\\", "/").replace(":", "\\:")
+    bar = 12 if orientation == "vertical" else 8
+    vf = (f"[0:v]subtitles='{ass_esc}':fontsdir='{fdir}'[v0];"
+          f"color=c=0x5CFF80:s={w}x{bar}:r={fps}[bar];"
+          f"[v0][bar]overlay=x='-W+W*t/{total:.2f}':y=H-{bar}:shortest=1[v]")
+    af = audio.mix_filter(1, m_idx, s_idx, music_vol=float(os.getenv("MUSIC_VOLUME", "0.16")))
+    preset = "veryfast" if orientation == "vertical" else "superfast"
+    cmd = (["ffmpeg", "-y", "-v", "error"] + inputs +
+           ["-filter_complex", vf + ";" + af, "-map", "[v]", "-map", "[a]",
+            "-c:v", "libx264", "-preset", preset, "-crf", "21", "-pix_fmt", "yuv420p", "-r", str(fps),
+            "-t", f"{total:.2f}", "-c:a", "aac", "-b:a", "160k", "-ar", "44100",
+            "-movflags", "+faststart", out_path])
+    subprocess.run(cmd, check=True)
+    return out_path, bool(music)
 
 
 def _ts(t):

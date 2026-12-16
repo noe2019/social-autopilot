@@ -113,7 +113,10 @@ Facultatif, dans l'onglet **Variables** du même écran :
 ---
 
 ## Ajustements courants
-- **Heure de publication** : ligne `cron` dans `.github/workflows/daily.yml`, en heure UTC. `30 11 * * *` correspond à 6 h 30 l'hiver et 7 h 30 l'été à Toronto.
+- **Heure de publication** : variable GitHub `PUBLISH_AT` (heure de Toronto, `07:30` par défaut). Le robot est déclenché plusieurs fois chaque matin, car GitHub peut prendre des heures de retard ; le premier lancement prépare les vidéos puis attend cette heure pour publier, les suivants s'arrêtent tout seuls.
+- **Musique de fond** : dépose 8 à 10 morceaux calmes (mp3) dans `assets/music/`. Le robot en choisit un par vidéo, à volume bas, baissé sous la voix (variable `MUSIC_VOLUME`, `0.16` par défaut). Source conseillée : Pixabay Music (usage commercial permis, sans crédit ; garde la page de licence en cas de réclamation Content ID). Sans morceau, les vidéos sortent sans musique.
+- **Miniatures** : créées automatiquement pour les vidéos longues. YouTube ne les accepte que si la chaîne est validée par téléphone (YouTube Studio > Paramètres > Chaîne > Fonctionnalités).
+- **2e chaîne en anglais** : crée la chaîne, puis `python tools/get_youtube_token.py --lang en` (choisis la chaîne anglaise à l'écran Google) et colle `config/token_en.json` dans le secret `YT_TOKEN_JSON_EN`. Sans ce secret, l'anglais reste sur la chaîne principale.
 - **Imposer un thème** : crée `data/calendar.csv` avec les colonnes `date,theme` (par exemple `2027-01-10,jobsearch`).
 - **Posts Instagram manuels** (images, carrousels) : `data/posts.csv`, comme dans l'outil d'origine. Seules les lignes avec de vraies URL `https://` publiques sont publiées, les autres sont ignorées.
 - **Vérifier la config en local** (après `conda activate autopilot`) : copie `.env.example` en `.env`, remplis-le, puis lance `python tools/check_setup.py`.
@@ -127,12 +130,19 @@ autopilot/
   main.py        orchestrateur (thème → texte → voix → vidéo → publication → historique)
   content.py     génération du texte (Gemini, repli banque)
   bank.py        banque de hacks hors-ligne (reprise de l'outil d'origine)
-  tts.py         voix off (ElevenLabs si clé, sinon Edge TTS, sinon gTTS)
-  video.py       sous-titres + montage ffmpeg 1080×1920
+  tts.py         voix off (ElevenLabs si clé, sinon Edge TTS, sinon gTTS) + minutage des mots
+  brand.py       identité visuelle : cartes, captures, miniatures (bleu nuit + vert, Montserrat)
+  layout.py      quel visuel à quel moment (l'image change toutes les 2 à 4 s)
+  captions.py    sous-titres mot à mot
+  audio.py       musique de fond + effets aux coupes
+  video.py       montage ffmpeg (vertical 1080×1920, horizontal 1920×1080)
   youtube.py     upload YouTube sans interaction
   instagram.py   Reel par upload direct + posts manuels par URL
+assets/
+  fonts/         police Montserrat (licence OFL)
+  music/         tes morceaux de musique de fond (facultatif)
 tools/
-  get_youtube_token.py   autorisation YouTube (une fois, sur ton ordinateur)
+  get_youtube_token.py   autorisation YouTube (une fois, sur ton ordinateur ; --lang en pour la 2e chaîne)
   check_setup.py         vérification des clés
 data/
   history.json   historique (mis à jour par le robot)

@@ -3,15 +3,20 @@
 """
 À lancer UNE SEULE FOIS sur ton ordinateur pour autoriser l'upload YouTube.
 
-  1. Place ton fichier OAuth « Application de bureau » dans config/client_secret.json
-  2. pip install google-auth-oauthlib
-  3. python tools/get_youtube_token.py
-     → ton navigateur s'ouvre, connecte-toi avec le compte de la chaîne, accepte.
-  4. Le script écrit config/token.json et affiche son contenu :
-     copie TOUT le JSON affiché dans le secret GitHub « YT_TOKEN_JSON ».
+  Chaîne principale (français) :
+    python tools/get_youtube_token.py
+    → écrit config/token.json  → secret GitHub YT_TOKEN_JSON
 
-Ne partage jamais ce JSON : il permet de publier sur ta chaîne.
+  2e chaîne (anglais) :
+    python tools/get_youtube_token.py --lang en
+    → à l'écran Google, choisis la chaîne ANGLAISE dans la liste des comptes/chaînes
+    → écrit config/token_en.json  → secret GitHub YT_TOKEN_JSON_EN
+
+Pour copier le jeton sans l'afficher (Windows) :
+    type config\\token_en.json | clip
+puis colle-le dans le secret GitHub. Ne partage jamais ce fichier.
 """
+import argparse
 import os
 import sys
 
@@ -19,19 +24,28 @@ from google_auth_oauthlib.flow import InstalledAppFlow
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SECRET = os.path.join(ROOT, "config", "client_secret.json")
-TOKEN = os.path.join(ROOT, "config", "token.json")
 SCOPES = ["https://www.googleapis.com/auth/youtube.upload"]
+
+ap = argparse.ArgumentParser()
+ap.add_argument("--lang", choices=["main", "en"], default="main",
+                help="en = jeton de la 2e chaîne (anglais)")
+a = ap.parse_args()
+token = os.path.join(ROOT, "config", "token_en.json" if a.lang == "en" else "token.json")
+secret_name = "YT_TOKEN_JSON_EN" if a.lang == "en" else "YT_TOKEN_JSON"
 
 if not os.path.exists(SECRET):
     sys.exit(f"Fichier introuvable : {SECRET}\n(voir README, étape YouTube)")
 
+if a.lang == "en":
+    print("À l'écran Google : choisis la chaîne ANGLAISE (compte de marque) dans la liste.\n")
 flow = InstalledAppFlow.from_client_secrets_file(SECRET, SCOPES)
-creds = flow.run_local_server(port=0, access_type="offline", prompt="consent")
+creds = flow.run_local_server(port=0, access_type="offline", prompt="consent select_account")
 if not creds.refresh_token:
     sys.exit("Pas de refresh_token reçu : révoque l'accès de l'app dans ton compte Google "
              "(myaccount.google.com > Sécurité > Applications tierces) puis relance.")
-with open(TOKEN, "w", encoding="utf-8") as f:
+with open(token, "w", encoding="utf-8") as f:
     f.write(creds.to_json())
-print("\n✓ Jeton enregistré dans config/token.json")
-print("Copie la ligne ci-dessous dans le secret GitHub YT_TOKEN_JSON :\n")
-print(creds.to_json())
+rel = os.path.relpath(token, ROOT)
+print(f"\n✓ Jeton enregistré dans {rel}")
+print(f"Copie-le sans l'afficher :  type {rel.replace('/', chr(92))} | clip")
+print(f"puis colle-le dans le secret GitHub {secret_name}.")

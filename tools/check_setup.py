@@ -39,6 +39,21 @@ if youtube.is_configured():
 else:
     line(None, "YouTube", "pas de jeton → pas d'upload")
 
+if youtube.has_channel("en"):
+    try:
+        youtube._service("en")
+        line(True, "YouTube (2e chaîne, anglais)", "jeton valide")
+    except Exception as e:
+        line(False, "YouTube (2e chaîne, anglais)", e)
+else:
+    line(None, "YouTube (2e chaîne, anglais)", "pas encore créée → l'anglais va sur la chaîne principale")
+
+from autopilot import audio  # noqa: E402
+n_music = len([f for f in os.listdir(audio.MUSIC_DIR) if f.lower().endswith((".mp3", ".m4a", ".wav", ".ogg"))]) \
+    if os.path.isdir(audio.MUSIC_DIR) else 0
+line(True if n_music else None, "Musique", f"{n_music} morceau(x) dans assets/music" if n_music
+     else "aucun morceau dans assets/music → vidéos sans musique")
+
 if instagram.is_configured():
     try:
         line(True, "Instagram", "@" + str(instagram.account_name()))

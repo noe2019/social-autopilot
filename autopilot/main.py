@@ -19,7 +19,7 @@ import sys
 import traceback
 from zoneinfo import ZoneInfo
 
-from . import config, facebook, formats, instagram, tts, video, visuals, youtube
+from . import brand, captions, config, facebook, formats, instagram, layout, tts, video, visuals, youtube
 
 TZ = ZoneInfo(os.getenv("TIMEZONE", "America/Toronto"))
 
@@ -62,15 +62,16 @@ def _write_txt(mp4, d):
 
 
 def render_short(d, lang, fmt, theme, shot, credit, work, mp4):
-    """Short vertical : une image de fond (capture éventuelle), léger zoom."""
+    """Short vertical : cartes de marque qui changent toutes les 2-4 s, sous-titres mot à mot,
+    musique discrète et effets aux coupes."""
     segs = d["segments"]
-    audio, durs, voice = tts.synthesize_segments([s[0] for s in segs], lang, work)
+    audio, durs, voice, words = tts.synthesize_segments([s[0] for s in segs], lang, work, with_words=True)
     total = sum(durs)
-    ass = video.build_ass(segs, durs, os.path.join(work, "captions.ass"), "vertical", with_shot=bool(shot))
-    bg = video.make_background(os.path.join(work, "bg.png"), theme, fmt, "vertical", d.get("series", ""),
-                               shot=shot, credit=credit)
-    video.assemble(audio, ass, mp4, total, "vertical", bg_path=bg)
-    print(f"   Vidéo : {mp4} ({total:.1f} s)")
+    slides, show, cuts, pops = layout.short_slides(d, lang, words, durs, shot, credit, work)
+    ass = captions.build(words, durs, show, os.path.join(work, "captions.ass"), "vertical")
+    _, music = video.compose(slides, audio, ass, mp4, total, "vertical", work, cuts=cuts, pops=pops,
+                             seed=os.path.basename(mp4))
+    print(f"   Vidéo : {mp4} ({total:.1f} s, {len(slides)} plans{', musique' if music else ''})")
     return voice
 
 
@@ -81,29 +82,32 @@ def _chapters_text(d, durs, lang):
 
 
 def render_long(pack, d, lang, theme, work, mp4, cache):
-    """Vidéo longue 16:9 : une image par phrase (capture de source, photo, carte), animée."""
+    """Vidéo longue 16:9 : une image par phrase (titre, liste de points révélés, capture,
+    photo), sous-titres mot à mot, musique, effet aux changements de chapitre, miniature."""
     fmt, orient = pack["format"], "horizontal"
     segs = d["segments"]
-    audio, durs, voice = tts.synthesize_segments([s[0] for s in segs], lang, work)
+    audio, durs, voice, words = tts.synthesize_segments([s[0] for s in segs], lang, work, with_words=True)
     total = sum(durs)
-    ass = video.build_ass(segs, durs, os.path.join(work, "captions.ass"), orient)
+    series = d["series"]
     imgs = {}
+
+    def get_shot(url):
+        if url not in cache["shots"]:
+            cache["shots"][url] = visuals.screenshot(url, os.path.join(config.OUT_DIR, f"shot_{len(cache['shots'])}.png"))
+        return cache["shots"][url]
 
     def image_for(v):
         kind = v.get("kind")
-        key = (kind, v.get("url") or v.get("query") or v.get("text"), v.get("n", 0))
+        key = json.dumps(v, sort_keys=True, ensure_ascii=False)
         if key in imgs:
             return imgs[key]
+        out = os.path.join(work, f"v{len(imgs):03d}_{kind}.png")
         path = None
-        if kind == "shot":
-            if v["url"] not in cache["shots"]:
-                cache["shots"][v["url"]] = visuals.screenshot(
-                    v["url"], os.path.join(config.OUT_DIR, f"shot_{len(cache['shots'])}.png"))
-            shot = cache["shots"][v["url"]]
-            if shot:
-                credit = v["url"].split("/")[2].replace("www.", "")
-                path = video.make_background(os.path.join(work, f"s{len(imgs)}.png"), theme, fmt, orient,
-                                             d["series"], shot=shot, credit=credit)
+        if kind == "shot" and v.get("url"):
+            sp = get_shot(v["url"])
+            if sp:
+                path = brand.h_shot(out, sp, series, credit=v["url"].split("/")[2].replace("www.", ""),
+                                    variant=v.get("n", 0), caption=v.get("caption", ""))
         elif kind == "photo":
             pk = (v["query"], v.get("n", 0))
             if pk not in cache["photos"]:
@@ -111,30 +115,27 @@ def render_long(pack, d, lang, theme, work, mp4, cache):
                     v["query"], os.path.join(config.OUT_DIR, f"photo_{len(cache['photos'])}.jpg"), v.get("n", 0))
             ph = cache["photos"][pk]
             if ph:
-                path = video.make_photo_slide(os.path.join(work, f"p{len(imgs)}.png"), ph[0], orient,
-                                              d["series"], ph[1])
-        if path is None:
-            text = v.get("text") or v.get("fallback") or d["title"].split(" | ")[0]
-            ck = ("card", text, 0)
-            if ck not in imgs:
-                imgs[ck] = video.make_background(os.path.join(work, f"c{len(imgs)}.png"), theme, fmt, orient,
-                                                 d["series"], card=text)
-            path = imgs[ck]
+                path = video.make_photo_slide(out, ph[0], orient, series, ph[1])
+        elif kind == "points":
+            path = brand.h_points(out, v["heading"], v["points"], v["k"], series, kicker=v.get("kicker", ""))
+        elif kind in ("chapter", "title"):
+            path = brand.h_title(out, v["text"], series, kicker=v.get("kicker", ""))
+        if path is None:                     # capture ou photo indisponible → carte de repli
+            fb = v.get("fallback") or {"kind": "title", "text": d["title"]}
+            path = image_for(fb)
         imgs[key] = path
         return path
 
-    slides = []
-    for v, du in zip(d["visuals"], durs):
-        img = image_for(v)
-        if slides and slides[-1][0] == img:
-            slides[-1] = (img, slides[-1][1] + du)
-        else:
-            slides.append((img, du))
-    silent = os.path.join(work, "silent.mp4")
-    video.slideshow(slides, silent, orient, work)
-    video.assemble(audio, ass, mp4, total, orient, video_in=silent)
+    slides, show, chapter_cuts = layout.long_slides(d, lang, durs, cache, work, image_for)
+    ass = captions.build(words, durs, show, os.path.join(work, "captions.ass"), orient)
+    _, music = video.compose(slides, audio, ass, mp4, total, orient, work, cuts=chapter_cuts[1:],
+                             seed=os.path.basename(mp4))
     d["description"] = d["description"].replace("{CHAPITRES}", _chapters_text(d, durs, lang))
-    print(f"   Vidéo longue : {mp4} ({total / 60:.1f} min, {len(slides)} images)")
+    # miniature : gros texte + capture de l'outil ou de la 1re source
+    first_shot = next((p for p in cache["shots"].values() if p), None)
+    d["thumbnail"] = brand.thumbnail(mp4.replace(".mp4", "_miniature.png"), d.get("thumb") or d["title"],
+                                     series=d.get("series_name", ""), tool=d.get("tool", ""), shot=first_shot)
+    print(f"   Vidéo longue : {mp4} ({total / 60:.1f} min, {len(slides)} plans{', musique' if music else ''})")
     return voice
 
 
@@ -171,6 +172,24 @@ def render(pack, lang, date, theme, shot, work, cache):
     return mp4, voice
 
 
+def wait_until_publish_time(date):
+    """Les vidéos sont générées tôt ; on publie à l'heure choisie (PUBLISH_AT, heure de Toronto).
+    Si l'heure est déjà passée (lancement en retard ou manuel), on publie tout de suite."""
+    import time
+    hhmm = (config.PUBLISH_AT or "").strip()
+    if not hhmm or os.getenv("GITHUB_EVENT_NAME", "schedule") != "schedule":
+        return
+    try:
+        h, m = (int(x) for x in hhmm.split(":"))
+    except ValueError:
+        return
+    target = dt.datetime.combine(date, dt.time(h, m), tzinfo=TZ)
+    wait = (target - dt.datetime.now(TZ)).total_seconds()
+    if 0 < wait <= 6 * 3600:
+        print(f"\n⏳ Vidéos prêtes ; publication à {hhmm} (heure de Toronto), dans {wait / 60:.0f} min")
+        time.sleep(wait)
+
+
 def summary(lines):
     path = os.getenv("GITHUB_STEP_SUMMARY")
     text = "\n".join(lines) + "\n"
@@ -185,6 +204,10 @@ def run(date, dry_run=False, force=False):
     prev = next((h for h in reversed(history) if h.get("date") == date.isoformat()), None)
     if prev and prev.get("ok") and not force and not dry_run:
         print(f"Déjà publié pour {date} (utilise --force pour refaire).")
+        return True
+    # plusieurs déclenchements par jour (fiabilité) : on ne réessaie qu'une fois un jour en échec
+    if prev and not force and not dry_run and prev.get("attempts", 1) >= 2:
+        print(f"Déjà tenté 2 fois pour {date} : pas de nouvel essai automatique (lance avec force pour refaire).")
         return True
     # Ce qui a déjà réussi ce jour-là n'est pas republié (évite les doublons)
     done_ig = prev.get("instagram") if (prev and not force) else None
@@ -201,7 +224,8 @@ def run(date, dry_run=False, force=False):
     os.makedirs(config.OUT_DIR, exist_ok=True)
     entry = {"date": date.isoformat(), "format": fmt, "episode": pack["episode"], "theme": theme,
              "source": pack["source_note"], "tool": {}, "titles": {}, "brief": {}, "voice": {},
-             "youtube": {}, "instagram": None, "facebook": None, "errors": []}
+             "youtube": {}, "instagram": None, "facebook": None, "errors": [], "warnings": [],
+             "attempts": (prev.get("attempts", 1) + 1) if (prev and not force) else 1}
     for k in ("news", "chapters", "sources", "clip_of"):
         if pack.get(k):
             entry[k] = pack[k]
@@ -234,6 +258,10 @@ def run(date, dry_run=False, force=False):
         print(f"\n▶ Bande-annonce Instagram [{config.IG_LANG}]")
         render_short(teaser, config.IG_LANG, pack["format"], theme, first_shot, "", work, teaser["file"])
 
+    # attente de l'heure de publication (les vidéos sont prêtes en avance)
+    if not dry_run:
+        wait_until_publish_time(date)
+
     # 3) YouTube
     if dry_run:
         print("\n[dry-run] publication YouTube et Instagram ignorée")
@@ -249,10 +277,21 @@ def run(date, dry_run=False, force=False):
                 break
             d = pack[lang]
             try:
-                entry["youtube"][lang] = youtube.upload(mp4, d["title"], d["description"], d["tags"])
+                entry["youtube"][lang] = youtube.upload(mp4, d["title"], d["description"], d["tags"], lang=lang)
             except Exception as e:
                 entry["errors"].append(f"YouTube [{lang}] : {e}")
                 print(f"   ✗ YouTube [{lang}] : {e}")
+                continue
+            if d.get("thumbnail"):
+                try:
+                    youtube.set_thumbnail(entry["youtube"][lang], d["thumbnail"], lang=lang)
+                except Exception as e:
+                    msg = str(e)
+                    if "forbidden" in msg.lower() or "403" in msg:
+                        msg = ("la chaîne doit être validée par téléphone pour les miniatures "
+                               "(YouTube Studio > Paramètres > Chaîne > Fonctionnalités) — " + msg[:150])
+                    entry["warnings"].append(f"Miniature [{lang}] : {msg}")
+                    print(f"   ⚠ Miniature [{lang}] : {msg}")
 
     # 4) Instagram (bande-annonce les jours de vidéo longue)
     if fmt == "recap" or (pack.get("long") and not teaser):
@@ -331,6 +370,8 @@ def run(date, dry_run=False, force=False):
         lines.append(f"- Instagram : Reel publié (id {entry['instagram']})")
     for e in entry["errors"]:
         lines.append(f"- ❌ {e}")
+    for wmsg in entry.get("warnings", []):
+        lines.append(f"- ⚠ {wmsg}")
     if dry_run:
         lines.append("- (simulation : rien n'a été publié ; vidéos dans les artefacts du run)")
     summary(lines)
