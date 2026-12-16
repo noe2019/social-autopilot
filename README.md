@@ -1,18 +1,27 @@
 # Social Autopilot : un Short et un Reel par jour, automatiquement et gratuitement
 
-Chaque matin, vers 6 h 30 (heure de Toronto), GitHub Actions lance le pipeline :
+Chaque matin, vers 6 h 30 (heure de Toronto), GitHub Actions publie un contenu dont le **format change selon le jour** :
 
-1. **Thème du jour**, pour professionnels et entrepreneurs : rotation email, meetings, writing, research, planning, sales, automation, data. On peut imposer un thème avec `data/calendar.csv`.
-2. **Texte** : Gemini (palier gratuit) écrit **un cas concret** par vidéo : un problème de travail, un outil, 3 étapes précises (quoi cliquer, quelle consigne taper) et le résultat. Chaque langue est rédigée séparément, et le français est refusé s'il contient de l'anglais. Le robot évite ce qui a déjà été publié (`data/history.json`). Sans clé ou en cas de panne, la banque hors-ligne prend le relais.
-3. **Voix off** : Microsoft Edge TTS, avec des voix neuronales gratuites et sans clé. gTTS sert de secours.
-4. **Vidéo** : format 1080×1920, fond aux couleurs du thème, sous-titres calés sur la voix, ton @pseudo en bas.
-5. **YouTube Shorts** : une vidéo par langue.
-6. **Instagram Reel** : la vidéo française, envoyée directement à Meta, donc aucun hébergement de fichiers n'est nécessaire.
-7. **Historique** : le run est enregistré et les vidéos restent téléchargeables 7 jours dans l'onglet *Actions*.
+| Jour | Format | Contenu | Durée |
+|---|---|---|---|
+| Lundi, jeudi | **L'actu IA utile** | La nouveauté IA la plus utile des dernières 72 h, lue dans les blogues officiels (`data/feeds.txt`), avec ce qu'elle change pour ton travail | Short |
+| Mardi, vendredi | **La méthode du jour** | Un problème de travail, un outil, 3 étapes précises | Short |
+| Mercredi, samedi | **Un outil en 60 s** | Un outil, 3 usages concrets, pour qui, une alternative | Short |
+| Dimanche | **Le récap IA de la semaine** | Les sujets de la semaine approfondis, avec chapitres | 8 à 10 min, 16:9, YouTube seulement |
+
+Pratiques reprises des chaînes IA sans visage les plus suivies : séries numérotées dans le titre, bandeau de série à l'écran, capture d'écran de la source ou du site de l'outil comme preuve visuelle, sous-titres en courtes phrases, barre de progression, chapitres dans la description de la vidéo longue.
+
+Le reste du pipeline :
+1. **Texte** : Gemini (palier gratuit), chaque langue rédigée séparément ; le français est refusé s'il contient de l'anglais. Pour l'actu, l'IA n'utilise que le texte de la source. Si un format est impossible un jour (pas de nouveauté, IA indisponible), le robot publie une méthode du jour.
+2. **Voix off** : Microsoft Edge TTS (voix neuronales gratuites), gTTS en secours.
+3. **YouTube** : une vidéo par langue. **Instagram** : la vidéo française en Reel (pas le récap long).
+4. **Historique** (`data/history.json`) : évite les répétitions, numérote les épisodes, alimente le récap.
+
+Réglages : variable `FORMAT_PLAN` (7 formats séparés par des virgules, du lundi au dimanche, par exemple `actu,methode,outil,actu,methode,outil,recap`) ; colonne `format` dans `data/calendar.csv` pour imposer un format un jour précis.
 
 | Service | Coût |
 |---|---|
-| GitHub Actions (dépôt privé) | Gratuit jusqu'à 2 000 min/mois. Un run prend environ 4 min, soit environ 120 min/mois. |
+| GitHub Actions (dépôt privé) | Gratuit jusqu'à 2 000 min/mois. Un run prend environ 5 min (15 à 20 min le dimanche), soit environ 250 min/mois. |
 | Gemini API | Palier gratuit (2 appels par jour) |
 | Edge TTS / gTTS | Gratuit, sans clé |
 | YouTube Data API | Gratuit (quota par défaut : 100 uploads par jour) |

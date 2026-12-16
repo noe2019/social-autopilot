@@ -1,0 +1,9 @@
+# Sources d'actualité IA (une URL de flux RSS ou Atom par ligne).
+# Les sources officielles d'abord : le robot les préfère aux sites de presse.
+# Une source en panne est ignorée sans bloquer la publication.
+https://openai.com/news/rss.xml
+https://blog.google/technology/ai/rss/
+https://blogs.microsoft.com/ai/feed/
+https://huggingface.co/blog/feed.xml
+https://techcrunch.com/category/artificial-intelligence/feed/
+https://www.theverge.com/rss/ai-artificial-intelligence/index.xml

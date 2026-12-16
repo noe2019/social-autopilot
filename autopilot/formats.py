@@ -1,0 +1,424 @@
+# -*- coding: utf-8 -*-
+"""
+Les 4 formats de la chaîne
+==========================
+Inspirés des chaînes IA sans visage les plus suivies (séries reconnaissables,
+preuve visuelle, actualité rapide, récapitulatif long), mais avec un contenu
+propre à Hackia Daily : en français et en anglais, pour pros et entrepreneurs.
+
+  actu    L'actu IA utile        Short : une nouveauté officielle + ce qu'elle change pour ton travail
+  outil   Un outil en 60 s       Short : un outil, 3 usages concrets, pour qui, une alternative
+  methode La méthode du jour     Short : un problème, un outil, 3 étapes précises (format d'origine)
+  recap   Le récap de la semaine Vidéo longue 16:9 (8 à 10 min) avec chapitres, YouTube seulement
+
+Planning par défaut (lundi → dimanche) : actu, methode, outil, actu, methode, outil, recap.
+Variable FORMAT_PLAN pour le changer, colonne « format » de data/calendar.csv pour un jour précis.
+"""
+import re
+
+import requests
+
+from . import config, content, news
+
+DEFAULT_PLAN = ["actu", "methode", "outil", "actu", "methode", "outil", "recap"]
+
+SERIES = {
+    "actu": {"en": "AI News That Matters", "fr": "L'actu IA utile"},
+    "outil": {"en": "One Tool in 60s", "fr": "Un outil en 60 s"},
+    "methode": {"en": "Daily AI Workflow", "fr": "La méthode du jour"},
+    "recap": {"en": "Weekly AI Recap", "fr": "Le récap IA de la semaine"},
+}
+
+CTA = {
+    "en": "Follow for one useful AI update every workday.",
+    "fr": "Abonne-toi pour une nouveauté IA utile chaque jour ouvrable.",
+}
+
+
+def plan():
+    p = [x.strip() for x in config.env("FORMAT_PLAN", "").split(",") if x.strip()]
+    return p if len(p) == 7 else DEFAULT_PLAN
+
+
+def pick_format(date, override=None):
+    return override or plan()[date.weekday()]
+
+
+def episode(history, fmt):
+    return 1 + sum(1 for h in history if h.get("format") == fmt and (h.get("youtube") or h.get("instagram")))
+
+
+def _c(x):
+    return str(x).replace("{", "(").replace("}", ")")
+
+
+def _check_fr(d, texts, names=()):
+    bad = content.english_words(" ".join(texts), d.get("tool", ""), names)
+    if bad:
+        raise ValueError(f"texte français mélangé d'anglais : {', '.join(bad)}")
+
+
+def _tags(d, lang):
+    t = [x if x.startswith("#") else f"#{x}" for x in (d.get("hashtags") or [])][:5]
+    return [re.sub(r"\s+", "", x) for x in t] or (
+        ["#IA", "#productivité", "#entrepreneur"] if lang == "fr" else ["#AI", "#productivity", "#business"])
+
+
+def _finish(d, fmt, lang, n, extra_desc=""):
+    """Titre de série numéroté, description, mots-clés (pratique des chaînes à séries)."""
+    series = SERIES[fmt][lang]
+    suffix = f" | {series} n°{n}" if lang == "fr" else f" | {series} #{n}"
+    shorts = "" if fmt == "recap" else " #Shorts"
+    d["title"] = (d["title"][: 100 - len(suffix) - len(shorts)] + suffix + shorts).strip()
+    base = "#productivité #IA #entrepreneur" if lang == "fr" else "#productivity #AI #entrepreneur"
+    d["description"] = "\n\n".join(x for x in (d["hook"], extra_desc, d["cta"], base) if x)
+    d["tags"] = content.bank.TAGS[lang]
+    d["series"] = f"{series} · n°{n}" if lang == "fr" else f"{series} · #{n}"
+    d["format"], d["lang"] = fmt, lang
+    return d
+
+
+# --------------------------------------------------------------------------- #
+#  ACTU
+# --------------------------------------------------------------------------- #
+PICK_PROMPT = """You select today's AI news for a channel about practical AI for professionals and entrepreneurs.
+Pick the ONE item below that will change something concrete in how people work (new feature, new tool, price or access change).
+Avoid research-only papers, funding rounds, lawsuits and opinion pieces.
+Return JSON only: {{"index": <number>, "why": "<one short sentence>"}}
+
+{items}"""
+
+ACTU_EN = """Write a 30-40 second YouTube Short / Instagram Reel script about this AI news, for professionals and entrepreneurs.
+Use ONLY the facts in the source below. Do not add facts, numbers, prices, dates or availability that are not in it.
+
+Source ({source}): {title}
+{text}
+
+Return JSON only:
+{{"title": "max 55 characters, no hashtag",
+  "hook": "max 12 words, why a busy professional should care",
+  "headline": "max 12 words, what was announced",
+  "points": ["max 25 words", "max 25 words"],
+  "impact": "max 30 words: what it concretely changes in someone's work, or how to try it",
+  "names": ["product and company names used"],
+  "ig_caption": "3-4 short lines, ends with a question, emojis allowed, no hashtags",
+  "hashtags": ["#...", "#...", "#..."]}}"""
+
+ACTU_FR = """Écris le script d'un Short YouTube / Reel Instagram de 30 à 40 secondes sur cette nouveauté IA, pour des professionnels et des entrepreneurs.
+Utilise UNIQUEMENT les faits de la source ci-dessous. N'ajoute aucun fait, chiffre, prix, date ou disponibilité qui n'y figure pas.
+Tout le texte est en français naturel (tutoiement). Aucun mot anglais sauf les noms propres de produits et d'entreprises, que tu listes dans "names".
+Écris « courriel », « réunion », « consigne », jamais « email », « meeting », « prompt ».
+
+Source ({source}) : {title}
+{text}
+
+Réponds uniquement en JSON :
+{{"title": "55 caractères max, sans hashtag",
+  "hook": "12 mots max : pourquoi un pro pressé devrait s'y intéresser",
+  "headline": "12 mots max : ce qui a été annoncé",
+  "points": ["25 mots max", "25 mots max"],
+  "impact": "30 mots max : ce que ça change concrètement dans le travail, ou comment l'essayer",
+  "names": ["noms de produits et d'entreprises utilisés"],
+  "ig_caption": "3 à 4 lignes courtes, finit par une question, émojis permis, sans hashtags",
+  "hashtags": ["#...", "#...", "#..."]}}"""
+
+
+def _val_actu(lang):
+    def v(raw):
+        cl = content._clean
+        d = {"title": cl(raw.get("title"), 60), "hook": cl(raw.get("hook"), 110),
+             "headline": cl(raw.get("headline"), 110),
+             "points": [cl(p, 200) for p in (raw.get("points") or [])[:3] if cl(p, 200)],
+             "impact": cl(raw.get("impact"), 240), "names": [str(x) for x in raw.get("names") or []],
+             "ig_caption": str(raw.get("ig_caption") or "").strip()[:1500], "hashtags": raw.get("hashtags")}
+        if not (d["title"] and d["hook"] and d["headline"] and d["impact"] and len(d["points"]) >= 2):
+            raise ValueError("champ manquant")
+        if lang == "fr":
+            _check_fr(d, [d["title"], d["hook"], d["headline"], d["impact"], d["ig_caption"]] + d["points"],
+                      d["names"])
+        return d
+    return v
+
+
+def make_actu(history, n):
+    used = {h.get("news", {}).get("link") for h in history if h.get("news")}
+    cands = news.candidates(used)
+    if not cands:
+        return None, "aucune nouveauté récente dans les flux"
+    listing = "\n".join(f"{i}. [{c['source']}] {c['title']} — {c['summary'][:200]}" for i, c in enumerate(cands))
+    pick, err = content.ask_json(PICK_PROMPT.format(items=listing),
+                                 lambda r: {"index": int(r.get("index", 0))}, temperature=0.2)
+    item = cands[min(max((pick or {}).get("index", 0), 0), len(cands) - 1)]
+    text = news.article_text(item["link"]) or item["summary"]
+    pack = {"format": "actu", "news": {"title": item["title"], "link": item["link"], "source": item["source"]},
+            "visual_url": item["link"], "credit": item["source"]}
+    for lang in ("en", "fr"):
+        prompt = (ACTU_EN if lang == "en" else ACTU_FR).format(source=item["source"], title=item["title"],
+                                                                text=text[:5000])
+        d, err = content.ask_json(prompt, _val_actu(lang), temperature=0.5)
+        if d is None:
+            return None, err
+        d["cta"] = CTA[lang]
+        d["hashtags"] = _tags(d, lang)
+        lab = ("What's new", "What it changes for you") if lang == "en" else ("Ce qui change", "Pour ton travail")
+        d["segments"] = [(d["hook"], _c(d["hook"]), "Accent"),
+                         (d["headline"], f"{{\\c&H0080FF5C&\\fs84}}{_c(lab[0])}{{\\r}}\\N{_c(d['headline'])}", "Pop")]
+        d["segments"] += [(p, _c(p), "Pop") for p in d["points"]]
+        d["segments"] += [(d["impact"], f"{{\\c&H0066E0FF&\\fs84}}{_c(lab[1])}{{\\r}}\\N{_c(d['impact'])}", "Pop"),
+                          (d["cta"], _c(d["cta"]), "Accent")]
+        src = f"Source: {item['link']}" if lang == "en" else f"Source : {item['link']}"
+        pts = "\n".join(f"• {p}" for p in d["points"])
+        d["brief"] = f"{d['headline']}. {' '.join(d['points'])} {d['impact']}"
+        pack[lang] = _finish(d, "actu", lang, n, f"{d['headline']}\n{pts}\n\n{d['impact']}\n\n{src}")
+        if not d.get("ig_caption"):
+            d["ig_caption"] = f"{d['hook']}\n\n{d['impact']}"
+    return pack, ""
+
+
+# --------------------------------------------------------------------------- #
+#  OUTIL EN 60 SECONDES
+# --------------------------------------------------------------------------- #
+OUTIL_EN = """Write a 40-50 second YouTube Short / Instagram Reel presenting ONE AI tool useful for {topic}, for professionals and entrepreneurs.
+Rules: a real, well-known tool and only features it really has. Do not mention prices. Do not reuse these recent tools: {avoid}.
+Each use is concrete: what you do with it at work, in one sentence.
+
+Return JSON only:
+{{"tool": "tool name", "url": "official homepage https URL",
+  "title": "max 55 characters, no hashtag",
+  "hook": "max 12 words",
+  "what": "max 20 words: what the tool is",
+  "uses": [{{"label": "max 4 words", "say": "max 22 words"}}, {{...}}, {{...}}],
+  "for_who": "max 18 words: who it's best for",
+  "alternative": "max 16 words: one alternative tool and when to prefer it",
+  "ig_caption": "3-4 short lines, ends with a question, emojis allowed, no hashtags",
+  "hashtags": ["#...", "#...", "#..."]}}"""
+
+OUTIL_FR = """Écris le script d'un Short YouTube / Reel Instagram de 40 à 50 secondes qui présente UN outil d'IA utile pour {topic}, pour des professionnels et des entrepreneurs.
+Règles : un outil réel et connu, uniquement des fonctions qui existent vraiment. Ne mentionne aucun prix. Ne reprends pas ces outils récents : {avoid}.
+Chaque usage est concret : ce qu'on en fait au travail, en une phrase.
+Tout le texte est en français naturel (tutoiement). Aucun mot anglais sauf le nom de l'outil. Écris « courriel », « réunion », « consigne », jamais « email », « meeting », « prompt ».
+
+Réponds uniquement en JSON :
+{{"tool": "nom de l'outil", "url": "adresse https de la page d'accueil officielle",
+  "title": "55 caractères max, sans hashtag",
+  "hook": "12 mots max",
+  "what": "20 mots max : ce qu'est l'outil",
+  "uses": [{{"label": "4 mots max", "say": "22 mots max"}}, {{...}}, {{...}}],
+  "for_who": "18 mots max : pour qui il est le plus utile",
+  "alternative": "16 mots max : un outil alternatif et quand le préférer",
+  "names": ["noms d'outils utilisés"],
+  "ig_caption": "3 à 4 lignes courtes, finit par une question, émojis permis, sans hashtags",
+  "hashtags": ["#...", "#...", "#..."]}}"""
+
+
+def _val_outil(lang, forced_tool=None):
+    def v(raw):
+        cl = content._clean
+        uses = [{"label": cl(u.get("label"), 40), "say": cl(u.get("say"), 180)} for u in (raw.get("uses") or [])[:3]]
+        d = {"tool": forced_tool or cl(raw.get("tool"), 40), "url": cl(raw.get("url"), 200),
+             "title": cl(raw.get("title"), 60), "hook": cl(raw.get("hook"), 110), "what": cl(raw.get("what"), 160),
+             "uses": uses, "for_who": cl(raw.get("for_who"), 150), "alternative": cl(raw.get("alternative"), 140),
+             "names": [str(x) for x in raw.get("names") or []],
+             "ig_caption": str(raw.get("ig_caption") or "").strip()[:1500], "hashtags": raw.get("hashtags")}
+        if not (d["tool"] and d["title"] and d["hook"] and d["what"] and len(uses) == 3
+                and all(u["label"] and u["say"] for u in uses)):
+            raise ValueError("champ manquant")
+        if lang == "fr":
+            _check_fr(d, [d["title"], d["hook"], d["what"], d["for_who"], d["alternative"], d["ig_caption"]]
+                      + [u["label"] + " " + u["say"] for u in uses], d["names"])
+        return d
+    return v
+
+
+def _url_ok(url):
+    if not url.startswith("https://"):
+        return False
+    try:
+        r = requests.get(url, timeout=15, headers=news.UA, allow_redirects=True)
+        return r.status_code < 400
+    except Exception:
+        return False
+
+
+def make_outil(theme, history, n):
+    avoid = ", ".join(sorted({(h.get("tool") or {}).get("en", "") for h in history[-40:]} - {""})) or "(none)"
+    topic = content.THEMES.get(theme, (theme, theme))
+    en, err = content.ask_json(OUTIL_EN.format(topic=topic[0], avoid=avoid), _val_outil("en"))
+    if en is None:
+        return None, err
+    tool = en["tool"]
+    fr_prompt = OUTIL_FR.format(topic=topic[1], avoid=avoid) + \
+        f"\nL'outil à présenter est obligatoirement : {tool}."
+    fr, err = content.ask_json(fr_prompt, _val_outil("fr", tool))
+    if fr is None:
+        return None, err
+    url = en["url"] if _url_ok(en["url"]) else ""
+    pack = {"format": "outil", "visual_url": url,
+            "credit": re.sub(r"^https?://(www\.)?([^/]+).*", r"\2", url) if url else ""}
+    for lang, d in (("en", en), ("fr", fr)):
+        d["cta"] = CTA[lang]
+        d["hashtags"] = _tags(d, lang)
+        lab_for, lab_alt = ("Best for", "Alternative") if lang == "en" else ("Pour qui", "Alternative")
+        d["segments"] = [(d["hook"], _c(d["hook"]), "Accent"),
+                         (f"{d['tool']}. {d['what']}",
+                          f"{{\\c&H0080FF5C&\\fs104}}{_c(d['tool'])}{{\\r}}\\N{_c(d['what'])}", "Pop")]
+        for i, u in enumerate(d["uses"], 1):
+            d["segments"].append((u["say"], f"{{\\c&H0080FF5C&\\fs84}}{i}. {_c(u['label'])}{{\\r}}\\N{_c(u['say'])}", "Pop"))
+        d["segments"] += [(d["for_who"], f"{{\\c&H0066E0FF&\\fs80}}{lab_for}{{\\r}}\\N{_c(d['for_who'])}", "Pop"),
+                          (d["alternative"], f"{{\\c&H0066E0FF&\\fs80}}{lab_alt}{{\\r}}\\N{_c(d['alternative'])}", "Pop"),
+                          (d["cta"], _c(d["cta"]), "Accent")]
+        uses = "\n".join(f"{i}. {u['label']} : {u['say']}" for i, u in enumerate(d["uses"], 1))
+        link = f"\n\n{url}" if url else ""
+        d["brief"] = f"{d['tool']} : {d['what']} " + " ".join(u["say"] for u in d["uses"])
+        pack[lang] = _finish(d, "outil", lang, n,
+                             f"{d['tool']} : {d['what']}\n\n{uses}\n\n{lab_for} : {d['for_who']}\n"
+                             f"{lab_alt} : {d['alternative']}{link}")
+    return pack, ""
+
+
+# --------------------------------------------------------------------------- #
+#  MÉTHODE (format d'origine)
+# --------------------------------------------------------------------------- #
+def make_methode(theme, history, n, seed):
+    p = content.make_content(theme, history, seed=seed)
+    pack = {"format": "methode", "visual_url": "", "credit": "",
+            "source_note": p["source"]}
+    for lang in ("en", "fr"):
+        d = p[lang]
+        d["title"] = d["title"].replace(" #Shorts", "")
+        d["segments"] = content.segments_for(d, lang)
+        d["brief"] = f"{d['hook']} {d['tool']} : " + " ; ".join(s["label"] for s in d["steps"])
+        desc = d["description"].split("\n\n#Shorts")[0]
+        d2 = _finish(d, "methode", lang, n)
+        d2["description"] = desc + "\n\n" + d2["description"].split("\n\n")[-1]
+        pack[lang] = d2
+    return pack, ""
+
+
+# --------------------------------------------------------------------------- #
+#  RÉCAP DE LA SEMAINE (vidéo longue)
+# --------------------------------------------------------------------------- #
+RECAP_EN = """Write the script of an 8-10 minute YouTube video: the weekly recap of a channel about practical AI for professionals and entrepreneurs.
+Use ONLY the items below (published on the channel this week). For each, explain it more deeply than the Short did: context, a concrete work example, one pitfall to avoid. Do not invent facts, prices or numbers.
+
+This week's items:
+{items}
+
+Return JSON only:
+{{"title": "max 60 characters, no hashtag",
+  "intro": "60-80 words, hook + what the viewer will get",
+  "chapters": [{{"title": "max 6 words", "text": "130-170 words"}}, ...one per item, max 7],
+  "conclusion": "50-70 words: the 3 things to remember",
+  "ig_caption": "unused, empty string",
+  "hashtags": ["#...", "#...", "#..."]}}"""
+
+RECAP_FR = """Écris le script d'une vidéo YouTube de 8 à 10 minutes : le récapitulatif de la semaine d'une chaîne sur l'IA pratique pour les professionnels et les entrepreneurs.
+Utilise UNIQUEMENT les sujets ci-dessous (publiés cette semaine sur la chaîne). Pour chacun, va plus loin que le Short : contexte, un exemple concret au travail, un piège à éviter. N'invente aucun fait, prix ou chiffre.
+Tout le texte est en français naturel (tutoiement). Aucun mot anglais sauf les noms propres, que tu listes dans "names". Écris « courriel », « réunion », « consigne », jamais « email », « meeting », « prompt ».
+
+Sujets de la semaine :
+{items}
+
+Réponds uniquement en JSON :
+{{"title": "60 caractères max, sans hashtag",
+  "intro": "60 à 80 mots : accroche + ce que le spectateur va retenir",
+  "chapters": [{{"title": "6 mots max", "text": "130 à 170 mots"}}, ...un par sujet, 7 max],
+  "conclusion": "50 à 70 mots : les 3 choses à retenir",
+  "names": ["noms propres utilisés"],
+  "ig_caption": "",
+  "hashtags": ["#...", "#...", "#..."]}}"""
+
+
+def _val_recap(lang):
+    def v(raw):
+        cl = content._clean
+        ch = [{"title": cl(c.get("title"), 60), "text": cl(c.get("text"), 1600)} for c in (raw.get("chapters") or [])[:7]]
+        d = {"title": cl(raw.get("title"), 60), "intro": cl(raw.get("intro"), 700), "chapters": ch,
+             "conclusion": cl(raw.get("conclusion"), 600), "names": [str(x) for x in raw.get("names") or []],
+             "hashtags": raw.get("hashtags"), "ig_caption": ""}
+        if not (d["title"] and d["intro"] and d["conclusion"] and len(ch) >= 3 and all(c["title"] and c["text"] for c in ch)):
+            raise ValueError("champ manquant")
+        if lang == "fr":
+            _check_fr(d, [d["title"], d["intro"], d["conclusion"]] + [c["title"] + " " + c["text"] for c in ch],
+                      d["names"])
+        return d
+    return v
+
+
+def _sentences(text, max_chars=230):
+    """Découpe un long texte en phrases (une par segment audio, pour des sous-titres calés)."""
+    parts, cur = [], ""
+    for s in re.split(r"(?<=[.!?…])\s+", text.strip()):
+        if cur and len(cur) + len(s) > max_chars:
+            parts.append(cur)
+            cur = s
+        else:
+            cur = f"{cur} {s}".strip()
+    if cur:
+        parts.append(cur)
+    return parts
+
+
+def make_recap(history, date, n):
+    week = [h for h in history if h.get("brief") and h.get("format") != "recap"][-6:]
+    if len(week) < 3:
+        return None, "moins de 3 vidéos dans la semaine"
+    pack = {"format": "recap", "visual_url": "", "credit": "", "orientation": "horizontal"}
+    for lang in ("en", "fr"):
+        items = "\n".join(f"- {(h.get('titles') or {}).get(lang, '').split(' | ')[0]} : {(h.get('brief') or {}).get(lang, '')}"
+                          for h in week)
+        d, err = content.ask_json((RECAP_EN if lang == "en" else RECAP_FR).format(items=items), _val_recap(lang),
+                                  temperature=0.6)
+        if d is None:
+            return None, err
+        d["cta"] = CTA[lang]
+        d["hook"] = _sentences(d["intro"])[0]
+        d["hashtags"] = _tags(d, lang)
+        intro_t = "This week" if lang == "en" else "Cette semaine"
+        concl_t = "To remember" if lang == "en" else "À retenir"
+        segs, chapters = [], [(intro_t, 0)]
+        for s in _sentences(d["intro"]):
+            segs.append((s, _c(s), "Pop", 0))
+        for i, c in enumerate(d["chapters"], 1):
+            chapters.append((c["title"], len(segs)))
+            segs.append((f"{i}. {c['title']}.", f"{i}. {_c(c['title'])}", "Tool", i))
+            for s in _sentences(c["text"]):
+                segs.append((s, _c(s), "Pop", i))
+        chapters.append((concl_t, len(segs)))
+        k = len(d["chapters"]) + 1
+        for s in _sentences(d["conclusion"]) + [d["cta"]]:
+            segs.append((s, _c(s), "Pop", k))
+        d["segments"] = segs
+        d["chapter_marks"] = chapters          # (titre, index du premier segment)
+        d["cards"] = [intro_t] + [f"{i}. {c['title']}" for i, c in enumerate(d["chapters"], 1)] + [concl_t]
+        d["brief"] = ""
+        pack[lang] = _finish(d, "recap", lang, n, "")
+    return pack, ""
+
+
+# --------------------------------------------------------------------------- #
+#  Point d'entrée
+# --------------------------------------------------------------------------- #
+def make_pack(fmt, theme, date, history):
+    n = episode(history, fmt)
+    pack, err = None, ""
+    try:
+        if fmt == "actu":
+            pack, err = make_actu(history, n)
+        elif fmt == "outil":
+            pack, err = make_outil(theme, history, n)
+        elif fmt == "recap":
+            pack, err = make_recap(history, date, n)
+    except Exception as e:
+        err = str(e)[:200]
+    if pack is None and fmt != "methode":
+        print(f"   ⚠ format « {fmt} » impossible aujourd'hui ({err}) → méthode du jour")
+        fmt = "methode"
+        n = episode(history, fmt)
+    if pack is None:
+        pack, err = make_methode(theme, history, n, date.toordinal())
+    pack.setdefault("orientation", "vertical")
+    pack["episode"] = n
+    if "source_note" not in pack:
+        pack["source_note"] = " · ".join(f"{l} = {pack[l].get('source', '?')}" for l in ("en", "fr"))
+    return pack

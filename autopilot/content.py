@@ -155,9 +155,14 @@ def _gemini_generate(theme, lang, history, model):
     topic = THEMES.get(theme, (theme, theme))[0 if lang == "en" else 1]
     prompt = (PROMPT_EN if lang == "en" else PROMPT_FR).format(topic=topic, avoid=_avoid_list(history))
     print(f"   IA [{lang}] : Gemini ({model})")
+    return gemini_call(prompt, model)
+
+
+def gemini_call(prompt, model, temperature=0.8):
+    """Un appel Gemini qui renvoie du JSON décodé (Busy si saturé)."""
     body = {
         "contents": [{"role": "user", "parts": [{"text": prompt}]}],
-        "generationConfig": {"responseMimeType": "application/json", "temperature": 0.8},
+        "generationConfig": {"responseMimeType": "application/json", "temperature": temperature},
     }
     r = requests.post(f"{GEMINI_BASE}/models/{model}:generateContent",
                       headers={"x-goog-api-key": config.GEMINI_API_KEY,
@@ -182,9 +187,13 @@ def _clean(s, maxlen):
     return s[:maxlen].rstrip()
 
 
-def english_words(text, tool=""):
-    """Mots anglais trouvés dans un texte censé être en français."""
+def english_words(text, tool="", names=()):
+    """Mots anglais trouvés dans un texte censé être en français
+    (les noms propres d'outils et de produits sont ignorés)."""
     t = text.lower()
+    for n in sorted([tool, *names], key=len, reverse=True):
+        if n:
+            t = t.replace(n.lower(), " ")
     for name in re.split(r"[\s/,]+", tool.lower()):
         if name:
             t = t.replace(name, " ")
@@ -228,6 +237,46 @@ def _mask(e):
     if config.GEMINI_API_KEY:
         note = note.replace(config.GEMINI_API_KEY, "***")
     return re.sub(r"AIza[0-9A-Za-z_-]+", "***", note)[:240]
+
+
+_MODELS_CACHE = []
+
+
+def gemini_models():
+    if not _MODELS_CACHE:
+        _MODELS_CACHE.extend(pick_gemini_models())
+    return list(_MODELS_CACHE)
+
+
+def ask_json(prompt, validate, temperature=0.8):
+    """Demande un JSON à Gemini et le valide ; modèles de secours si saturé.
+    Renvoie (données validées, '') ou (None, raison de l'échec)."""
+    if not config.GEMINI_API_KEY:
+        return None, "pas de secret GEMINI_API_KEY"
+    try:
+        models = gemini_models()
+    except Exception as e:
+        return None, _mask(e)
+    note = ""
+    for model in models:
+        for attempt in range(1, 4):
+            try:
+                d = validate(gemini_call(prompt, model, temperature))
+                if isinstance(d, dict):
+                    d["source"] = f"gemini:{model}"
+                return d, ""
+            except Busy as e:
+                note = _mask(e)
+                print(f"   ⚠ {model} saturé (essai {attempt}/3) : {note}")
+                if attempt < 3:
+                    time.sleep(20 * attempt)
+            except Exception as e:
+                note = _mask(e)
+                print(f"   ⚠ {model} (essai {attempt}/3) : {note}")
+                if attempt >= 2:
+                    break
+        print(f"   → {model} abandonné")
+    return None, note
 
 
 def _from_gemini(theme, lang, history, models):
@@ -277,7 +326,7 @@ def make_content(theme, history, seed=None):
     models, note = [], "pas de secret GEMINI_API_KEY"
     if config.GEMINI_API_KEY:
         try:
-            models = pick_gemini_models()
+            models = gemini_models()
         except Exception as e:
             note = _mask(e)
             print(f"   ⚠ Gemini : {note}")

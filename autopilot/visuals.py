@@ -1,0 +1,48 @@
+# -*- coding: utf-8 -*-
+"""
+Preuve visuelle : capture d'écran de la page source ou du site de l'outil
+=========================================================================
+Utilise Playwright (Chromium sans interface). Si la capture échoue, la vidéo
+utilise simplement le fond de couleur : rien ne bloque la publication.
+"""
+import os
+
+REJECT_WORDS = ["Reject all", "Reject All", "Decline", "Tout refuser", "Refuser tout",
+                "Refuser", "Only necessary", "Necessary only", "Continuer sans accepter"]
+
+
+def screenshot(url, out_path, width=1280, height=900):
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        print("   ⚠ Playwright absent : pas de capture d'écran")
+        return None
+    try:
+        with sync_playwright() as p:
+            kw = {"args": ["--no-sandbox"]}
+            if os.getenv("PW_CHANNEL"):
+                kw["channel"] = os.environ["PW_CHANNEL"]
+            browser = p.chromium.launch(**kw)
+            page = browser.new_page(viewport={"width": width, "height": height},
+                                    device_scale_factor=1, locale="fr-CA")
+            page.goto(url, wait_until="domcontentloaded", timeout=30000)
+            page.wait_for_timeout(2500)
+            # bandeau de cookies : on choisit toujours le refus (option la plus discrète)
+            for word in REJECT_WORDS:
+                try:
+                    btn = page.get_by_role("button", name=word, exact=False)
+                    if btn.count():
+                        btn.first.click(timeout=1500)
+                        page.wait_for_timeout(800)
+                        break
+                except Exception:
+                    pass
+            page.screenshot(path=out_path, clip={"x": 0, "y": 0, "width": width, "height": height})
+            browser.close()
+        if os.path.getsize(out_path) < 5000:
+            return None
+        print(f"   Capture : {url}")
+        return out_path
+    except Exception as e:
+        print(f"   ⚠ capture impossible ({url}) : {str(e)[:100]}")
+        return None

@@ -25,7 +25,7 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v6
 
@@ -41,6 +41,9 @@ jobs:
 
       - name: Installer les dépendances Python
         run: pip install -r requirements.txt
+
+      - name: Installer le navigateur pour les captures d'écran
+        run: python -m playwright install --with-deps chromium
 
       - name: Générer et publier
         env:
@@ -61,6 +64,7 @@ jobs:
           TTS_VOICE_FR: ${{ vars.TTS_VOICE_FR }}
           BRAND_HANDLE: ${{ vars.BRAND_HANDLE }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          FORMAT_PLAN: ${{ vars.FORMAT_PLAN }}
           META_API_VERSION: ${{ vars.META_API_VERSION }}
         run: |
           ARGS=""
