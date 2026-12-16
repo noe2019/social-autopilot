@@ -191,7 +191,7 @@ def run(date, dry_run=False, force=False):
     done_yt = dict(prev.get("youtube") or {}) if (prev and not force) else {}
 
     theme = pick_theme(date)
-    fmt = formats.pick_format(date, _calendar(date, "format"))
+    fmt = formats.pick_format(date, os.getenv("FORMAT_OVERRIDE", "").strip() or _calendar(date, "format"))
     print(f"=== Social Autopilot — {date} — format : {fmt} — thème : {theme} "
           f"{'(DRY-RUN)' if dry_run else ''} ===")
     pack = formats.make_pack(fmt, theme, date, history)
