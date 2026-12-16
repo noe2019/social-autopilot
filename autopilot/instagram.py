@@ -74,7 +74,28 @@ def _publish(creation_id):
     return res.get("id")
 
 
-def publish_reel_file(video_path, caption):
+def publish_reel_file(video_path, caption, attempts=3):
+    """Reel à partir d'un fichier local, avec nouvelles tentatives.
+
+    Meta renvoie parfois « ProcessingFailedError » ou une erreur de traitement
+    passagère : on recommence alors avec un nouveau conteneur, après une pause.
+    Un jeton invalide (code 190) ou une erreur de permission ne sont pas retentés.
+    """
+    last = None
+    for i in range(1, attempts + 1):
+        try:
+            return _publish_reel_once(video_path, caption)
+        except PublishError as e:
+            last = e
+            if "code=190" in str(e) or "code=10)" in str(e) or "code=200)" in str(e) or i == attempts:
+                break
+            pause = 30 * i
+            print(f"   … Instagram : échec ({e}) — nouvelle tentative {i + 1}/{attempts} dans {pause} s")
+            time.sleep(pause)
+    raise last
+
+
+def _publish_reel_once(video_path, caption):
     """Reel à partir d'un fichier local (upload direct, sans hébergement)."""
     init = _post(f"{config.IG_USER_ID}/media",
                  {"media_type": "REELS", "upload_type": "resumable",
