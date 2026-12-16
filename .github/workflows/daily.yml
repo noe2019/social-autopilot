@@ -65,6 +65,8 @@ jobs:
           IG_AUTO_REEL: ${{ vars.IG_AUTO_REEL }}
           ENABLE_YOUTUBE: ${{ vars.ENABLE_YOUTUBE }}
           ENABLE_INSTAGRAM: ${{ vars.ENABLE_INSTAGRAM }}
+          ENABLE_FACEBOOK: ${{ vars.ENABLE_FACEBOOK }}
+          FB_PAGE_ID: ${{ vars.FB_PAGE_ID }}
           TTS_VOICE_EN: ${{ vars.TTS_VOICE_EN }}
           TTS_VOICE_FR: ${{ vars.TTS_VOICE_FR }}
           BRAND_HANDLE: ${{ vars.BRAND_HANDLE }}

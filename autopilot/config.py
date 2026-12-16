@@ -61,6 +61,7 @@ YT_CATEGORY_ID = env("YT_CATEGORY_ID", "27")
 
 # --- Instagram ---
 ENABLE_INSTAGRAM = env_bool("ENABLE_INSTAGRAM", True)
+ENABLE_FACEBOOK = env_bool("ENABLE_FACEBOOK", True)   # Page Facebook reliée au compte Instagram
 IG_USER_ID = env("IG_USER_ID")
 IG_ACCESS_TOKEN = env("IG_ACCESS_TOKEN")
 IG_LANG = env("IG_LANG", "fr")              # langue de la vidéo publiée en Reel

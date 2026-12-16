@@ -19,7 +19,7 @@ import sys
 import traceback
 from zoneinfo import ZoneInfo
 
-from . import config, formats, instagram, tts, video, visuals, youtube
+from . import config, facebook, formats, instagram, tts, video, visuals, youtube
 
 TZ = ZoneInfo(os.getenv("TIMEZONE", "America/Toronto"))
 
@@ -189,6 +189,7 @@ def run(date, dry_run=False, force=False):
     # Ce qui a déjà réussi ce jour-là n'est pas republié (évite les doublons)
     done_ig = prev.get("instagram") if (prev and not force) else None
     done_yt = dict(prev.get("youtube") or {}) if (prev and not force) else {}
+    done_fb = prev.get("facebook") if (prev and not force) else None
 
     theme = pick_theme(date)
     fmt = formats.pick_format(date, os.getenv("FORMAT_OVERRIDE", "").strip() or _calendar(date, "format"))
@@ -200,7 +201,7 @@ def run(date, dry_run=False, force=False):
     os.makedirs(config.OUT_DIR, exist_ok=True)
     entry = {"date": date.isoformat(), "format": fmt, "episode": pack["episode"], "theme": theme,
              "source": pack["source_note"], "tool": {}, "titles": {}, "brief": {}, "voice": {},
-             "youtube": {}, "instagram": None, "errors": []}
+             "youtube": {}, "instagram": None, "facebook": None, "errors": []}
     for k in ("news", "chapters", "sources", "clip_of"):
         if pack.get(k):
             entry[k] = pack[k]
@@ -284,6 +285,24 @@ def run(date, dry_run=False, force=False):
                     entry["errors"].append(f"Instagram Reel : {e}")
                     print(f"   ✗ Instagram : {e}")
 
+    # 5) Facebook : vidéo longue sur la Page, ou Reel (même vidéo qu'Instagram)
+    fb_lang = config.IG_LANG if config.IG_LANG in videos else next(iter(videos))
+    if not dry_run and config.ENABLE_FACEBOOK and done_fb:
+        entry["facebook"] = done_fb
+        print("   Facebook déjà publié aujourd'hui → ignoré")
+    elif not dry_run and config.ENABLE_FACEBOOK and fmt != "recap" and facebook.is_configured():
+        d = pack[fb_lang]
+        try:
+            if pack.get("long"):
+                desc = d["description"]
+                entry["facebook"] = facebook.publish_video(videos[fb_lang], d["title"].split(" | ")[0], desc)
+            else:
+                cap = f"{d.get('ig_caption') or d.get('hook', '')}\n\n{' '.join(d.get('hashtags', []))}".strip()
+                entry["facebook"] = facebook.publish_reel(videos[fb_lang], cap)
+        except Exception as e:
+            entry["errors"].append(f"Facebook : {e}")
+            print(f"   ✗ Facebook : {e}")
+
     entry["ok"] = not entry["errors"]
     if not dry_run:
         history = [h for h in history if h.get("date") != date.isoformat()] + [entry]
@@ -301,6 +320,8 @@ def run(date, dry_run=False, force=False):
         lines.append(f"- Extrait de la vidéo longue du {pack['clip_of']['date']}, chapitre {pack['clip_of']['chapter'] + 1}")
     if teaser:
         lines.append("- Bande-annonce Instagram créée")
+    if entry.get("facebook"):
+        lines.append(f"- Facebook : publié (id {entry['facebook']})")
     for lang in videos:
         yt = entry["youtube"].get(lang)
         lines.append(f"- [{lang}] {pack[lang]['title']}" + (f" → https://youtu.be/{yt}" if yt else ""))

@@ -9,7 +9,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from autopilot import config, content, instagram, youtube  # noqa: E402
+from autopilot import config, content, facebook, instagram, youtube  # noqa: E402
 
 ok = True
 
@@ -46,6 +46,15 @@ if instagram.is_configured():
         line(False, "Instagram", e)
 else:
     line(None, "Instagram", "IG_USER_ID / IG_ACCESS_TOKEN absents → pas de publication")
+
+if facebook.is_configured() and config.ENABLE_FACEBOOK:
+    try:
+        pid, _, name = facebook.page()
+        line(True, "Facebook", f"Page « {name} » ({pid}) ; la publication demande la permission pages_manage_posts")
+    except Exception as e:
+        line(False, "Facebook", e)
+else:
+    line(None, "Facebook", "désactivé ou jeton absent")
 
 if not ok:
     print("\nCorrige les points marqués ✗.")

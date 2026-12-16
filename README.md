@@ -19,7 +19,7 @@ Pratiques reprises des chaînes IA sans visage les plus suivies : séries numér
 Le reste du pipeline :
 1. **Texte** : Gemini (palier gratuit), chaque langue rédigée séparément ; le français est refusé s'il contient de l'anglais. Pour l'actu, l'IA n'utilise que le texte de la source. Si un format est impossible un jour (pas de nouveauté, IA indisponible), le robot publie une méthode du jour.
 2. **Voix off** : Microsoft Edge TTS (voix neuronales gratuites), gTTS en secours.
-3. **YouTube** : une vidéo par langue. **Instagram** : la vidéo française en Reel (pas le récap long).
+3. **YouTube** : une vidéo par langue. **Instagram** : le Reel français (bande-annonce les jours de vidéo longue). **Facebook** : le même Reel, ou la vidéo longue française sur la Page.
 4. **Historique** (`data/history.json`) : évite les répétitions, numérote les épisodes, alimente le récap.
 
 Réglages : variable `FORMAT_PLAN` (7 formats séparés par des virgules, du lundi au dimanche ; défaut `extrait,guide,extrait,hebdo,extrait,extrait,comparatif` ; formats disponibles : guide, hebdo, comparatif, extrait, actu, outil, methode, recap) ; colonne `format` dans `data/calendar.csv` pour imposer un format un jour précis.
@@ -73,6 +73,13 @@ Le plus simple est un **jeton qui n'expire jamais** (utilisateur système) :
    `me/accounts?fields=instagram_business_account{id,username}`. Le `id` affiché servira pour `IG_USER_ID`.
 
 > Si tu utilises plutôt un jeton « longue durée » (60 jours), il faudra le remplacer tous les 2 mois. Le run t'avertira par un échec quand il aura expiré.
+
+### 4 bis. Facebook (Page publique)
+Le robot publie aussi sur la Page Facebook reliée à ton compte Instagram : le Reel du jour, et la vidéo longue les mardis, jeudis et dimanches. Il réutilise le jeton Instagram, qui doit inclure la permission **`pages_manage_posts`** :
+1. Dans ton app Meta : **Cas d'utilisation** > **Ajouter un cas d'utilisation** > **Gérer tout sur votre Page** (« Manage everything on your Page »), puis ajoute la permission `pages_manage_posts`.
+2. Dans business.facebook.com > Utilisateurs système > `autopilot` > **Générer un nouveau jeton** : mêmes autorisations qu'avant **plus** `pages_manage_posts` (et `publish_video` si elle est proposée), expiration **Jamais**.
+3. Remplace la valeur du secret `IG_ACCESS_TOKEN` par ce nouveau jeton.
+La Page est trouvée automatiquement. Pour couper Facebook : variable `ENABLE_FACEBOOK` = `false`.
 
 ### 5. Ajouter les secrets dans GitHub
 Dans le dépôt : *Settings > Secrets and variables > Actions > New repository secret*.
