@@ -75,7 +75,7 @@ def make_background(out_path, theme, fmt, orientation, series="", shot=None, cre
     if shot and os.path.exists(shot):
         s = Image.open(shot).convert("RGB")
         maxw = 960 if orientation == "vertical" else 1180
-        maxh = 720 if orientation == "vertical" else 640
+        maxh = 720 if orientation == "vertical" else 600
         s.thumbnail((maxw, maxh))
         x = (w - s.width) // 2
         y = 220 if orientation == "vertical" else 150
@@ -89,9 +89,68 @@ def make_background(out_path, theme, fmt, orientation, series="", shot=None, cre
             d.text((w // 2, y + s.height + 34), f"Source : {credit}", font=_font(30, False),
                    fill=(255, 255, 255, 220), anchor="mm")
     if card:
-        f = _font(88 if orientation == "horizontal" else 72)
-        d.text((w // 2, h // 2 - 120), card, font=f, fill=ACCENT + (255,), anchor="mm")
+        f = _font(80 if orientation == "horizontal" else 72)
+        lines, cur = [], ""
+        for word in card.split():
+            test = f"{cur} {word}".strip()
+            if d.textlength(test, font=f) > w * 0.82 and cur:
+                lines.append(cur)
+                cur = word
+            else:
+                cur = test
+        lines.append(cur)
+        y0 = h // 2 - 140 - (len(lines) - 1) * 50
+        for i, line in enumerate(lines):
+            d.text((w // 2, y0 + i * 100), line, font=f, fill=ACCENT + (255,), anchor="mm")
     img.convert("RGB").save(out_path)
+    return out_path
+
+
+def make_photo_slide(out_path, photo, orientation, series="", caption=""):
+    """Photo d'illustration plein cadre, assombrie, avec le bandeau de série."""
+    w, h = SIZES[orientation]
+    im = Image.open(photo).convert("RGB")
+    r = max(w / im.width, h / im.height)
+    im = im.resize((int(im.width * r) + 1, int(im.height * r) + 1))
+    left, top = (im.width - w) // 2, (im.height - h) // 2
+    im = im.crop((left, top, left + w, top + h))
+    shade = Image.new("RGB", (w, h), (0, 0, 0))
+    im = Image.blend(im, shade, 0.45).convert("RGBA")
+    d = ImageDraw.Draw(im)
+    if series:
+        _pill(d, (w // 2, 120 if orientation == "vertical" else 70), series.upper(),
+              _font(40 if orientation == "vertical" else 34), fill=(0, 0, 0, 170))
+    if caption:
+        d.text((w - 30, h - 30), caption, font=_font(22, False), fill=(255, 255, 255, 170), anchor="rd")
+    im.convert("RGB").save(out_path)
+    return out_path
+
+
+def slideshow(slides, out_path, orientation, workdir, fps=24):
+    """Une image par phrase, chacune animée par un lent panoramique (direction alternée).
+    Le panoramique par recadrage est bien plus rapide que le zoom image par image.
+    slides : [(image, durée)] → vidéo muette."""
+    w, h = SIZES[orientation]
+    sw, sh = int(w * 1.10) // 2 * 2, int(h * 1.10) // 2 * 2
+    clips, cum = [], 0.0
+    for k, (img, dur) in enumerate(slides):
+        f0, f1 = round(cum * fps), round((cum + dur) * fps)
+        cum += dur
+        frames = max(f1 - f0, 1)
+        dd = max(frames / fps, 0.1)
+        x, y = [(f"(iw-ow)*t/{dd:.3f}", "(ih-oh)/2"), (f"(iw-ow)*(1-t/{dd:.3f})", "(ih-oh)/2"),
+                ("(iw-ow)/2", f"(ih-oh)*t/{dd:.3f}"), ("(iw-ow)/2", f"(ih-oh)*(1-t/{dd:.3f})")][k % 4]
+        clip = os.path.join(workdir, f"clip{k:04d}.mp4")
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-loop", "1", "-framerate", str(fps), "-i", img,
+                        "-vf", f"scale={sw}:{sh},crop={w}:{h}:x='{x}':y='{y}'",
+                        "-frames:v", str(frames), "-c:v", "libx264", "-preset", "ultrafast", "-crf", "18",
+                        "-pix_fmt", "yuv420p", "-r", str(fps), clip], check=True)
+        clips.append(clip)
+    lst = os.path.join(workdir, "clips.txt")
+    with open(lst, "w") as f:
+        f.writelines(f"file '{os.path.basename(c)}'\n" for c in clips)
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", out_path],
+                   check=True, cwd=workdir)
     return out_path
 
 
@@ -168,21 +227,28 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     return out_path
 
 
-def _filters(ass_path, total_dur, orientation, zoom):
+def _filters(ass_path, total_dur, orientation, zoom, fps=FPS):
     w, h = SIZES[orientation]
     ass_esc = os.path.abspath(ass_path).replace("\\", "/").replace(":", "\\:")
-    frames = int(total_dur * FPS) + FPS
-    base = (f"zoompan=z='min(zoom+0.0003,1.05)':d={frames}:s={w}x{h}:fps={FPS}" if zoom
-            else f"scale={w}:{h},fps={FPS}")
+    frames = int(total_dur * fps) + fps
+    if zoom is None:
+        base = "null"
+    else:
+        base = (f"zoompan=z='min(zoom+0.0003,1.05)':d={frames}:s={w}x{h}:fps={fps}" if zoom
+                else f"scale={w}:{h},fps={fps}")
     bar = 12 if orientation == "vertical" else 8
     return (f"[0:v]{base},subtitles='{ass_esc}'[v0];"
-            f"color=c=0x5CFF80:s={w}x{bar}:r={FPS}[bar];"
+            f"color=c=0x5CFF80:s={w}x{bar}:r={fps}[bar];"
             f"[v0][bar]overlay=x='-W+W*t/{total_dur:.2f}':y=H-{bar}:shortest=1[v]")
 
 
-def assemble(audio_path, ass_path, out_path, total_dur, orientation, bg_path=None, slides=None):
-    """bg_path : une image (Shorts, léger zoom) ; slides : [(image, durée)] (récap)."""
-    if slides:
+def assemble(audio_path, ass_path, out_path, total_dur, orientation, bg_path=None, slides=None, video_in=None):
+    """bg_path : une image (Shorts, léger zoom) ; slides : [(image, durée)] (récap) ;
+    video_in : vidéo muette déjà montée (vidéos longues)."""
+    if video_in:
+        inputs = ["-i", video_in]
+        zoom = None
+    elif slides:
         lst = os.path.join(os.path.dirname(out_path), os.path.basename(out_path) + ".slides.txt")
         with open(lst, "w") as f:
             for img, dur in slides:
@@ -193,10 +259,12 @@ def assemble(audio_path, ass_path, out_path, total_dur, orientation, bg_path=Non
     else:
         inputs = ["-loop", "1", "-framerate", "1", "-i", bg_path]
         zoom = True
+    fps = 24 if video_in else FPS
+    preset = "superfast" if video_in else "veryfast"
     cmd = (["ffmpeg", "-y", "-v", "error"] + inputs +
-           ["-i", audio_path, "-filter_complex", _filters(ass_path, total_dur, orientation, zoom),
-            "-map", "[v]", "-map", "1:a", "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
-            "-pix_fmt", "yuv420p", "-r", str(FPS), "-t", f"{total_dur:.2f}",
+           ["-i", audio_path, "-filter_complex", _filters(ass_path, total_dur, orientation, zoom, fps),
+            "-map", "[v]", "-map", "1:a", "-c:v", "libx264", "-preset", preset, "-crf", "22",
+            "-pix_fmt", "yuv420p", "-r", str(fps), "-t", f"{total_dur:.2f}",
             "-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-movflags", "+faststart", out_path])
     subprocess.run(cmd, check=True)
     return out_path

@@ -46,3 +46,27 @@ def screenshot(url, out_path, width=1280, height=900):
     except Exception as e:
         print(f"   ⚠ capture impossible ({url}) : {str(e)[:100]}")
         return None
+
+
+def pexels_photo(query, out_path, n=0, orientation="landscape"):
+    """Photo d'illustration libre de droits (Pexels, clé gratuite PEXELS_API_KEY). Facultatif."""
+    import requests
+    key = os.getenv("PEXELS_API_KEY", "").strip()
+    if not key or not query:
+        return None
+    try:
+        r = requests.get("https://api.pexels.com/v1/search", headers={"Authorization": key}, timeout=20,
+                         params={"query": query, "per_page": 6, "orientation": orientation})
+        r.raise_for_status()
+        photos = r.json().get("photos", [])
+        if not photos:
+            return None
+        p = photos[n % len(photos)]
+        img = requests.get(p["src"].get("large2x") or p["src"]["large"], timeout=30)
+        img.raise_for_status()
+        with open(out_path, "wb") as f:
+            f.write(img.content)
+        return out_path, f"Photo : {p.get('photographer', '')} / Pexels"
+    except Exception as e:
+        print(f"   ⚠ Pexels ({query}) : {str(e)[:80]}")
+        return None

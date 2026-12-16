@@ -1,13 +1,18 @@
 # Social Autopilot : un Short et un Reel par jour, automatiquement et gratuitement
 
-Chaque matin, vers 6 h 30 (heure de Toronto), GitHub Actions publie un contenu dont le **format change selon le jour** :
+Chaque matin, vers 6 h 30 (heure de Toronto), GitHub Actions publie selon ce **planning hebdomadaire** :
 
-| Jour | Format | Contenu | Durée |
-|---|---|---|---|
-| Lundi, jeudi | **L'actu IA utile** | La nouveauté IA la plus utile des dernières 72 h, lue dans les blogues officiels (`data/feeds.txt`), avec ce qu'elle change pour ton travail | Short |
-| Mardi, vendredi | **La méthode du jour** | Un problème de travail, un outil, 3 étapes précises | Short |
-| Mercredi, samedi | **Un outil en 60 s** | Un outil, 3 usages concrets, pour qui, une alternative | Short |
-| Dimanche | **Le récap IA de la semaine** | Les sujets de la semaine approfondis, avec chapitres | 8 à 10 min, 16:9, YouTube seulement |
+| Jour | Contenu | Format |
+|---|---|---|
+| Mardi | **Le guide complet** : une méthode ou un outil de A à Z | Vidéo longue 10-12 min, 16:9, chapitres |
+| Jeudi | **L'actu IA de la semaine** : les 3 à 5 nouveautés utiles, lues dans les blogues officiels (`data/feeds.txt`) | Vidéo longue 10-12 min, 16:9, chapitres |
+| Dimanche | **Le comparatif** : 3 outils pour un même besoin, verdict par profil | Vidéo longue 10-12 min, 16:9, chapitres |
+| Lundi, mercredi, vendredi, samedi | **L'IA en 60 s** : un Short tiré d'un chapitre de la dernière vidéo longue, avec le lien vers la vidéo complète | Short vertical |
+
+Les jours de vidéo longue, Instagram reçoit une **bande-annonce verticale** (le Reel du jour). Les autres jours, il reçoit le Short.
+Tant qu'il n'existe pas encore de vidéo longue (ou si un format échoue), le robot publie à la place un Short « actu », « outil » ou « méthode ».
+
+Vidéos longues : une image toutes les 5 à 10 secondes (capture de la source ou du site de l'outil, photo d'illustration, carte de chapitre), animée par un lent panoramique ; promesse dans les 15 premières secondes ; transition à la fin de chaque chapitre ; chapitres et sources dans la description. Pour plus de variété visuelle, crée une clé gratuite sur https://www.pexels.com/api/ et ajoute-la au secret `PEXELS_API_KEY` (facultatif).
 
 Pratiques reprises des chaînes IA sans visage les plus suivies : séries numérotées dans le titre, bandeau de série à l'écran, capture d'écran de la source ou du site de l'outil comme preuve visuelle, sous-titres en courtes phrases, barre de progression, chapitres dans la description de la vidéo longue.
 
@@ -17,11 +22,11 @@ Le reste du pipeline :
 3. **YouTube** : une vidéo par langue. **Instagram** : la vidéo française en Reel (pas le récap long).
 4. **Historique** (`data/history.json`) : évite les répétitions, numérote les épisodes, alimente le récap.
 
-Réglages : variable `FORMAT_PLAN` (7 formats séparés par des virgules, du lundi au dimanche, par exemple `actu,methode,outil,actu,methode,outil,recap`) ; colonne `format` dans `data/calendar.csv` pour imposer un format un jour précis.
+Réglages : variable `FORMAT_PLAN` (7 formats séparés par des virgules, du lundi au dimanche ; défaut `extrait,guide,extrait,hebdo,extrait,extrait,comparatif` ; formats disponibles : guide, hebdo, comparatif, extrait, actu, outil, methode, recap) ; colonne `format` dans `data/calendar.csv` pour imposer un format un jour précis.
 
 | Service | Coût |
 |---|---|
-| GitHub Actions (dépôt privé) | Gratuit jusqu'à 2 000 min/mois. Un run prend environ 5 min (15 à 20 min le dimanche), soit environ 250 min/mois. |
+| GitHub Actions (dépôt privé) | Gratuit jusqu'à 2 000 min/mois. Un Short prend environ 5 min ; une vidéo longue (2 langues) 20 à 30 min. Environ 400 à 500 min/mois. |
 | Gemini API | Palier gratuit (2 appels par jour) |
 | Edge TTS / gTTS | Gratuit, sans clé |
 | YouTube Data API | Gratuit (quota par défaut : 100 uploads par jour) |

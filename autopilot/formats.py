@@ -20,7 +20,10 @@ import requests
 
 from . import config, content, news
 
-DEFAULT_PLAN = ["actu", "methode", "outil", "actu", "methode", "outil", "recap"]
+# Lundi → dimanche : 3 vidéos longues, des Shorts tirés de ces vidéos les autres jours
+DEFAULT_PLAN = ["extrait", "guide", "extrait", "hebdo", "extrait", "extrait", "comparatif"]
+# Short de remplacement si un format est impossible ce jour-là (pas encore de vidéo longue, etc.)
+SHORT_FALLBACK = ["actu", "methode", "outil", "actu", "methode", "outil", "methode"]
 
 SERIES = {
     "actu": {"en": "AI News That Matters", "fr": "L'actu IA utile"},
@@ -142,6 +145,8 @@ def _val_actu(lang):
 
 def make_actu(history, n):
     used = {h.get("news", {}).get("link") for h in history if h.get("news")}
+    for h in history:
+        used.update(h.get("sources", []))
     cands = news.candidates(used)
     if not cands:
         return None, "aucune nouveauté récente dans les flux"
@@ -399,24 +404,40 @@ def make_recap(history, date, n):
 # --------------------------------------------------------------------------- #
 #  Point d'entrée
 # --------------------------------------------------------------------------- #
+def _try(fmt, theme, date, history, n):
+    from . import long_formats as lf
+    if fmt == "actu":
+        return make_actu(history, n)
+    if fmt == "outil":
+        return make_outil(theme, history, n)
+    if fmt == "recap":
+        return make_recap(history, date, n)
+    if fmt in lf.LONG_FORMATS:
+        return lf.make_long(fmt, theme, history, n)
+    if fmt == "extrait":
+        return lf.make_extrait(history, date, n)
+    return None, f"format inconnu : {fmt}"
+
+
 def make_pack(fmt, theme, date, history):
-    n = episode(history, fmt)
+    chain = [fmt]
+    fb = SHORT_FALLBACK[date.weekday()]
+    for f in (fb, "methode"):
+        if f not in chain:
+            chain.append(f)
     pack, err = None, ""
-    try:
-        if fmt == "actu":
-            pack, err = make_actu(history, n)
-        elif fmt == "outil":
-            pack, err = make_outil(theme, history, n)
-        elif fmt == "recap":
-            pack, err = make_recap(history, date, n)
-    except Exception as e:
-        err = str(e)[:200]
-    if pack is None and fmt != "methode":
-        print(f"   ⚠ format « {fmt} » impossible aujourd'hui ({err}) → méthode du jour")
-        fmt = "methode"
-        n = episode(history, fmt)
-    if pack is None:
-        pack, err = make_methode(theme, history, n, date.toordinal())
+    for f in chain:
+        n = episode(history, f)
+        if f == "methode":
+            pack, err = make_methode(theme, history, n, date.toordinal())
+        else:
+            try:
+                pack, err = _try(f, theme, date, history, n)
+            except Exception as e:
+                pack, err = None, str(e)[:200]
+        if pack is not None:
+            break
+        print(f"   ⚠ format « {f} » impossible aujourd'hui ({err}) → format suivant")
     pack.setdefault("orientation", "vertical")
     pack["episode"] = n
     if "source_note" not in pack:
