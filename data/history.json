@@ -30,19 +30,19 @@
     "theme": "automation",
     "source": "en = gemini:gemini-3.8-flash · fr = gemini:gemini-3.8-flash",
     "tool": {
-      "en": "Bardeen",
-      "fr": "Bardeen"
+      "en": "Zapier",
+      "fr": "Zapier"
     },
     "titles": {
-      "en": "Automate Your Boring Admin Work in 1 Click | One Tool in 60s #2 #Shorts",
-      "fr": "Automatise tes corvées administratives avec l'IA | Un outil en 60 s n°2 #Shorts"
+      "en": "Automate Boring Admin Work with Zapier AI | One Tool in 60s #2 #Shorts",
+      "fr": "Automatise tes tâches répétitives avec Zapier | Un outil en 60 s n°2 #Shorts"
     },
     "brief": {
-      "en": "Bardeen : An AI automation extension that eliminates manual data entry and web research directly in your browser. Extract contact details from LinkedIn or company websites directly into Google Sheets or your CRM with one click. Summarize calendar events, draft personalized follow-up emails, and log action items automatically into Notion or Slack. Summarize articles, monitor competitor updates, and populate research databases without manual copying and pasting.",
-      "fr": "Bardeen : C'est une extension pour navigateur qui automatise ton travail répétitif grâce à l'intelligence artificielle. Tu copies les coordonnées d'un profil en ligne directement dans ton tableau de suivi en un seul clic. Il rédige le compte-rendu de ta réunion et l'envoie automatiquement par courriel à tes collaborateurs. Écris simplement une consigne en français pour créer une automatisation sur mesure entre tes applications quotidiennes."
+      "en": "Zapier : A workflow automation platform that connects thousands of business apps using natural language and AI. Automatically parse inbound client emails and log their contact details directly into your CRM without manual typing. Draft customized follow-up emails and generate action items right after a calendar meeting concludes. Extract line items from incoming invoice PDFs and record them instantly into your accounting software.",
+      "fr": "Zapier : C'est une plateforme qui connecte tes logiciels professionnels et automatise tes processus grâce à l'intelligence artificielle. L'outil analyse chaque courriel reçu, extrait les pièces jointes importantes et les classe directement dans ton espace de stockage. Dès qu'un formulaire est rempli, il crée automatiquement la fiche client et t'envoie une synthèse rédigée sur mesure. Après chaque réunion, il transforme tes notes brutes en résumé structuré et programme les tâches à accomplir."
     },
     "voice": {
-      "en": "Edge TTS en-US-AvaMultilingualNeural",
+      "en": "Edge TTS en-US-AndrewMultilingualNeural",
       "fr": "Edge TTS fr-CA-SylvieNeural"
     },
     "youtube": {
