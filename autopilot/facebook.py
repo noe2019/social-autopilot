@@ -42,6 +42,17 @@ def is_configured():
     return bool(config.IG_ACCESS_TOKEN)
 
 
+def granted_permissions():
+    """Permissions accordées au jeton (None si l'API ne répond pas)."""
+    try:
+        r = requests.get(f"{_base()}/me/permissions", timeout=60,
+                         params={"access_token": config.IG_ACCESS_TOKEN})
+        data = _check(r).get("data", [])
+        return {d["permission"] for d in data if d.get("status") == "granted"}
+    except Exception:
+        return None
+
+
 _PAGE = {}
 
 

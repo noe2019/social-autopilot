@@ -14,6 +14,10 @@ on:
         description: "Republier même si le jour est déjà fait"
         type: boolean
         default: false
+      check:
+        description: "Vérification seulement : tester les clés et permissions, sans rien générer ni publier"
+        type: boolean
+        default: false
       format:
         description: "Imposer un format (vide = planning) : guide, hebdo, comparatif, extrait, actu, outil, methode"
         type: string
@@ -75,6 +79,7 @@ jobs:
           FORMAT_OVERRIDE: ${{ inputs.format }}
           META_API_VERSION: ${{ vars.META_API_VERSION }}
         run: |
+          if [ "${{ inputs.check }}" = "true" ]; then python tools/check_setup.py; exit $?; fi
           ARGS=""
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.dry_run }}" = "true" ]; then ARGS="$ARGS --dry-run"; fi
           if [ "${{ inputs.force }}" = "true" ]; then ARGS="$ARGS --force"; fi

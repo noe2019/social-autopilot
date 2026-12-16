@@ -50,7 +50,13 @@ else:
 if facebook.is_configured() and config.ENABLE_FACEBOOK:
     try:
         pid, _, name = facebook.page()
-        line(True, "Facebook", f"Page « {name} » ({pid}) ; la publication demande la permission pages_manage_posts")
+        granted = facebook.granted_permissions()
+        need = ["pages_show_list", "pages_read_engagement", "pages_manage_posts"]
+        missing = [x for x in need if granted is not None and x not in granted]
+        if missing:
+            line(False, "Facebook", f"Page « {name} » trouvée, mais permission(s) absente(s) du jeton : {', '.join(missing)}")
+        else:
+            line(True, "Facebook", f"Page « {name} » ({pid}) ; permission de publier : oui")
     except Exception as e:
         line(False, "Facebook", e)
 else:
