@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy Policy | Hackia Daily Publisher</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="./">Hackia Daily Publisher</a>
+  <nav><a href="./">Home</a><a href="privacy.html" aria-current="page">Privacy Policy</a><a href="terms.html">Terms of Service</a></nav>
+</header>
+<main>
+  <h1>Privacy Policy</h1>
+  <p class="updated">Last updated: December 15, 2026</p>
+
+  <p>Hackia Daily Publisher ("the tool") is an internal tool operated by the owner of the Hackia Daily channel ("we"). It uploads our own videos to our own YouTube channel. This policy explains what information the tool accesses, how it is used and stored, and how authorization can be revoked.</p>
+
+  <h2>YouTube API Services</h2>
+  <p>The tool uses YouTube API Services. By using the tool, you agree to be bound by the <a href="https://www.youtube.com/t/terms">YouTube Terms of Service</a>. Google's handling of data is described in the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>.</p>
+
+  <h2>Information we access</h2>
+  <p>The only Google account connected to the tool is the channel owner's own account. Through OAuth 2.0, the owner granted a single permission: <code>youtube.upload</code>, which allows the tool to upload videos to that channel. The tool does not request access to any other YouTube or Google data.</p>
+  <p>The tool does not access, collect or process any information about other YouTube users, viewers or channels.</p>
+
+  <h2>How we use information</h2>
+  <p>The OAuth token is used only to call the <code>videos.insert</code> method and upload our own videos (video file, title, description, tags and privacy status). After each upload, the tool records the ID of the new video in a log so that the same video is not uploaded twice.</p>
+
+  <h2>Storage</h2>
+  <ul>
+    <li>The OAuth token is stored as an encrypted secret in our private GitHub Actions settings and on the owner's computer. It is never published or logged.</li>
+    <li>The log of uploaded video IDs is kept with the tool's source code.</li>
+    <li>No other data from YouTube API Services is stored.</li>
+  </ul>
+
+  <h2>Sharing</h2>
+  <p>We do not share, sell or transfer any information obtained through YouTube API Services to any third party. Videos are uploaded to YouTube only, and the same videos are also posted by us to our own Instagram account and Facebook Page.</p>
+
+  <h2>Cookies and tracking</h2>
+  <p>The tool has no website for users, does not place cookies and does not track anyone. This page uses no cookies or analytics.</p>
+
+  <h2>Revoking access and deletion</h2>
+  <p>The channel owner can revoke the tool's access at any time from the <a href="https://security.google.com/settings/security/permissions">Google security settings page</a>. Revoking access stops all uploads. The token is then deleted from our GitHub secrets and from the owner's computer within 7 days. To ask a question or request deletion of any stored information, write to us.</p>
+
+  <h2>Changes</h2>
+  <p>If this policy changes, the new version will be posted on this page with a new date.</p>
+
+  <h2>Contact</h2>
+  <p><a href="mailto:sreseau511@gmail.com">sreseau511@gmail.com</a></p>
+</main>
+<footer>
+  <a href="./">Home</a><a href="terms.html">Terms of Service</a><a href="https://www.youtube.com/t/terms">YouTube Terms of Service</a>
+</footer>
+</body>
+</html>
