@@ -177,7 +177,8 @@ def wait_until_publish_time(date):
     Si l'heure est déjà passée (lancement en retard ou manuel), on publie tout de suite."""
     import time
     hhmm = (config.PUBLISH_AT or "").strip()
-    if not hhmm or os.getenv("GITHUB_EVENT_NAME", "schedule") != "schedule":
+    planned = os.getenv("GITHUB_EVENT_NAME", "schedule") == "schedule" or os.getenv("WAIT_PUBLISH") == "true"
+    if not hhmm or not planned:
         return
     try:
         h, m = (int(x) for x in hhmm.split(":"))
