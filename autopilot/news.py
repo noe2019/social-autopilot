@@ -21,7 +21,6 @@ FEEDS_PATH = os.path.join(config.DATA_DIR, "feeds.txt")
 DEFAULT_FEEDS = [
     "https://openai.com/news/rss.xml",
     "https://blog.google/technology/ai/rss/",
-    "https://blogs.microsoft.com/ai/feed/",
     "https://huggingface.co/blog/feed.xml",
     "https://techcrunch.com/category/artificial-intelligence/feed/",
     "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml",

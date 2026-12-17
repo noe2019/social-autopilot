@@ -177,7 +177,7 @@ def compose(slides, voice, ass, out_path, total, orientation, workdir, cuts=(), 
     vf = (f"[0:v]subtitles='{ass_esc}':fontsdir='{fdir}'[v0];"
           f"color=c=0x5CFF80:s={w}x{bar}:r={fps}[bar];"
           f"[v0][bar]overlay=x='-W+W*t/{total:.2f}':y=H-{bar}:shortest=1[v]")
-    af = audio.mix_filter(1, m_idx, s_idx, music_vol=float(os.getenv("MUSIC_VOLUME", "0.16")))
+    af = audio.mix_filter(1, m_idx, s_idx, music_vol=float(os.getenv("MUSIC_VOLUME") or 0.16))
     preset = "veryfast" if orientation == "vertical" else "superfast"
     cmd = (["ffmpeg", "-y", "-v", "error"] + inputs +
            ["-filter_complex", vf + ";" + af, "-map", "[v]", "-map", "[a]",
