@@ -12,7 +12,7 @@ Chaque matin, vers 6 h 30 (heure de Toronto), GitHub Actions publie selon ce **p
 Les jours de vidéo longue, Instagram reçoit une **bande-annonce verticale** (le Reel du jour). Les autres jours, il reçoit le Short.
 Tant qu'il n'existe pas encore de vidéo longue (ou si un format échoue), le robot publie à la place un Short « actu », « outil » ou « méthode ».
 
-Vidéos longues : une image toutes les 5 à 10 secondes (capture de la source ou du site de l'outil, photo d'illustration, carte de chapitre), animée par un lent panoramique ; promesse dans les 15 premières secondes ; transition à la fin de chaque chapitre ; chapitres et sources dans la description. Pour plus de variété visuelle, crée une clé gratuite sur https://www.pexels.com/api/ et ajoute-la au secret `PEXELS_API_KEY` (facultatif).
+Vidéos longues : une image toutes les 5 à 10 secondes (capture de la source ou du site de l'outil, photo d'illustration, carte de chapitre), animée par un lent panoramique ; promesse dans les 15 premières secondes ; transition à la fin de chaque chapitre ; chapitres et sources dans la description. Pour plus de variété visuelle, crée une clé gratuite sur https://www.pexels.com/api/ et ajoute-la au secret `PIXABAY_API_KEY` (facultatif).
 
 Pratiques reprises des chaînes IA sans visage les plus suivies : séries numérotées dans le titre, bandeau de série à l'écran, capture d'écran de la source ou du site de l'outil comme preuve visuelle, sous-titres en courtes phrases, barre de progression, chapitres dans la description de la vidéo longue.
 

@@ -48,6 +48,15 @@ if youtube.has_channel("en"):
 else:
     line(None, "YouTube (2e chaîne, anglais)", "pas encore créée → l'anglais va sur la chaîne principale")
 
+from autopilot import visuals  # noqa: E402
+if os.getenv("PIXABAY_API_KEY") or os.getenv("PEXELS_API_KEY"):
+    import tempfile
+    tmp = os.path.join(tempfile.gettempdir(), "photo_test.jpg")
+    res = visuals.pexels_photo("office laptop", tmp)
+    line(bool(res), "Photos", res[1] if res else "clé refusée ou aucune photo trouvée")
+else:
+    line(None, "Photos", "pas de clé PIXABAY_API_KEY → vidéos longues sans photos")
+
 from autopilot import audio  # noqa: E402
 n_music = len([f for f in os.listdir(audio.MUSIC_DIR) if f.lower().endswith((".mp3", ".m4a", ".wav", ".ogg"))]) \
     if os.path.isdir(audio.MUSIC_DIR) else 0

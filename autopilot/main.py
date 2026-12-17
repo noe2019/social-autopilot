@@ -354,7 +354,7 @@ def run(date, dry_run=False, force=False):
     lines.append(f"- Captures d'écran réussies : {n_shots}")
     if pack.get("long"):
         n_ph = sum(1 for v in cache["photos"].values() if v)
-        lines.append(f"- Photos Pexels : {n_ph}" + ("" if n_ph else " (ajoute le secret PEXELS_API_KEY pour plus de variété)"))
+        lines.append(f"- Photos d'illustration : {n_ph}" + ("" if n_ph else " (ajoute le secret PIXABAY_API_KEY pour plus de variété)"))
     if pack.get("clip_of"):
         lines.append(f"- Extrait de la vidéo longue du {pack['clip_of']['date']}, chapitre {pack['clip_of']['chapter'] + 1}")
     if teaser:

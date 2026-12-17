@@ -48,25 +48,55 @@ def screenshot(url, out_path, width=1280, height=900):
         return None
 
 
-def pexels_photo(query, out_path, n=0, orientation="landscape"):
-    """Photo d'illustration libre de droits (Pexels, clé gratuite PEXELS_API_KEY). Facultatif."""
+def _pixabay(query, out_path, n, orientation):
+    import requests
+    key = os.getenv("PIXABAY_API_KEY", "").strip()
+    if not key:
+        return None
+    r = requests.get("https://pixabay.com/api/", timeout=20, params={
+        "key": key, "q": query[:100], "image_type": "photo", "safesearch": "true", "per_page": 10,
+        "orientation": "horizontal" if orientation == "landscape" else "vertical", "min_width": 1280})
+    r.raise_for_status()
+    hits = r.json().get("hits", [])
+    if not hits:
+        return None
+    p = hits[n % len(hits)]
+    img = requests.get(p.get("largeImageURL") or p["webformatURL"], timeout=30)
+    img.raise_for_status()
+    with open(out_path, "wb") as f:
+        f.write(img.content)
+    return out_path, f"Image : {p.get('user', '')} / Pixabay"
+
+
+def _pexels(query, out_path, n, orientation):
     import requests
     key = os.getenv("PEXELS_API_KEY", "").strip()
-    if not key or not query:
+    if not key:
         return None
-    try:
-        r = requests.get("https://api.pexels.com/v1/search", headers={"Authorization": key}, timeout=20,
-                         params={"query": query, "per_page": 6, "orientation": orientation})
-        r.raise_for_status()
-        photos = r.json().get("photos", [])
-        if not photos:
-            return None
-        p = photos[n % len(photos)]
-        img = requests.get(p["src"].get("large2x") or p["src"]["large"], timeout=30)
-        img.raise_for_status()
-        with open(out_path, "wb") as f:
-            f.write(img.content)
-        return out_path, f"Photo : {p.get('photographer', '')} / Pexels"
-    except Exception as e:
-        print(f"   ⚠ Pexels ({query}) : {str(e)[:80]}")
+    r = requests.get("https://api.pexels.com/v1/search", headers={"Authorization": key}, timeout=20,
+                     params={"query": query, "per_page": 6, "orientation": orientation})
+    r.raise_for_status()
+    photos = r.json().get("photos", [])
+    if not photos:
         return None
+    p = photos[n % len(photos)]
+    img = requests.get(p["src"].get("large2x") or p["src"]["large"], timeout=30)
+    img.raise_for_status()
+    with open(out_path, "wb") as f:
+        f.write(img.content)
+    return out_path, f"Photo : {p.get('photographer', '')} / Pexels"
+
+
+def pexels_photo(query, out_path, n=0, orientation="landscape"):
+    """Photo d'illustration libre de droits : Pixabay (PIXABAY_API_KEY) ou Pexels (PEXELS_API_KEY),
+    clés gratuites et facultatives. Renvoie (chemin, crédit) ou None."""
+    if not query:
+        return None
+    for name, fn in (("Pixabay", _pixabay), ("Pexels", _pexels)):
+        try:
+            res = fn(query, out_path, n, orientation)
+            if res:
+                return res
+        except Exception as e:
+            print(f"   ⚠ {name} ({query}) : {str(e)[:80]}")
+    return None
