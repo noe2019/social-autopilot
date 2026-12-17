@@ -17,6 +17,7 @@ Chaque langue : title, hook, tool, steps[{n, label, say}], result, cta,
 import json
 import random
 import re
+import os
 import time
 
 import requests
@@ -76,8 +77,14 @@ def pick_gemini_models():
     if not models:
         raise RuntimeError("Aucun modèle Gemini « flash » disponible pour cette clé.")
     stable = [m for m in models if "preview" not in m] or models
-    stable.sort(key=lambda n: (_version_key(n), "lite" not in n), reverse=True)
-    return stable[:3]
+    stable.sort(key=lambda n: _version_key(n), reverse=True)
+    full = [m for m in stable if "lite" not in m][:2]
+    lite = [m for m in stable if "lite" in m][:2]
+    # les modèles « lite » ont leurs propres quotas et sont moins demandés : bon secours
+    order = []
+    for a, b in zip(full + [None] * 2, lite + [None] * 2):
+        order += [x for x in (a, b) if x]
+    return order[:4] or stable[:3]
 
 
 PROMPT_EN = """You write the script of a 35-45 second YouTube Short / Instagram Reel.
@@ -137,6 +144,10 @@ EN_WORDS = {"the", "and", "your", "you", "with", "this", "that", "for", "from", 
             "save", "now", "just", "time", "how"}
 
 
+class Exhausted(Exception):
+    """Quota gratuit du jour épuisé pour ce modèle : inutile de réessayer aujourd'hui."""
+
+
 class Busy(Exception):
     """Modèle saturé ou quota momentané (429 / 500 / 503) : réessayer."""
 
@@ -168,7 +179,9 @@ def gemini_call(prompt, model, temperature=0.8):
     r = requests.post(f"{GEMINI_BASE}/models/{model}:generateContent",
                       headers={"x-goog-api-key": config.GEMINI_API_KEY,
                                "Content-Type": "application/json"},
-                      json=body, timeout=90)
+                      json=body, timeout=(10, 120))
+    if r.status_code == 429 and "quota" in r.text.lower():
+        raise Exhausted(f"Gemini 429 : quota du jour atteint pour {model}")
     if r.status_code in (429, 500, 503):
         try:
             msg = r.json().get("error", {}).get("message", "")
@@ -250,58 +263,73 @@ def gemini_models():
     return list(_MODELS_CACHE)
 
 
+# État partagé pendant un lancement : modèles épuisés ou lents, et budget d'appels.
+_DEAD = set()          # quota du jour épuisé → on ne le rappelle plus
+_SLOW = {}             # modèle → nombre d'échecs (saturé / délai dépassé)
+_BUDGET = {"calls": int(os.getenv("GEMINI_MAX_CALLS", "16"))}
+
+
+def _ordered(models):
+    """Modèles encore utilisables, les plus fiables d'abord pendant ce lancement."""
+    alive = [m for m in models if m not in _DEAD]
+    return sorted(alive, key=lambda m: (_SLOW.get(m, 0) >= 2, models.index(m)))
+
+
+def try_models(call):
+    """Essaie call(modèle) sur les modèles disponibles, sans gaspiller le quota gratuit :
+    - quota du jour épuisé → modèle abandonné pour tout le lancement ;
+    - saturé ou trop lent → un seul nouvel essai court, puis modèle suivant ;
+    - réponse invalide → un nouvel essai, puis modèle suivant ;
+    - au plus GEMINI_MAX_CALLS appels par lancement (16 par défaut).
+    Renvoie (résultat, '', modèle) ou (None, raison, None)."""
+    try:
+        models = gemini_models()
+    except Exception as e:
+        return None, _mask(e), None
+    note = ""
+    for model in _ordered(models):
+        for attempt in (1, 2):
+            if _BUDGET["calls"] <= 0:
+                return None, (note + " ; " if note else "") + "budget d'appels Gemini atteint pour ce lancement", None
+            _BUDGET["calls"] -= 1
+            try:
+                return call(model), "", model
+            except Exhausted as e:
+                note = _mask(e)
+                _DEAD.add(model)
+                print(f"   ⚠ {note} → modèle suivant")
+                break
+            except (Busy, requests.exceptions.Timeout, requests.exceptions.ConnectionError) as e:
+                note = _mask(e)
+                _SLOW[model] = _SLOW.get(model, 0) + 1
+                print(f"   ⚠ {model} saturé ou lent (essai {attempt}/2) : {note[:140]}")
+                if attempt == 1 and _SLOW[model] < 2:
+                    time.sleep(8)
+                else:
+                    break
+            except Exception as e:
+                note = _mask(e)
+                print(f"   ⚠ {model} : réponse inutilisable (essai {attempt}/2) : {note[:140]}")
+        print(f"   → {model} laissé de côté")
+    return None, note or "aucun modèle Gemini disponible", None
+
+
 def ask_json(prompt, validate, temperature=0.8):
     """Demande un JSON à Gemini et le valide ; modèles de secours si saturé.
     Renvoie (données validées, '') ou (None, raison de l'échec)."""
     if not config.GEMINI_API_KEY:
         return None, "pas de secret GEMINI_API_KEY"
-    try:
-        models = gemini_models()
-    except Exception as e:
-        return None, _mask(e)
-    note = ""
-    for model in models:
-        for attempt in range(1, 4):
-            try:
-                d = validate(gemini_call(prompt, model, temperature))
-                if isinstance(d, dict):
-                    d["source"] = f"gemini:{model}"
-                return d, ""
-            except Busy as e:
-                note = _mask(e)
-                print(f"   ⚠ {model} saturé (essai {attempt}/3) : {note}")
-                if attempt < 3:
-                    time.sleep(20 * attempt)
-            except Exception as e:
-                note = _mask(e)
-                print(f"   ⚠ {model} (essai {attempt}/3) : {note}")
-                if attempt >= 2:
-                    break
-        print(f"   → {model} abandonné")
-    return None, note
+    d, note, model = try_models(lambda m: validate(gemini_call(prompt, m, temperature)))
+    if d is not None and isinstance(d, dict):
+        d["source"] = f"gemini:{model}"
+    return d, note
 
 
 def _from_gemini(theme, lang, history, models):
-    """Essaie chaque modèle (3 essais si saturé, 2 si réponse invalide)."""
-    note = ""
-    for model in models:
-        for attempt in range(1, 4):
-            try:
-                d = _validate(_gemini_generate(theme, lang, history, model), lang)
-                d["source"] = f"gemini:{model}"
-                return d, ""
-            except Busy as e:
-                note = _mask(e)
-                print(f"   ⚠ {model} saturé (essai {attempt}/3) : {note}")
-                if attempt < 3:
-                    time.sleep(20 * attempt)
-            except Exception as e:
-                note = _mask(e)
-                print(f"   ⚠ {model} (essai {attempt}/3) : {note}")
-                if attempt >= 2:
-                    break
-        print(f"   → {model} abandonné")
-    return None, note
+    d, note, model = try_models(lambda m: _validate(_gemini_generate(theme, lang, history, m), lang))
+    if d is not None:
+        d["source"] = f"gemini:{model}"
+    return d, note
 
 
 # --------------------------------------------------------------------------- #
