@@ -10,6 +10,7 @@ import json
 import os
 import re
 import subprocess
+import time
 
 import requests
 
@@ -127,14 +128,20 @@ def synthesize_segments(texts, lang, workdir, with_words=False):
             os.remove(mp3 + ".words.jsonl")
         last_err = None
         for name, fn in engines:
-            try:
-                fn(text, lang, mp3)
+            ok = False
+            for attempt in range(3):          # Edge coupe parfois une connexion : on réessaie la même voix
+                try:
+                    fn(text, lang, mp3)
+                    ok = True
+                    break
+                except Exception as e:
+                    last_err = e
+                    print(f"   ⚠ {name} (essai {attempt + 1}/3) : {str(e)[:160]}")
+                    time.sleep(3 * (attempt + 1))
+            if ok:
                 used = used or name
                 break
-            except Exception as e:
-                last_err = e
-                print(f"   ⚠ {name} : {e}")
-                engines = [x for x in engines if x[0] != name]  # ne pas réessayer un moteur en panne
+            engines = [x for x in engines if x[0] != name]  # ne pas réessayer un moteur en panne
         else:
             raise RuntimeError(f"Aucun moteur de voix n'a fonctionné : {last_err}")
         wav = os.path.join(workdir, f"seg{i:02d}.wav")
