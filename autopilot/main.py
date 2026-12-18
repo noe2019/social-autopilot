@@ -346,13 +346,25 @@ def run(date, dry_run=False, force=False):
 
     # 4 bis) Instagram refuse parfois l'envoi direct (« ProcessingFailedError ») : on lui donne
     # alors l'adresse de la même vidéo hébergée par Facebook (ou on réenvoie la vidéo réencodée).
+    # Ces pannes de Meta durent souvent de quelques minutes à quelques heures : on réessaie
+    # pendant ce lancement (la vidéo est encore là), toutes les 20 min, jusqu'à IG_RETRY_ROUNDS fois.
     if ig_retry:
+        import time
         reel, caption, first_err = ig_retry
-        try:
-            entry["instagram"] = instagram.publish_reel_fallback(reel, caption, entry.get("facebook"))
-        except Exception as e:
-            entry["errors"].append(f"Instagram Reel : {first_err} ; secours : {e}")
-            print(f"   ✗ Instagram (secours) : {e}")
+        rounds = int(os.getenv("IG_RETRY_ROUNDS") or 6)
+        last = ""
+        for k in range(rounds + 1):
+            if k:
+                print(f"   ⏳ Instagram indisponible : nouvel essai dans 20 min ({k}/{rounds})")
+                time.sleep(20 * 60)
+            try:
+                entry["instagram"] = instagram.publish_reel_fallback(reel, caption, entry.get("facebook"))
+                break
+            except Exception as e:
+                last = str(e)
+                print(f"   ✗ Instagram (secours) : {e}")
+        if not entry.get("instagram"):
+            entry["errors"].append(f"Instagram Reel : {first_err} ; secours : {last}")
 
     entry["ok"] = not entry["errors"]
     if not dry_run:
