@@ -103,17 +103,65 @@ def _publish_reel_once(video_path, caption):
     cid = init["id"]
     uri = init.get("uri") or \
         f"https://rupload.facebook.com/ig-api-upload/{config.META_API_VERSION}/{cid}"
-    size = os.path.getsize(video_path)
     with open(video_path, "rb") as f:
-        r = requests.post(uri, data=f, timeout=600, headers={
-            "Authorization": f"OAuth {config.IG_ACCESS_TOKEN}",
-            "offset": "0", "file_size": str(size)})
+        payload = f.read()               # envoi en un seul bloc (plus fiable que le flux)
+    time.sleep(3)                         # laisse le conteneur se créer côté Meta
+    r = requests.post(uri, data=payload, timeout=600, headers={
+        "Authorization": f"OAuth {config.IG_ACCESS_TOKEN}",
+        "Content-Type": "application/octet-stream",
+        "offset": "0", "file_size": str(len(payload))})
     up = _check(r)
     if isinstance(up, dict) and up.get("success") is False:
         raise PublishError(f"Upload refusé : {up}")
     print("   … vidéo envoyée, traitement Meta en cours")
     _wait(cid)
     return _publish(cid)
+
+
+def _safe_copy(video_path):
+    """Réencode selon les recommandations Reels : H.264 High 4.1, 30 i/s, GOP fermé de 2 s,
+    débit plafonné, AAC 48 kHz 128 kb/s."""
+    import subprocess
+    out = video_path.replace(".mp4", "_ig.mp4")
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", video_path, "-c:v", "libx264", "-profile:v", "high",
+                    "-level", "4.1", "-pix_fmt", "yuv420p", "-r", "30", "-g", "60", "-keyint_min", "60",
+                    "-sc_threshold", "0", "-b:v", "6M", "-maxrate", "8M", "-bufsize", "12M",
+                    "-c:a", "aac", "-ar", "48000", "-ac", "2", "-b:a", "128k", "-movflags", "+faststart", out],
+                   check=True)
+    return out
+
+
+def publish_reel_url(url, caption):
+    """Reel à partir d'une adresse publique de la vidéo (Meta la télécharge lui-même)."""
+    c = _post(f"{config.IG_USER_ID}/media", {"media_type": "REELS", "video_url": url,
+                                             "caption": caption, "share_to_feed": "true"})
+    _wait(c["id"])
+    return _publish(c["id"])
+
+
+def publish_reel_fallback(video_path, caption, fb_video_id=None):
+    """Secours si l'envoi direct échoue : 1) la même vidéo, hébergée par Facebook ;
+    2) envoi direct d'une copie réencodée au format Reels le plus strict."""
+    errs = []
+    if fb_video_id:
+        try:
+            from . import facebook
+            url = facebook.source_url(fb_video_id)
+            if url:
+                mid = publish_reel_url(url, caption)
+                print(f"   ✓ Instagram : publié via la vidéo Facebook (media id {mid})")
+                return mid
+        except Exception as e:
+            errs.append(f"via Facebook : {str(e)[:160]}")
+            print(f"   ⚠ Instagram via Facebook : {e}")
+    try:
+        safe = _safe_copy(video_path)
+        mid = publish_reel_file(safe, caption, attempts=2)
+        print(f"   ✓ Instagram : publié après réencodage (media id {mid})")
+        return mid
+    except Exception as e:
+        errs.append(f"réencodé : {str(e)[:160]}")
+    raise PublishError(" ; ".join(errs))
 
 
 # ---- posts manuels à partir d'URL publiques (data/posts.csv) -------------- #

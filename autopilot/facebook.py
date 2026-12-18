@@ -99,6 +99,19 @@ def publish_reel(video_path, description):
     return vid
 
 
+def source_url(vid, tries=10):
+    """Adresse de téléchargement de la vidéo hébergée par Facebook (une fois traitée)."""
+    import time
+    _, token, _ = page()
+    for _ in range(tries):
+        r = requests.get(f"{_base()}/{vid}", timeout=30, params={"fields": "source,status", "access_token": token})
+        src = r.json().get("source") if r.ok else None
+        if src:
+            return src
+        time.sleep(10)
+    return None
+
+
 def publish_video(video_path, title, description):
     """Vidéo longue publiée sur la Page (envoi direct jusqu'à 1 Go)."""
     pid, token, _ = page()

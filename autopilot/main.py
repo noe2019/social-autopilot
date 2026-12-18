@@ -294,6 +294,7 @@ def run(date, dry_run=False, force=False):
                     entry["warnings"].append(f"Miniature [{lang}] : {msg}")
                     print(f"   ⚠ Miniature [{lang}] : {msg}")
 
+    ig_retry = None
     # 4) Instagram (bande-annonce les jours de vidéo longue)
     if fmt == "recap" or (pack.get("long") and not teaser):
         print("   Instagram : pas de Reel aujourd'hui")
@@ -322,8 +323,8 @@ def run(date, dry_run=False, force=False):
                 try:
                     entry["instagram"] = instagram.publish_reel_file(reel, caption)
                 except Exception as e:
-                    entry["errors"].append(f"Instagram Reel : {e}")
-                    print(f"   ✗ Instagram : {e}")
+                    ig_retry = (reel, caption, str(e))
+                    print(f"   ✗ Instagram (envoi direct) : {e} → nouvel essai via Facebook après sa publication")
 
     # 5) Facebook : vidéo longue sur la Page, ou Reel (même vidéo qu'Instagram)
     fb_lang = config.IG_LANG if config.IG_LANG in videos else next(iter(videos))
@@ -342,6 +343,16 @@ def run(date, dry_run=False, force=False):
         except Exception as e:
             entry["errors"].append(f"Facebook : {e}")
             print(f"   ✗ Facebook : {e}")
+
+    # 4 bis) Instagram refuse parfois l'envoi direct (« ProcessingFailedError ») : on lui donne
+    # alors l'adresse de la même vidéo hébergée par Facebook (ou on réenvoie la vidéo réencodée).
+    if ig_retry:
+        reel, caption, first_err = ig_retry
+        try:
+            entry["instagram"] = instagram.publish_reel_fallback(reel, caption, entry.get("facebook"))
+        except Exception as e:
+            entry["errors"].append(f"Instagram Reel : {first_err} ; secours : {e}")
+            print(f"   ✗ Instagram (secours) : {e}")
 
     entry["ok"] = not entry["errors"]
     if not dry_run:
