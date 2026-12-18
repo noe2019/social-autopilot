@@ -91,18 +91,18 @@
     "format": "methode",
     "episode": 3,
     "theme": "email",
-    "source": "en = gemini:gemini-3.5-flash-lite · fr = gemini:gemini-3.5-flash-lite",
+    "source": "en = gemini:gemini-3.7-flash · fr = gemini:gemini-3.7-flash",
     "tool": {
-      "en": "Superhuman",
-      "fr": "Superhuman"
+      "en": "Claude",
+      "fr": "Gemini dans Gmail"
     },
     "titles": {
-      "en": "Clear your client inbox using Superhuman AI #Shorts",
-      "fr": "Gérer tes courriels clients avec Superhuman #Shorts"
+      "en": "Decline Scope Creep Politely with Claude #Shorts",
+      "fr": "Répondre aux réclamations clients avec Gemini #Shorts"
     },
     "brief": {
-      "en": "Your client email is already answered before you even open it. Superhuman : Open email and press K ; Select Ask AI feature ; Type exact prompt",
-      "fr": "Ne perds plus des heures à trier ta boîte de réception chaque matin. Superhuman : Ouvre ta boîte courriel ; Trie tes messages ; Génère ta réponse"
+      "en": "You just said no to scope creep without sounding defensive or awkward. Claude : Paste the client request ; Prompt Claude for boundaries ; Add pricing and send",
+      "fr": "Tu réponds à un client mécontent sans chercher tes mots pendant une heure. Gemini dans Gmail : Ouvre le courriel client ; Tape ta consigne ; Ajuste et valide"
     },
     "voice": {
       "en": "Edge TTS en-US-AndrewMultilingualNeural",
@@ -112,13 +112,11 @@
       "en": "hqWILSAu7fk",
       "fr": "VXE4ObTQC0Q"
     },
-    "instagram": null,
+    "instagram": "18126698137996326",
     "facebook": "1200739312922464",
-    "errors": [
-      "Instagram Reel : 400 {\"debug_info\":{\"retriable\":false,\"type\":\"ProcessingFailedError\",\"message\":\"Request processing failed\"}} (code=None) ; secours : via Facebook : Traitement Meta en échec : Error: Media upload has failed with error code 2207076 ; réencodé : 400 {\"debug_info\":{\"retriable\":false,\"type\":\"ProcessingFailedError\",\"message\":\"Request processing failed\"}} (code=None)"
-    ],
+    "errors": [],
     "warnings": [],
-    "attempts": 2,
-    "ok": false
+    "attempts": 3,
+    "ok": true
   }
 ]
