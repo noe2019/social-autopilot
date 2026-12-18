@@ -89,20 +89,20 @@
   {
     "date": "2026-12-18",
     "format": "methode",
-    "episode": 2,
+    "episode": 3,
     "theme": "email",
-    "source": "en = gemini:gemini-3.5-flash-lite · fr = gemini:gemini-3.1-flash-lite",
+    "source": "en = gemini:gemini-3.5-flash-lite · fr = gemini:gemini-3.5-flash-lite",
     "tool": {
-      "en": "Claude",
-      "fr": "Notion"
+      "en": "Superhuman",
+      "fr": "Superhuman"
     },
     "titles": {
-      "en": "Clear your client inbox in seconds with Claude #Shorts",
-      "fr": "Répondre à tes clients en un clic avec Notion AI #Shorts"
+      "en": "Clear your client inbox using Superhuman AI #Shorts",
+      "fr": "Gérer tes courriels clients avec Superhuman #Shorts"
     },
     "brief": {
-      "en": "Your client's angry email is answered before you even finish reading it. Claude : Copy the client email ; Paste and prompt ; Review and send",
-      "fr": "Arrête de rédiger manuellement tes réponses complexes à tes clients. Notion : Ouvre ton client courriel ; Active l'intelligence artificielle ; Copie et envoie"
+      "en": "Your client email is already answered before you even open it. Superhuman : Open email and press K ; Select Ask AI feature ; Type exact prompt",
+      "fr": "Ne perds plus des heures à trier ta boîte de réception chaque matin. Superhuman : Ouvre ta boîte courriel ; Trie tes messages ; Génère ta réponse"
     },
     "voice": {
       "en": "Edge TTS en-US-AndrewMultilingualNeural",
@@ -115,10 +115,10 @@
     "instagram": null,
     "facebook": "1200739312922464",
     "errors": [
-      "Instagram Reel : 400 {\"debug_info\":{\"retriable\":false,\"type\":\"ProcessingFailedError\",\"message\":\"Request processing failed\"}} (code=None)"
+      "Instagram Reel : 400 {\"debug_info\":{\"retriable\":false,\"type\":\"ProcessingFailedError\",\"message\":\"Request processing failed\"}} (code=None) ; secours : via Facebook : Traitement Meta en échec : Error: Media upload has failed with error code 2207076 ; réencodé : 400 {\"debug_info\":{\"retriable\":false,\"type\":\"ProcessingFailedError\",\"message\":\"Request processing failed\"}} (code=None)"
     ],
     "warnings": [],
-    "attempts": 1,
+    "attempts": 2,
     "ok": false
   }
 ]
