@@ -22,6 +22,10 @@ on:
         description: "Republier même si le jour est déjà fait"
         type: boolean
         default: false
+      only:
+        description: "Relancer seulement ces plateformes (ex. instagram) ; vide = toutes"
+        type: string
+        default: ""
       wait:
         description: "Attendre l'heure de publication (PUBLISH_AT) avant de publier"
         type: boolean
@@ -72,6 +76,7 @@ jobs:
           YT_TOKEN_JSON_EN: ${{ secrets.YT_TOKEN_JSON_EN }}
           PUBLISH_AT: ${{ vars.PUBLISH_AT }}
           WAIT_PUBLISH: ${{ inputs.wait }}
+          ONLY_PLATFORMS: ${{ inputs.only }}
           MUSIC_VOLUME: ${{ vars.MUSIC_VOLUME }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}

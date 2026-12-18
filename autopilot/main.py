@@ -207,13 +207,23 @@ def run(date, dry_run=False, force=False):
         print(f"Déjà publié pour {date} (utilise --force pour refaire).")
         return True
     # plusieurs déclenchements par jour (fiabilité) : on ne réessaie qu'une fois un jour en échec
-    if prev and not force and not dry_run and prev.get("attempts", 1) >= 2:
+    only = {x.strip().lower() for x in os.getenv("ONLY_PLATFORMS", "").split(",") if x.strip()}
+    if prev and not force and not dry_run and not only and prev.get("attempts", 1) >= 2:
         print(f"Déjà tenté 2 fois pour {date} : pas de nouvel essai automatique (lance avec force pour refaire).")
         return True
     # Ce qui a déjà réussi ce jour-là n'est pas republié (évite les doublons)
     done_ig = prev.get("instagram") if (prev and not force) else None
     done_yt = dict(prev.get("youtube") or {}) if (prev and not force) else {}
     done_fb = prev.get("facebook") if (prev and not force) else None
+    if only and not dry_run:
+        # relance ciblée (ex. Instagram seulement) : les autres plateformes ne sont pas touchées
+        print(f"Relance limitée à : {', '.join(sorted(only))}")
+        if "youtube" not in only:
+            done_yt = {l: (done_yt.get(l) or "non relancé") for l in config.LANGS}
+        if "facebook" not in only:
+            done_fb = done_fb or "non relancé"
+        if "instagram" not in only:
+            done_ig = done_ig or "non relancé"
 
     theme = pick_theme(date)
     fmt = formats.pick_format(date, os.getenv("FORMAT_OVERRIDE", "").strip() or _calendar(date, "format"))
@@ -295,6 +305,7 @@ def run(date, dry_run=False, force=False):
                     print(f"   ⚠ Miniature [{lang}] : {msg}")
 
     ig_retry = None
+    fb_fresh = False      # Facebook publié pendant CE lancement (même vidéo qu'Instagram)
     # 4) Instagram (bande-annonce les jours de vidéo longue)
     if fmt == "recap" or (pack.get("long") and not teaser):
         print("   Instagram : pas de Reel aujourd'hui")
@@ -340,6 +351,7 @@ def run(date, dry_run=False, force=False):
             else:
                 cap = f"{d.get('ig_caption') or d.get('hook', '')}\n\n{' '.join(d.get('hashtags', []))}".strip()
                 entry["facebook"] = facebook.publish_reel(videos[fb_lang], cap)
+                fb_fresh = True
         except Exception as e:
             entry["errors"].append(f"Facebook : {e}")
             print(f"   ✗ Facebook : {e}")
@@ -358,7 +370,8 @@ def run(date, dry_run=False, force=False):
                 print(f"   ⏳ Instagram indisponible : nouvel essai dans 20 min ({k}/{rounds})")
                 time.sleep(20 * 60)
             try:
-                entry["instagram"] = instagram.publish_reel_fallback(reel, caption, entry.get("facebook"))
+                entry["instagram"] = instagram.publish_reel_fallback(reel, caption,
+                                                                     entry.get("facebook") if fb_fresh else None)
                 break
             except Exception as e:
                 last = str(e)
