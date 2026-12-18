@@ -1,89 +1,124 @@
 [
- {
-  "date": "2026-12-15",
-  "theme": "sales",
-  "source": "en = gemini:gemini-3.6-flash · fr = gemini:gemini-3.8-flash",
-  "tool": {
-   "en": "Perplexity",
-   "fr": "Perplexity"
+  {
+    "date": "2026-12-15",
+    "theme": "sales",
+    "source": "en = gemini:gemini-3.6-flash · fr = gemini:gemini-3.8-flash",
+    "tool": {
+      "en": "Perplexity",
+      "fr": "Perplexity"
+    },
+    "titles": {
+      "en": "Perplexity AI: Instant Pre-Call Prospect Research #Shorts",
+      "fr": "Personnaliser sa prospection avec Perplexity #Shorts"
+    },
+    "voice": {
+      "en": "Edge TTS en-US-AndrewMultilingualNeural",
+      "fr": "Edge TTS fr-CA-SylvieNeural"
+    },
+    "youtube": {
+      "en": "L77KiWxvATo",
+      "fr": "zC7T-yT6g2w"
+    },
+    "instagram": "17901325776682686",
+    "errors": [],
+    "ok": true
   },
-  "titles": {
-   "en": "Perplexity AI: Instant Pre-Call Prospect Research #Shorts",
-   "fr": "Personnaliser sa prospection avec Perplexity #Shorts"
+  {
+    "date": "2026-12-16",
+    "format": "outil",
+    "episode": 2,
+    "theme": "automation",
+    "source": "en = gemini:gemini-3.8-flash · fr = gemini:gemini-3.8-flash",
+    "tool": {
+      "en": "Zapier",
+      "fr": "Zapier"
+    },
+    "titles": {
+      "en": "Automate Boring Admin Work with Zapier AI | One Tool in 60s #2 #Shorts",
+      "fr": "Automatise tes tâches répétitives avec Zapier | Un outil en 60 s n°2 #Shorts"
+    },
+    "brief": {
+      "en": "Zapier : A workflow automation platform that connects thousands of business apps using natural language and AI. Automatically parse inbound client emails and log their contact details directly into your CRM without manual typing. Draft customized follow-up emails and generate action items right after a calendar meeting concludes. Extract line items from incoming invoice PDFs and record them instantly into your accounting software.",
+      "fr": "Zapier : C'est une plateforme qui connecte tes logiciels professionnels et automatise tes processus grâce à l'intelligence artificielle. L'outil analyse chaque courriel reçu, extrait les pièces jointes importantes et les classe directement dans ton espace de stockage. Dès qu'un formulaire est rempli, il crée automatiquement la fiche client et t'envoie une synthèse rédigée sur mesure. Après chaque réunion, il transforme tes notes brutes en résumé structuré et programme les tâches à accomplir."
+    },
+    "voice": {
+      "en": "Edge TTS en-US-AndrewMultilingualNeural",
+      "fr": "Edge TTS fr-CA-SylvieNeural"
+    },
+    "youtube": {
+      "en": "FntcSrn7k7k",
+      "fr": "xd9Stsh020E"
+    },
+    "instagram": "18400634005162709",
+    "facebook": null,
+    "errors": [
+      "Facebook : 403 Le jeton n'a pas le droit de publier sur la Page : ajoute la permission pages_manage_posts au jeton de l'utilisateur système (README, étape Facebook). (#200) Subject does not have permission to post videos on this target, due to lack of pages_manage_posts permission. (code=200)"
+    ],
+    "ok": false
   },
-  "voice": {
-   "en": "Edge TTS en-US-AndrewMultilingualNeural",
-   "fr": "Edge TTS fr-CA-SylvieNeural"
+  {
+    "date": "2026-12-17",
+    "format": "methode",
+    "episode": 1,
+    "theme": "data",
+    "source": "en = gemini:gemini-3.6-flash · fr = gemini:gemini-3.6-flash",
+    "tool": {
+      "en": "ChatGPT",
+      "fr": "ChatGPT"
+    },
+    "titles": {
+      "en": "Automate Monthly Expense Reports with ChatGPT #Shorts",
+      "fr": "Automatiser tes formules de tableur avec ChatGPT #Shorts"
+    },
+    "voice": {
+      "en": "Edge TTS en-US-AndrewMultilingualNeural",
+      "fr": "Edge TTS fr-CA-SylvieNeural"
+    },
+    "youtube": {
+      "en": "gVHAgW1-ow4",
+      "fr": "wIjOFcTvGdI"
+    },
+    "instagram": "18103925243555334",
+    "facebook": "29857644973919117",
+    "errors": [],
+    "warnings": [],
+    "attempts": 1,
+    "ok": true,
+    "note": "entrée ajoutée à la main : l'enregistrement automatique a échoué (conflit de mise à jour)"
   },
-  "youtube": {
-   "en": "L77KiWxvATo",
-   "fr": "zC7T-yT6g2w"
-  },
-  "instagram": "17901325776682686",
-  "errors": [],
-  "ok": true
- },
- {
-  "date": "2026-12-16",
-  "format": "outil",
-  "episode": 2,
-  "theme": "automation",
-  "source": "en = gemini:gemini-3.8-flash · fr = gemini:gemini-3.8-flash",
-  "tool": {
-   "en": "Zapier",
-   "fr": "Zapier"
-  },
-  "titles": {
-   "en": "Automate Boring Admin Work with Zapier AI | One Tool in 60s #2 #Shorts",
-   "fr": "Automatise tes tâches répétitives avec Zapier | Un outil en 60 s n°2 #Shorts"
-  },
-  "brief": {
-   "en": "Zapier : A workflow automation platform that connects thousands of business apps using natural language and AI. Automatically parse inbound client emails and log their contact details directly into your CRM without manual typing. Draft customized follow-up emails and generate action items right after a calendar meeting concludes. Extract line items from incoming invoice PDFs and record them instantly into your accounting software.",
-   "fr": "Zapier : C'est une plateforme qui connecte tes logiciels professionnels et automatise tes processus grâce à l'intelligence artificielle. L'outil analyse chaque courriel reçu, extrait les pièces jointes importantes et les classe directement dans ton espace de stockage. Dès qu'un formulaire est rempli, il crée automatiquement la fiche client et t'envoie une synthèse rédigée sur mesure. Après chaque réunion, il transforme tes notes brutes en résumé structuré et programme les tâches à accomplir."
-  },
-  "voice": {
-   "en": "Edge TTS en-US-AndrewMultilingualNeural",
-   "fr": "Edge TTS fr-CA-SylvieNeural"
-  },
-  "youtube": {
-   "en": "FntcSrn7k7k",
-   "fr": "xd9Stsh020E"
-  },
-  "instagram": "18400634005162709",
-  "facebook": null,
-  "errors": [
-   "Facebook : 403 Le jeton n'a pas le droit de publier sur la Page : ajoute la permission pages_manage_posts au jeton de l'utilisateur système (README, étape Facebook). (#200) Subject does not have permission to post videos on this target, due to lack of pages_manage_posts permission. (code=200)"
-  ],
-  "ok": false
- },
- {
-  "date": "2026-12-17",
-  "format": "methode",
-  "episode": 1,
-  "theme": "data",
-  "source": "en = gemini:gemini-3.6-flash · fr = gemini:gemini-3.6-flash",
-  "tool": {
-   "en": "ChatGPT",
-   "fr": "ChatGPT"
-  },
-  "titles": {
-   "en": "Automate Monthly Expense Reports with ChatGPT #Shorts",
-   "fr": "Automatiser tes formules de tableur avec ChatGPT #Shorts"
-  },
-  "voice": {
-   "en": "Edge TTS en-US-AndrewMultilingualNeural",
-   "fr": "Edge TTS fr-CA-SylvieNeural"
-  },
-  "youtube": {
-   "en": "gVHAgW1-ow4",
-   "fr": "wIjOFcTvGdI"
-  },
-  "instagram": "18103925243555334",
-  "facebook": "29857644973919117",
-  "errors": [],
-  "warnings": [],
-  "attempts": 1,
-  "ok": true,
-  "note": "entrée ajoutée à la main : l'enregistrement automatique a échoué (conflit de mise à jour)"
- }
+  {
+    "date": "2026-12-18",
+    "format": "methode",
+    "episode": 2,
+    "theme": "email",
+    "source": "en = gemini:gemini-3.5-flash-lite · fr = gemini:gemini-3.1-flash-lite",
+    "tool": {
+      "en": "Claude",
+      "fr": "Notion"
+    },
+    "titles": {
+      "en": "Clear your client inbox in seconds with Claude #Shorts",
+      "fr": "Répondre à tes clients en un clic avec Notion AI #Shorts"
+    },
+    "brief": {
+      "en": "Your client's angry email is answered before you even finish reading it. Claude : Copy the client email ; Paste and prompt ; Review and send",
+      "fr": "Arrête de rédiger manuellement tes réponses complexes à tes clients. Notion : Ouvre ton client courriel ; Active l'intelligence artificielle ; Copie et envoie"
+    },
+    "voice": {
+      "en": "Edge TTS en-US-AndrewMultilingualNeural",
+      "fr": "Edge TTS fr-CA-SylvieNeural"
+    },
+    "youtube": {
+      "en": "hqWILSAu7fk",
+      "fr": "VXE4ObTQC0Q"
+    },
+    "instagram": null,
+    "facebook": "1200739312922464",
+    "errors": [
+      "Instagram Reel : 400 {\"debug_info\":{\"retriable\":false,\"type\":\"ProcessingFailedError\",\"message\":\"Request processing failed\"}} (code=None)"
+    ],
+    "warnings": [],
+    "attempts": 1,
+    "ok": false
+  }
 ]
