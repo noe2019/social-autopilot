@@ -118,5 +118,38 @@
     "warnings": [],
     "attempts": 3,
     "ok": true
+  },
+  {
+    "date": "2026-12-19",
+    "format": "outil",
+    "episode": 2,
+    "theme": "meetings",
+    "source": "en = gemini:gemini-3.8-flash · fr = gemini:gemini-3.8-flash",
+    "tool": {
+      "en": "Fireflies.ai",
+      "fr": "Fireflies.ai"
+    },
+    "titles": {
+      "en": "Turn Every Meeting into Action Items with Fireflies #Shorts",
+      "fr": "Des synthèses de réunion parfaites avec Fireflies.ai #Shorts"
+    },
+    "brief": {
+      "en": "Fireflies.ai : An AI meeting assistant that automatically records, transcribes, and extracts action items across your video calls. Search past transcripts using AskFred to instantly review previous client decisions before stepping into a new call. It auto-joins Zoom or Google Meet to capture verbatim transcripts with timestamped speaker highlights while you focus. Generate instant email recaps and push assigned tasks straight into Notion, Asana, or your CRM automatically.",
+      "fr": "Fireflies.ai : C'est un assistant vocal qui enregistre, transcrit et résume automatiquement toutes tes réunions professionnelles. Il rejoint tes appels en ligne pour transcrire chaque parole et structurer un résumé clair avec les décisions. Il repère automatiquement les actions à mener et les attribue aux bons collaborateurs pour un suivi sans oubli. Tu retrouves un sujet précis ou une question client en tapant simplement un mot dans l'enregistrement."
+    },
+    "voice": {
+      "en": "Edge TTS en-US-AndrewMultilingualNeural",
+      "fr": "Edge TTS fr-CA-SylvieNeural"
+    },
+    "youtube": {
+      "en": "W932HntkA4I",
+      "fr": "GqYSj-eVEpQ"
+    },
+    "instagram": "18137676280813648",
+    "facebook": "2259308407952184",
+    "errors": [],
+    "warnings": [],
+    "attempts": 1,
+    "ok": true
   }
 ]
