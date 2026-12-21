@@ -255,5 +255,39 @@
       "https://www.notion.so"
     ],
     "ok": true
+  },
+  {
+    "date": "2026-12-21",
+    "format": "extrait",
+    "episode": 1,
+    "theme": "research",
+    "source": "en = gemini:gemini-3.5-flash-lite · fr = gemini:gemini-3.5-flash-lite",
+    "tool": {},
+    "titles": {
+      "en": "Evaluate AI writing tools on four core criteria | AI in 60s #1 #Shorts",
+      "fr": "Quatre critères pour bien choisir votre assistant | L'IA en 60 s n°1 #Shorts"
+    },
+    "brief": {
+      "en": "",
+      "fr": ""
+    },
+    "voice": {
+      "en": "Edge TTS en-US-AndrewMultilingualNeural",
+      "fr": "Edge TTS fr-CA-SylvieNeural"
+    },
+    "youtube": {
+      "en": "r9YEg9AadKE",
+      "fr": "YHzy0p84xUo"
+    },
+    "instagram": "18114544355573666",
+    "facebook": "1204430795360599",
+    "errors": [],
+    "warnings": [],
+    "attempts": 1,
+    "clip_of": {
+      "date": "2026-12-20",
+      "chapter": 0
+    },
+    "ok": true
   }
 ]
