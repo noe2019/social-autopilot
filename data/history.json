@@ -289,5 +289,112 @@
       "chapter": 0
     },
     "ok": true
+  },
+  {
+    "date": "2026-12-22",
+    "format": "guide",
+    "episode": 1,
+    "theme": "planning",
+    "source": "en = gemini:gemini-3.1-flash-lite · fr = gemini:gemini-3.1-flash-lite",
+    "tool": {
+      "en": "Motion",
+      "fr": "Motion"
+    },
+    "titles": {
+      "en": "Master Your Weekly Planning With Motion AI",
+      "fr": "Maîtrisez votre planning hebdomadaire avec Motion"
+    },
+    "brief": {
+      "en": "You will finish this video with a fully automated weekly schedule that prioritizes your most important business tasks. Stop wasting hours every Sunday manually moving blocks on a calendar or guessing what to tackle first. We are going to use Motion to turn your chaotic to-do list into a scientifically optimized workflow. I will walk you through the initial setup, the logic of task prioritization, ",
+      "fr": "Vous allez transformer votre gestion du temps pour ne plus jamais subir votre charge de travail et atteindre vos objectifs hebdomadaires sans effort grâce à l'intelligence artificielle. Dans cette vidéo, je vous montre comment structurer vos journées avec Motion pour automatiser votre planification. Nous allons voir ensemble comment configurer un calendrier intelligent, définir vos priorités avec "
+    },
+    "voice": {
+      "en": "Edge TTS en-US-AvaMultilingualNeural",
+      "fr": "Edge TTS fr-CA-SylvieNeural"
+    },
+    "youtube": {
+      "en": "_Rlf-19dZn8",
+      "fr": "N4OfQTTi1rE"
+    },
+    "instagram": "17935296801429237",
+    "facebook": "1175570815077818",
+    "errors": [],
+    "warnings": [],
+    "attempts": 1,
+    "chapters": {
+      "en": [
+        {
+          "title": "Setting Up Your Intelligent Calendar",
+          "text": "The first step is connecting your existing calendars to Motion. This tool does not just look at your availability; it treats your time as a limited resource. Go to the settings tab and integrate your work email and personal accounts. This gives the AI a complete picture of your commitments. Once connected, you must define your working hours. Do not just put nine to five. Be honest about when you actually do your best work. If you are a morning person, mark your deep work blocks early. If you have recurring meetings, ensure they are locked into the system. This creates the foundation for the AI to calculate your actual capacity. Without this, the software is just guessing. Once your calendar is synced, you need to tell the AI how you like to work. Set your preferences for meeting durations and buffer times between calls. This ensures you do not end up in back-to-back sessions that leave you exhausted. By defining these parameters, you prevent the system from overbooking your day. Now that your calendar is clean and synced, we need to move to the next phase, which is defining how you actually rank your tasks.",
+          "url": "https://www.usemotion.com"
+        },
+        {
+          "title": "Defining Your Priority Framework",
+          "text": "Now that the calendar is ready, we need to feed the system your tasks. Most people dump everything into a list and hope for the best. That is why you fail to finish your most important work. In Motion, you must assign a specific deadline and a duration to every task. More importantly, use the priority setting. Mark your high-impact revenue tasks as high priority. These are the things that actually move the needle for your business. Low-priority tasks, like checking routine emails or administrative updates, should be marked as such. The AI uses this data to shuffle your schedule dynamically. If a high-priority task takes longer than expected, the system automatically shifts your lower-priority tasks to later in the week or the following day. This is the core of smart scheduling. You are no longer managing your time; you are managing your intent. Stop trying to do everything at once. Use the priority labels to force the system to protect your deep work time. Once you have categorized your backlog, the AI will build your schedule. But how do you handle the surprise tasks that pop up during the week? That is what we will examine next.",
+          "url": "https://www.usemotion.com"
+        },
+        {
+          "title": "Managing Daily Execution and Shifts",
+          "text": "Your schedule is now live, but reality is never perfect. A client will call, a project will hit a snag, or a meeting will run long. In a traditional calendar, this would mean manually dragging and dropping every single task for the rest of the week. With Motion, you do nothing. When a task is interrupted, the AI detects the change in your availability. It instantly recalculates your remaining workload. If you missed a deadline, the system highlights it and asks if you want to reschedule or push it to tomorrow. This removes the mental fatigue of constantly replanning your life. You simply look at your dashboard each morning and trust the plan. If you find yourself constantly behind, you can adjust your work capacity settings. This tells the AI to be more conservative with how many tasks it assigns to you. You are working with a partner that understands your limits. It is about maintaining momentum rather than achieving perfection. As you get comfortable with the daily rhythm, you will notice certain patterns. We will now look at how to optimize these patterns with advanced buffer settings.",
+          "url": "https://www.usemotion.com"
+        },
+        {
+          "title": "Advanced Buffer and Meeting Rules",
+          "text": "To truly master your week, you need to control the meeting culture. Motion allows you to set specific rules for how meetings are scheduled. You can limit the number of meetings per day or per week. This prevents the calendar from becoming a wall of blue blocks. Use the meeting template feature to automatically add preparation time before a call and follow-up time after it. If you have a high-stakes prospect meeting, the system will clear time around it. This is how you stay sharp. You can also create booking links that respect your priorities. If a client tries to book a slot during your deep work hours, the system will block them. You are essentially training your calendar to work for you. Do not allow your week to be dictated by whoever sends the first invite. Use these advanced rules to reclaim your time. It is about creating boundaries that the software enforces automatically. Once you have these guards in place, you are ready to address the most common mistakes people make. We will cover the pitfalls that trip up even the most organized professionals.",
+          "url": "https://www.usemotion.com"
+        },
+        {
+          "title": "Avoiding Common Planning Pitfalls",
+          "text": "The most common pitfall is over-optimism. We all think we can do more than is humanly possible. If you schedule eight hours of deep work, you will fail. The AI is only as good as the data you give it. If you consistently underestimate how long tasks take, your schedule will constantly break. Learn to add a buffer to your time estimates. If a report usually takes one hour, budget ninety minutes. Another pitfall is ignoring the task backlog. If you have a list of tasks that never get done, you are cluttering your brain. Delete them or move them to a 'someday' folder. Do not let stale tasks sit in your active view. They drain your focus. Finally, avoid the temptation to manually override every suggestion the AI makes. If you fight the algorithm, you defeat the purpose of using it. Give the system a chance to prove its logic for at least two weeks. You will find that your stress levels drop when you stop trying to micromanage your time. You are building a system, not a cage. Now, let us look at how you can take this even further by integrating it with your wider business ecosystem.",
+          "url": "https://www.usemotion.com"
+        },
+        {
+          "title": "Scaling Your Productivity Further",
+          "text": "You now have a robust system for your individual work. But you can take this further by connecting Motion to your other business tools. Use integrations to pull tasks from your project management software directly into your calendar. This creates a single source of truth for your entire workload. You should also start reviewing your weekly analytics. Motion provides data on how you spend your time. Look at these reports to see where your hours are actually going. Are you spending too much time on low-value admin? Use that insight to delegate or automate those specific tasks. This is how you scale from being an individual contributor to a high-performing entrepreneur. Your goal is to spend more time in your zone of genius and less time on the logistics of scheduling. Keep refining your inputs, keep trusting the process, and keep your focus on the high-priority items that grow your revenue. You have the tools, you have the method, and now you have the strategy. Start implementing this today and watch how your productivity transforms. This is not just about finishing your to-do list; it is about building a sustainable, high-impact business that does not require you to burn out to succeed.",
+          "url": "https://www.usemotion.com"
+        }
+      ],
+      "fr": [
+        {
+          "title": "Configurer votre calendrier intelligent",
+          "text": "La première étape consiste à connecter vos différents calendriers à Motion pour obtenir une vision unifiée de vos engagements. L'outil commence par analyser vos disponibilités réelles avant de chercher à placer vos tâches. Ne vous contentez pas d'une simple synchronisation. Il est crucial de définir vos heures de travail effectives et vos plages de disponibilité pour les échanges avec vos collaborateurs. Si vous commencez votre journée à huit heures, indiquez-le clairement. Motion utilise ces paramètres pour construire une structure logique autour de vos rendez-vous fixes. L'objectif est de créer un socle solide où l'intelligence artificielle peut naviguer sans risque de conflit. Une fois que cet environnement est en place, vous ne perdez plus de temps à chercher des créneaux libres manuellement. La machine travaille pour vous en arrière-plan, ajustant votre calendrier en fonction de vos contraintes personnelles et professionnelles. C'est la base indispensable pour passer à une gestion dynamique, où votre emploi du temps s'adapte à la réalité plutôt que l'inverse. Une fois ce socle technique validé, nous allons pouvoir définir comment prioriser vos actions les plus importantes.",
+          "url": "https://www.usemotion.com"
+        },
+        {
+          "title": "Définir votre cadre de priorités",
+          "text": "Prioriser ne signifie pas seulement lister des tâches, mais leur donner une valeur relative. Avec Motion, vous devez attribuer une date limite et une durée estimée à chaque action. Le système utilise ces données pour calculer automatiquement le moment idéal pour accomplir votre travail. Si une consigne nécessite trois heures de concentration intense, ne la placez pas entre deux appels téléphoniques. Identifiez vos tâches à haute valeur ajoutée et marquez-les comme prioritaires pour que l'IA les place en début de journée, quand votre énergie est au maximum. Cette approche transforme votre liste de choses à faire en un planning exécutable. Vous n'avez plus à décider quoi faire en arrivant devant votre ordinateur, car tout a été arbitré par le système selon vos critères. En segmentant vos projets en petites unités, vous évitez la paralysie décisionnelle. Vous gagnez en clarté mentale, sachant que ce qui compte vraiment est déjà inscrit dans votre agenda. Si vous traitez vos tâches avec cette rigueur, le système devient une extension de votre propre réflexion stratégique. Maintenant que vos priorités sont bien définies, voyons comment gérer l'exécution quotidienne quand tout ne se passe pas comme prévu.",
+          "url": "https://www.usemotion.com"
+        },
+        {
+          "title": "Gérer l'exécution et les imprévus",
+          "text": "Le propre d'une semaine bien remplie est d'être régulièrement interrompue par des imprévus. C'est ici que Motion excelle : si vous ne terminez pas une tâche, l'IA la reprogramme instantanément sur le créneau libre suivant, sans que vous ayez à intervenir. C'est un gain de temps considérable pour un entrepreneur. Au lieu de stresser à cause d'un retard, vous faites confiance au système pour réajuster la trajectoire. Apprenez à marquer vos tâches comme terminées ou à les décaler manuellement si nécessaire. Cette flexibilité est votre meilleure alliée pour rester serein tout au long de la semaine. Si une réunion dure plus longtemps que prévu, le système recalcule automatiquement le reste de votre journée en tenant compte de ce débordement. Vous gardez ainsi une vue claire sur ce qui est réellement faisable d'ici vendredi. Cette capacité à pivoter rapidement est ce qui différencie les professionnels organisés de ceux qui courent après le temps. En acceptant de laisser l'outil ajuster votre planning, vous réduisez drastiquement la charge mentale liée à la gestion de vos retards. Une fois que vous maîtrisez ce flux quotidien, il est temps d'optimiser vos règles de fonctionnement pour plus de profondeur.",
+          "url": "https://www.usemotion.com"
+        },
+        {
+          "title": "Règles avancées et tampons",
+          "text": "Pour éviter l'épuisement, vous devez instaurer des règles de protection dans Motion. Utilisez les tampons, ou buffers, pour créer des espaces de respiration entre vos blocs de travail. Ne planifiez jamais votre journée à cent pour cent, car cela ne laisse aucune place à l'imprévu. Configurez des règles spécifiques pour vos échanges : limitez le nombre de rendez-vous consécutifs pour préserver votre capacité de réflexion. Vous pouvez également définir des créneaux dédiés exclusivement à la gestion de vos courriels ou à la rédaction de documents complexes. En imposant ces contraintes, vous forcez l'IA à respecter votre rythme biologique et vos besoins réels de concentration. Si vous travaillez sur des projets créatifs, créez des blocs de temps longs et protégés où aucune interruption n'est autorisée. Cette approche chirurgicale de votre emploi du temps vous permet d'atteindre un état de concentration profonde plus facilement. Le système devient alors un gardien de votre temps plutôt qu'un simple gestionnaire de tâches. Une fois ces règles établies, vous constaterez une amélioration nette dans la qualité de votre production. Passons maintenant aux pièges courants que vous devez absolument éviter pour ne pas saboter cette nouvelle organisation.",
+          "url": "https://www.usemotion.com"
+        },
+        {
+          "title": "Éviter les pièges du planning",
+          "text": "Le piège le plus fréquent est de surestimer sa capacité de travail quotidienne. Ne remplissez pas chaque minute de votre journée, car c'est le meilleur moyen de générer de la frustration. Si votre planning est trop serré, la moindre anomalie fera s'effondrer toute votre organisation. Un autre écueil est de négliger la revue hebdomadaire. Prenez un moment, idéalement le vendredi après-midi ou le lundi matin, pour vérifier que les priorités du système correspondent toujours à vos objectifs réels. Ne laissez pas l'IA travailler en silo sans votre supervision. Vérifiez régulièrement les tâches qui traînent et demandez-vous si elles sont toujours nécessaires. Parfois, supprimer une tâche est plus productif que de chercher à la caser coûte que coûte. Soyez honnête avec vous-même sur le temps réel que prennent vos activités. Si vous sous-estimez systématiquement la durée d'une tâche, ajustez vos modèles dans Motion pour que les prochaines planifications soient plus justes. La technologie est puissante, mais elle reste tributaire de la qualité des informations que vous lui fournissez. En restant critique et impliqué dans le processus, vous transformez un simple outil en un véritable partenaire de réussite. Maintenant que vous avez évité les erreurs classiques, voyons comment passer à la vitesse supérieure.",
+          "url": "https://www.usemotion.com"
+        },
+        {
+          "title": "Passer à l'échelle supérieure",
+          "text": "Une fois que vous maîtrisez votre planning individuel, vous pouvez étendre cette rigueur à toute votre équipe. Motion permet de partager des disponibilités et de coordonner des projets complexes en temps réel. Encouragez vos collaborateurs à adopter la même discipline pour que l'ensemble du groupe gagne en efficacité. Utilisez les fonctions de collaboration pour déléguer des tâches et suivre l'avancement sans multiplier les échanges inutiles. Plus vous standardisez vos méthodes de travail, plus la transition vers une gestion automatisée sera fluide pour tout le monde. N'oubliez pas que l'outil évolue constamment, restez donc curieux des nouvelles fonctionnalités qui pourraient simplifier davantage votre quotidien. À terme, vous ne penserez plus en termes de tâches isolées, mais en termes de flux de travail optimisés. C'est cette vision systémique qui permet de scaler votre activité sans vous laisser submerger par la complexité. Vous avez désormais tous les outils en main pour transformer radicalement votre manière de travailler. La clé réside dans la constance et l'application stricte de ces principes. Continuez à affiner vos réglages, soyez discipliné avec vos priorités, et laissez l'intelligence artificielle gérer la logistique pour que vous puissiez vous concentrer sur ce qui apporte réellement de la valeur à votre entreprise.",
+          "url": "https://www.usemotion.com"
+        }
+      ]
+    },
+    "sources": [
+      "https://www.usemotion.com",
+      "https://www.usemotion.com",
+      "https://www.usemotion.com",
+      "https://www.usemotion.com",
+      "https://www.usemotion.com",
+      "https://www.usemotion.com"
+    ],
+    "ok": true
   }
 ]
