@@ -396,5 +396,39 @@
       "https://www.usemotion.com"
     ],
     "ok": true
+  },
+  {
+    "date": "2026-12-23",
+    "format": "extrait",
+    "episode": 2,
+    "theme": "sales",
+    "source": "en = gemini:gemini-3.5-flash-lite · fr = gemini:gemini-3.5-flash-lite",
+    "tool": {},
+    "titles": {
+      "en": "Set Up Your Intelligent Calendar | AI in 60s #2 #Shorts",
+      "fr": "Configurez votre calendrier intelligent | L'IA en 60 s n°2 #Shorts"
+    },
+    "brief": {
+      "en": "",
+      "fr": ""
+    },
+    "voice": {
+      "en": "Edge TTS en-US-AndrewMultilingualNeural",
+      "fr": "Edge TTS fr-CA-SylvieNeural"
+    },
+    "youtube": {
+      "en": "fqPJ_1DCkfM",
+      "fr": "tuAkdl_NR2g"
+    },
+    "instagram": "18135703762844269",
+    "facebook": "3791167747718899",
+    "errors": [],
+    "warnings": [],
+    "attempts": 1,
+    "clip_of": {
+      "date": "2026-12-22",
+      "chapter": 0
+    },
+    "ok": true
   }
 ]
