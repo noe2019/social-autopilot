@@ -23,7 +23,7 @@ from . import config, content, news
 # Lundi → dimanche : 3 vidéos longues, des Shorts tirés de ces vidéos les autres jours
 DEFAULT_PLAN = ["extrait", "guide", "extrait", "hebdo", "extrait", "extrait", "comparatif"]
 # Short de remplacement si un format est impossible ce jour-là (pas encore de vidéo longue, etc.)
-SHORT_FALLBACK = ["actu", "methode", "outil", "actu", "methode", "outil", "methode"]
+SHORT_FALLBACK = ["methode", "methode", "outil", "methode", "methode", "actu", "methode"]   # surtout des méthodes à refaire
 
 SERIES = {
     "actu": {"en": "AI News That Matters", "fr": "L'actu IA utile"},
@@ -316,7 +316,9 @@ def make_outil(theme, history, n):
 #  MÉTHODE (format d'origine)
 # --------------------------------------------------------------------------- #
 def make_methode(theme, history, n, seed):
-    p = content.make_content(theme, history, seed=seed)
+    from . import search
+    queries = search.pick_queries(theme, history)
+    p = content.make_content(theme, history, seed=seed, queries=queries)
     url = (p.get("en") or {}).get("tool_url", "")
     url = url if url and _url_ok(url) else ""
     pack = {"format": "methode", "visual_url": url,
@@ -330,8 +332,8 @@ def make_methode(theme, history, n, seed):
         desc = d["description"].split("\n\n#Shorts")[0]
         d2 = _finish(d, "methode", lang, n)
         parts = d2["description"].split("\n\n")
-        pb = prompt_block(d2, lang)
-        d2["description"] = "\n\n".join(x for x in ([pb, desc, COMMENT_Q[lang]] + parts[-2:]) if x)
+        # la description de la méthode contient déjà le mode d'emploi complet (avec la consigne)
+        d2["description"] = "\n\n".join(x for x in ([desc, COMMENT_Q[lang]] + parts[-2:]) if x)
         pack[lang] = d2
     return pack, ""
 
@@ -455,9 +457,9 @@ def _try(fmt, theme, date, history, n):
     return None, f"format inconnu : {fmt}"
 
 
-def make_pack(fmt, theme, date, history):
+def make_pack(fmt, theme, date, history, fallback=None):
     chain = [fmt]
-    fb = SHORT_FALLBACK[date.weekday()]
+    fb = fallback or SHORT_FALLBACK[date.weekday()]
     for f in (fb, "methode"):
         if f not in chain:
             chain.append(f)

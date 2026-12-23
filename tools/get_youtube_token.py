@@ -24,7 +24,10 @@ from google_auth_oauthlib.flow import InstalledAppFlow
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SECRET = os.path.join(ROOT, "config", "client_secret.json")
-SCOPES = ["https://www.googleapis.com/auth/youtube.upload"]
+# envoi des vidéos + playlists + lecture des statistiques (YouTube Analytics)
+SCOPES = ["https://www.googleapis.com/auth/youtube.upload",
+          "https://www.googleapis.com/auth/youtube",
+          "https://www.googleapis.com/auth/yt-analytics.readonly"]
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--lang", choices=["main", "en"], default="main",

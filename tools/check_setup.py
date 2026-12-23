@@ -39,6 +39,14 @@ if youtube.is_configured():
 else:
     line(None, "YouTube", "pas de jeton → pas d'upload")
 
+for _lang, _name in (("fr", "chaîne principale"), ("en", "2e chaîne")):
+    if _lang == "en" and not youtube.has_channel("en"):
+        continue
+    miss = [f for f in ("analytics", "playlists") if not youtube.can(f, _lang)]
+    line(None if miss else True, f"YouTube ({_name}) : statistiques et playlists",
+         "à autoriser : relance tools/get_youtube_token.py" + (" --lang en" if _lang == "en" else "")
+         if miss else "autorisées")
+
 if youtube.has_channel("en"):
     try:
         youtube._service("en")
@@ -47,6 +55,17 @@ if youtube.has_channel("en"):
         line(False, "YouTube (2e chaîne, anglais)", e)
 else:
     line(None, "YouTube (2e chaîne, anglais)", "pas encore créée → l'anglais va sur la chaîne principale")
+
+if config.IG_ACCESS_TOKEN and config.IG_USER_ID:
+    import requests  # noqa: E402
+    try:
+        _r = requests.get(f"https://{config.IG_API_HOST}/{config.META_API_VERSION}/{config.IG_USER_ID}/insights",
+                          timeout=30, params={"metric": "reach", "period": "day", "metric_type": "total_value",
+                                              "access_token": config.IG_ACCESS_TOKEN})
+        line(True if _r.ok else None, "Instagram : statistiques",
+             "lisibles" if _r.ok else "permission instagram_manage_insights à ajouter au jeton Meta")
+    except Exception as _e:
+        line(None, "Instagram : statistiques", _e)
 
 from autopilot import visuals  # noqa: E402
 if os.getenv("PIXABAY_API_KEY") or os.getenv("PEXELS_API_KEY"):

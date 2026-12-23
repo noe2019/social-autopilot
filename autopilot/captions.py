@@ -26,6 +26,7 @@ def _esc(w):
 
 def groups(words, max_words, max_chars):
     """Coupe la liste [(début, fin, mot)] en groupes courts, de préférence après la ponctuation."""
+    words = [w for w in words if re.search(r"\w", w[2])]     # pas de ponctuation seule à l'écran
     out, cur = [], []
     for i, w in enumerate(words):
         cur.append(w)

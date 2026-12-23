@@ -87,54 +87,73 @@ def pick_gemini_models():
     return order[:4] or stable[:3]
 
 
-PROMPT_EN = """You write the script of a 35-45 second YouTube Short / Instagram Reel.
-Channel: one concrete, ready-to-use AI workflow per day for professionals, freelancers and entrepreneurs.
+PROMPT_EN = """You write the script of a 45-55 second YouTube Short / Instagram Reel.
+Channel: one concrete, ready-to-use AI method per day for professionals, freelancers and entrepreneurs.
 Today's topic: {topic}.
-
+{query_rule}
+The viewer must be able to REPEAT the method right after watching, step by step, and get the same result.
 Pick ONE real work situation and ONE real tool, then explain exactly how to do it in 3 steps.
 Rules:
 - Real tools only, and only features they really have today. No invented features, prices, numbers or statistics.
-- Each step is a precise action: what to open, click or type. When the step uses a chat AI, give the exact instruction to type, in quotes, under 15 words.
-- No generic advice ("use AI to save time", "be more organised"). A viewer must be able to repeat it right after watching.
-- The hook (under 14 words) shows the end result first, as if the viewer were looking at it (e.g. "Your follow-up email is written before you leave the meeting."), or names a very specific work pain. No clichés like "stop wasting time", no invented numbers.
-- The result describes the concrete outcome, without percentages or invented time savings.
+- "situation": who and when, concrete (e.g. "Monday morning, 40 unread client emails and a 9am call.").
+- "needs": what the viewer needs before starting (tool, free plan or not if you are sure, the file or data to have ready).
+- Each step is a precise action: what to open, what to paste, what to type. One step gives the exact prompt to type, in double quotes, 15-35 words, ready to copy: it names the role, the task, the input and the output format.
+- "prompt": that exact prompt again, word for word.
+- "example": a short realistic sample of what the tool returns with that prompt (max 30 words), so the viewer sees the result.
+- "pitfall": the one mistake that ruins the result, and how to avoid it.
+- No generic advice ("use AI to save time"). The hook (under 14 words) shows the end result first, as if the viewer were looking at it. No clichés, no invented numbers.
 - Tone: direct, confident, friendly, second person. No emojis except in ig_caption.
 - Do NOT reuse a tool + situation already published recently: {avoid}
 
 Return JSON only:
-{{"title": "max 60 characters, no hashtag: the concrete benefit, with the tool name",
+{{"title": "max 60 characters, no hashtag: {title_rule}",
   "hook": "max 14 words",
+  "situation": "max 20 words",
   "tool": "main tool name",
   "tool_url": "official https homepage of the tool",
-  "steps": [{{"label": "max 5 words, shown on screen", "say": "max 28 words, spoken"}}, {{...}}, {{...}}],
+  "needs": "max 14 words",
+  "steps": [{{"label": "max 5 words, shown on screen", "say": "max 30 words, spoken"}}, {{...}}, {{...}}],
+  "prompt": "15-35 words, the exact prompt to copy",
+  "example": "max 30 words, sample output",
+  "pitfall": "max 18 words",
   "result": "max 18 words",
-  "cta": "max 14 words: the exact prompt is in the description, and follow for one method a day",
-  "ig_caption": "3-5 short lines for Instagram summarising the 3 steps, ends with a question, emojis allowed, no hashtags",
+  "cta": "max 14 words: the written steps and the prompt are in the description; follow for one method a day",
+  "ig_caption": "3-5 short lines summarising the 3 steps, ends with a question, emojis allowed, no hashtags",
   "hashtags": ["#...", "#...", "#...", "#..."]}}"""
 
-PROMPT_FR = """Tu écris le script d'un Short YouTube / Reel Instagram de 35 à 45 secondes.
+PROMPT_FR = """Tu écris le script d'un Short YouTube / Reel Instagram de 45 à 55 secondes.
 Chaîne : une méthode IA concrète et prête à l'emploi chaque jour, pour les professionnels, les indépendants et les entrepreneurs.
 Sujet du jour : {topic}.
-
+{query_rule}
+Le spectateur doit pouvoir REFAIRE la méthode juste après la vidéo, étape par étape, et obtenir le même résultat.
 Choisis UNE situation de travail réelle et UN outil réel, puis explique exactement comment faire en 3 étapes.
 Règles :
 - Uniquement des outils réels et des fonctions qui existent vraiment aujourd'hui. Aucune fonction, aucun prix, aucun chiffre ni statistique inventés.
-- Chaque étape est une action précise : quoi ouvrir, sur quoi cliquer, quoi taper. Quand l'étape utilise une IA conversationnelle, donne la consigne exacte à taper, entre guillemets « », en moins de 15 mots, en français.
-- Pas de conseil générique (« utilise l'IA pour gagner du temps », « organise-toi mieux »). Le spectateur doit pouvoir refaire la méthode juste après la vidéo.
-- L'accroche (moins de 14 mots) montre d'abord le résultat final, comme si le spectateur l'avait sous les yeux (ex. « Ton courriel de suivi est écrit avant même la fin de la réunion. »), ou nomme une difficulté de travail très précise. Pas de clichés, aucun chiffre inventé.
-- Le résultat décrit le bénéfice concret, sans pourcentage ni gain de temps inventé.
+- « situation » : qui et quand, concret (ex. « Lundi matin, 40 courriels clients non lus et un appel à 9 h. »).
+- « needs » : ce qu'il faut avant de commencer (l'outil, version gratuite ou non si tu en es sûr, le fichier ou les données à avoir sous la main).
+- Chaque étape est une action précise : quoi ouvrir, quoi coller, quoi taper. Une étape donne la consigne exacte à taper, entre guillemets « », de 15 à 35 mots, prête à copier : elle précise le rôle, la tâche, ce qu'on fournit et la forme du résultat.
+- « prompt » : cette consigne exacte, mot pour mot.
+- « example » : un court extrait réaliste de ce que l'outil répond avec cette consigne (30 mots max), pour que le spectateur voie le résultat.
+- « pitfall » : l'erreur qui gâche le résultat, et comment l'éviter.
+- Pas de conseil générique. L'accroche (moins de 14 mots) montre d'abord le résultat final, comme si le spectateur l'avait sous les yeux. Pas de clichés, aucun chiffre inventé.
 - Ton : direct, assuré, chaleureux, tutoiement. Pas d'émoji sauf dans ig_caption.
 - TOUT le texte est en français correct et naturel. Aucun mot ni aucune phrase en anglais, sauf le nom propre de l'outil. Écris « courriel », « réunion », « consigne », « tableur », « méthode », jamais « email », « meeting », « prompt », « workflow », « tips ».
 - Ne reprends pas un outil + une situation déjà publiés récemment : {avoid}
 
 Réponds uniquement en JSON :
-{{"title": "60 caractères max, sans hashtag : le bénéfice concret, avec le nom de l'outil",
+{{"title": "60 caractères max, sans hashtag : {title_rule}",
   "hook": "14 mots max",
+  "situation": "20 mots max",
   "tool": "nom de l'outil principal",
-  "steps": [{{"label": "5 mots max, affiché à l'écran", "say": "28 mots max, lu par la voix"}}, {{...}}, {{...}}],
+  "tool_url": "adresse https officielle de l'outil",
+  "needs": "14 mots max",
+  "steps": [{{"label": "5 mots max, affiché à l'écran", "say": "30 mots max, lu par la voix"}}, {{...}}, {{...}}],
+  "prompt": "15 à 35 mots, la consigne exacte à copier",
+  "example": "30 mots max, extrait de réponse",
+  "pitfall": "18 mots max",
   "result": "18 mots max",
-  "cta": "14 mots max : la consigne exacte est dans la description, et invite à s'abonner pour une méthode par jour",
-  "ig_caption": "3 à 5 lignes courtes pour Instagram qui résument les 3 étapes, finit par une question, émojis permis, sans hashtags",
+  "cta": "14 mots max : les étapes écrites et la consigne sont dans la description ; invite à s'abonner pour une méthode par jour",
+  "ig_caption": "3 à 5 lignes courtes qui résument les 3 étapes, finit par une question, émojis permis, sans hashtags",
   "hashtags": ["#...", "#...", "#...", "#..."]}}"""
 
 # Mots anglais qui ne doivent jamais apparaître dans le texte français
@@ -163,9 +182,20 @@ def _avoid_list(history):
     return "; ".join(seen[-40:]) or "(none)"
 
 
-def _gemini_generate(theme, lang, history, model):
+def _gemini_generate(theme, lang, history, model, query=""):
     topic = THEMES.get(theme, (theme, theme))[0 if lang == "en" else 1]
-    prompt = (PROMPT_EN if lang == "en" else PROMPT_FR).format(topic=topic, avoid=_avoid_list(history))
+    if query:
+        qr = (f'The video must directly answer this real search typed on YouTube: "{query}". '
+              "Use those exact words, naturally, in the title and the hook." if lang == "en" else
+              f"La vidéo doit répondre directement à cette recherche réelle tapée sur YouTube : « {query} ». "
+              "Reprends ces mots exacts, naturellement, dans le titre et l'accroche.")
+        tr = ("starts with the words of the search, then the benefit" if lang == "en" else
+              "commence par les mots de la recherche, puis le bénéfice")
+    else:
+        qr = ""
+        tr = "the concrete benefit, with the tool name" if lang == "en" else "le bénéfice concret, avec le nom de l'outil"
+    prompt = (PROMPT_EN if lang == "en" else PROMPT_FR).format(topic=topic, avoid=_avoid_list(history),
+                                                               query_rule=qr, title_rule=tr)
     print(f"   IA [{lang}] : Gemini ({model})")
     return gemini_call(prompt, model)
 
@@ -231,15 +261,23 @@ def _validate(d, lang):
         "tool_url": _clean(d.get("tool_url"), 200),
         "steps": steps,
         "result": _clean(d.get("result"), 160),
+        "situation": _clean(d.get("situation"), 170),
+        "needs": _clean(d.get("needs"), 130),
+        "prompt": _clean(d.get("prompt"), 300).strip("«»\"“” "),
+        "example": _clean(d.get("example"), 260),
+        "pitfall": _clean(d.get("pitfall"), 160),
         "cta": _clean(d.get("cta"), 120),
         "ig_caption": str(d.get("ig_caption") or "").strip()[:1500],
         "hashtags": [re.sub(r"\s+", "", t) for t in tags],
     }
-    for k in ("title", "hook", "tool", "result", "cta"):
+    for k in ("title", "hook", "tool", "result", "cta", "prompt", "situation"):
         if not out[k]:
             raise ValueError(f"champ manquant : {k}")
+    if len(out["prompt"].split()) < 8:
+        raise ValueError("consigne trop courte pour être refaite")
     if lang == "fr":
-        texts = [out["title"], out["hook"], out["result"], out["cta"], out["ig_caption"]] + \
+        texts = [out["title"], out["hook"], out["result"], out["cta"], out["ig_caption"], out["situation"],
+                 out["needs"], out["prompt"], out["example"], out["pitfall"]] + \
                 [s["label"] + " " + s["say"] for s in steps]
         bad = english_words(" ".join(texts), out["tool"])
         if bad:
@@ -325,8 +363,10 @@ def ask_json(prompt, validate, temperature=0.8):
     return d, note
 
 
-def _from_gemini(theme, lang, history, models):
-    d, note, model = try_models(lambda m: _validate(_gemini_generate(theme, lang, history, m), lang))
+def _from_gemini(theme, lang, history, models, query=""):
+    d, note, model = try_models(lambda m: _validate(_gemini_generate(theme, lang, history, m, query), lang))
+    if d is not None:
+        d["query"] = query
     if d is not None:
         d["source"] = f"gemini:{model}"
     return d, note
@@ -335,23 +375,45 @@ def _from_gemini(theme, lang, history, models):
 # --------------------------------------------------------------------------- #
 #  Point d'entrée
 # --------------------------------------------------------------------------- #
+def tutorial(d, lang, compact=False):
+    """Mode d'emploi écrit, pour refaire la méthode sans revoir la vidéo."""
+    en = lang == "en"
+    L = []
+    if d.get("situation"):
+        L.append(("🎯 Situation: " if en else "🎯 Situation : ") + d["situation"])
+    if d.get("needs"):
+        L.append(("🧰 You need: " if en else "🧰 Il te faut : ") + d["needs"])
+    elif d.get("tool"):
+        L.append(("🧰 Tool: " if en else "🧰 Outil : ") + d["tool"])
+    L.append("")
+    for s in d["steps"]:
+        L.append(f"{s['n']}. {s['label']}" + ("" if compact else f" — {s['say']}"))
+    if d.get("prompt"):
+        L += ["", ("📋 Prompt to copy:" if en else "📋 Consigne à copier :"),
+              (f"“{d['prompt']}”" if en else f"« {d['prompt']} »")]
+    if d.get("example") and not compact:
+        L += ["", ("✅ Example of the result: " if en else "✅ Exemple de résultat : ") + d["example"]]
+    if d.get("pitfall"):
+        L += ["", ("⚠️ Avoid: " if en else "⚠️ À éviter : ") + d["pitfall"]]
+    return "\n".join(L).strip()
+
+
 def _finalize(d, theme, lang):
     d["title"] = f"{d['title']} #Shorts"[:100]
-    steps_txt = "\n".join(f"{s['n']}. {s['label']} : {s['say']}" for s in d["steps"])
-    tool_line = f"Tool: {d['tool']}" if lang == "en" else f"Outil : {d['tool']}"
     base = "#Shorts #productivity #AItools #entrepreneur" if lang == "en" \
         else "#Shorts #productivité #IA #entrepreneur"
-    d["description"] = f"{d['hook']}\n\n{tool_line}\n{steps_txt}\n\n{d['result']}\n\n{d['cta']}\n\n{base}"
-    if not d.get("ig_caption"):
-        d["ig_caption"] = "\n".join([d["hook"], ""] +
-                                    [f"{s['n']}️⃣ {s['label']}" for s in d["steps"]] +
-                                    ["", d["result"]])
-    d["tags"] = bank.TAGS[lang]
+    d["description"] = f"{d['hook']}\n\n{tutorial(d, lang)}\n\n{d['result']}\n\n{d['cta']}\n\n{base}"
+    last = (d.get("ig_caption") or "").strip().splitlines()[-1:]
+    q = last[0] if last and last[0].rstrip().endswith("?") else ""
+    d["ig_caption"] = "\n".join([d["hook"], "", tutorial(d, lang, compact=True)] + (["", q] if q else []))[:1900]
+    d["tags"] = bank.TAGS[lang] + ([d["query"]] if d.get("query") else [])
     d["theme"], d["lang"] = theme, lang
     return d
 
 
-def make_content(theme, history, seed=None):
+def make_content(theme, history, seed=None, queries=None):
+    """queries : {"en": "recherche réelle", "fr": "..."} (facultatif) — sujet tiré des recherches YouTube."""
+    queries = queries or {}
     seed = seed if seed is not None else random.randint(0, 10**9)
     models, note = [], "pas de secret GEMINI_API_KEY"
     if config.GEMINI_API_KEY:
@@ -363,7 +425,7 @@ def make_content(theme, history, seed=None):
     pack = {"theme": theme}
     sources = []
     for lang in ("en", "fr"):
-        d, err = (_from_gemini(theme, lang, history, models) if models else (None, note))
+        d, err = (_from_gemini(theme, lang, history, models, queries.get(lang, "")) if models else (None, note))
         if d is None:
             print(f"   → [{lang}] repli sur la banque hors-ligne")
             d = bank.build(theme, lang, seed)
@@ -375,17 +437,40 @@ def make_content(theme, history, seed=None):
 
 
 def segments_for(d, lang):
-    """Découpe le script en segments : (texte lu, texte affiché, style)."""
+    """Découpe le script en segments : (texte lu, texte affiché, style).
+    Ordre : accroche → situation → outil (+ ce qu'il faut) → 3 étapes (consigne à copier)
+    → exemple de résultat → piège à éviter → récapitulatif des 3 étapes (à refaire)."""
     def c(x):
         return str(x).replace("{", "(").replace("}", ")")
 
-    step_word = "Step" if lang == "en" else "Étape"
-    tool_say = f"The tool: {d['tool']}." if lang == "en" else f"L'outil : {d['tool']}."
-    segs = [(d["hook"], c(d["hook"]), "Accent"),
-            (tool_say, c(d["tool"]), "Tool")]
+    def labelled(label, body):
+        return f"{{\\c&H0080FF5C&\\fs80}}{c(label)}{{\\r}}\\N{body}"
+
+    en = lang == "en"
+    step_word = "Step" if en else "Étape"
+    segs = [(d["hook"], c(d["hook"]), "Accent")]
+    if d.get("situation"):
+        segs.append((d["situation"], labelled("The situation" if en else "La situation", c(d["situation"])), "Pop"))
+    if d.get("needs"):
+        need_say = f"You need {d['needs'].rstrip('.')}." if en else f"Il te faut : {d['needs'].rstrip('.')}."
+        segs.append((need_say, labelled(d["tool"], c(d["needs"])), "Tool"))
+    else:
+        segs.append((f"The tool: {d['tool']}." if en else f"L'outil : {d['tool']}.", c(d["tool"]), "Tool"))
+    has_quote = any(re.search(r"[«“\"]", s["say"]) for s in d["steps"])
     for s in d["steps"]:
         shown = f"{{\\c&H0080FF5C&\\fs92}}{s['n']}. {c(s['label'])}{{\\r}}\\N{{\\fs26}}\\h{{\\r}}\\N{c(s['say'])}"
-        segs.append((f"{step_word} {s['n']}. {s['say']}", shown, "Pop"))
-    segs.append((d["result"], c(d["result"]), "Accent"))
-    segs.append((d["cta"], c(d["cta"]), "Accent"))
+        say = s["say"]
+        if d.get("prompt") and not has_quote and s["n"] == 2:   # la consigne doit être lue et affichée
+            say = f"{say} " + (f"Type: “{d['prompt']}”" if en else f"Tape : « {d['prompt']} »")
+        segs.append((f"{step_word} {s['n']}. {say}", shown, "Pop"))
+    if d.get("example"):
+        segs.append((("Here is what you get: " if en else "Voici ce que tu obtiens : ") + d["example"],
+                     labelled("Example of the result" if en else "Exemple de résultat", c(d["example"])), "Pop"))
+    else:
+        segs.append((d["result"], c(d["result"]), "Accent"))
+    if d.get("pitfall"):
+        segs.append((("One mistake to avoid: " if en else "L'erreur à éviter : ") + d["pitfall"],
+                     labelled("Avoid" if en else "À éviter", c(d["pitfall"])), "Pop"))
+    recap = "\\N".join(f"{s['n']}. {c(s['label'])}" for s in d["steps"])
+    segs.append((d["cta"], labelled("Your 3 steps" if en else "Tes 3 étapes", recap), "Accent"))
     return segs

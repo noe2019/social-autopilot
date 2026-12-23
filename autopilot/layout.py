@@ -104,6 +104,9 @@ def short_slides(d, lang, words, durs, shot, credit, work):
                 if has_shot and dur > 3.5:
                     parts = [(a, dur * 0.5),
                              (brand.v_tool(img("tool2"), head, body, series, shot=shot, variant=2), None)]
+            elif head.lower() in ("exemple de résultat", "example of the result"):
+                parts = [(brand.v_result(img("result"), body, head, series, tool=tool), None)]
+                captions = False
             else:                                          # étiquette + phrase
                 parts = [(brand.v_text(img("label"), body, series, label=head), None)]
                 captions = False

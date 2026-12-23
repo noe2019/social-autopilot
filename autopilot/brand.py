@@ -191,16 +191,19 @@ def v_tool(out, name, what="", series="", shot=None, variant=0, credit="", label
     d = ImageDraw.Draw(img)
     has_shot = bool(shot and os.path.exists(shot))
     f, lines, sz = fit(d, name, 940, 260, 120 if has_shot or what else 150, max_lines=2)
-    top = 250 if (has_shot or what) else 560
-    if not has_shot:
-        pill(d, 540, top - 80, label, font(34, "bold"), fg=NAVY, bg=GREEN)
+    if has_shot:
+        top = 250
+    else:                                   # sans capture : bloc centré dans l'écran
+        f2, l2, s2 = fit(d, what, 900, 600, 66, weight="semi") if what else (None, [], 0)
+        block = len(lines) * int(sz * 1.18) + (60 + len(l2) * int(s2 * 1.18) if what else 0)
+        top = max(330, 820 - block // 2)
+        pill(d, 540, top - 70, label, font(34, "bold"), fg=NAVY, bg=GREEN)
     y = draw_lines(d, lines, f, sz, 540, top, fill=GREEN)
     if shot and os.path.exists(shot):
         paste_card(img, crop_variant(shot, variant), (100, y + 40, 980, 1240), border=GREEN)
         if credit:
             d.text((540, 1285), credit, font=font(28, "semi"), fill=GREY, anchor="mm")
     elif what:
-        f2, l2, s2 = fit(d, what, 900, 1180 - y - 60, 62, weight="semi")
         draw_lines(d, l2, f2, s2, 540, y + 60, fill=WHITE)
     return _save(img, out)
 
@@ -237,6 +240,24 @@ def v_prompt(out, prompt, lang="fr", series=""):
     d.rounded_rectangle([ix - 22, iy - 16, ix + 10, iy + 26], 6, outline=GREY, width=4)
     d.rounded_rectangle([ix - 8, iy - 30, ix + 24, iy + 12], 6, outline=GREY, width=4, fill=PANEL)
     draw_lines(d, lines, f, sz, 540, y0 + 120, spacing=1.25)
+    return _save(img, out)
+
+
+def v_result(out, text, label, series="", tool=""):
+    """Exemple de résultat : une bulle de réponse d'IA, pour montrer ce qu'on obtient."""
+    img = base("vertical")
+    header(img, "vertical", series)
+    d = ImageDraw.Draw(img)
+    pill(d, 540, 290, label.upper(), font(36, "bold"), fg=NAVY, bg=GREEN)
+    f, lines, sz = fit(d, text, 800, 900, 60, weight="semi", min_size=34, spacing=1.3)
+    h = len(lines) * int(sz * 1.3) + 150
+    y0 = 380 + max(0, (1180 - h) // 2 - 60)
+    d.rounded_rectangle([90, y0, 990, y0 + h], radius=40, fill=(245, 247, 250))
+    d.ellipse([60, y0 - 30, 140, y0 + 50], fill=GREEN)
+    d.text((100, y0 + 10), "IA", font=font(34), fill=NAVY, anchor="mm")
+    if tool:
+        d.text((170, y0 + 22), tool, font=font(30, "bold"), fill=DIM)
+    draw_lines(d, lines, f, sz, 140, y0 + 90, fill=NAVY, spacing=1.3, anchor="left")
     return _save(img, out)
 
 

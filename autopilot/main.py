@@ -19,7 +19,7 @@ import sys
 import traceback
 from zoneinfo import ZoneInfo
 
-from . import brand, captions, config, facebook, formats, instagram, layout, tts, video, visuals, youtube
+from . import brand, captions, config, facebook, formats, instagram, layout, stats, tts, video, visuals, youtube
 
 TZ = ZoneInfo(os.getenv("TIMEZONE", "America/Toronto"))
 
@@ -225,11 +225,20 @@ def run(date, dry_run=False, force=False):
         if "instagram" not in only:
             done_ig = done_ig or "non relancé"
 
+    # statistiques de la semaine (une fois tous les 7 jours) → thème et format ajustés
+    if not dry_run and not only:
+        try:
+            stats.refresh(history)
+        except Exception as e:
+            print(f"   ⚠ Statistiques : {str(e)[:200]}")
     theme = pick_theme(date)
+    fallback = None
+    if not _calendar(date, "theme"):
+        theme, fallback = stats.pick(history, theme, formats.SHORT_FALLBACK[date.weekday()], date.toordinal())
     fmt = formats.pick_format(date, os.getenv("FORMAT_OVERRIDE", "").strip() or _calendar(date, "format"))
     print(f"=== Social Autopilot — {date} — format : {fmt} — thème : {theme} "
           f"{'(DRY-RUN)' if dry_run else ''} ===")
-    pack = formats.make_pack(fmt, theme, date, history)
+    pack = formats.make_pack(fmt, theme, date, history, fallback=fallback)
     fmt = pack["format"]
 
     os.makedirs(config.OUT_DIR, exist_ok=True)
@@ -251,6 +260,8 @@ def run(date, dry_run=False, force=False):
     for lang in config.LANGS:
         d = pack[lang]
         entry["titles"][lang] = d["title"]
+        if d.get("query"):
+            entry.setdefault("queries", {})[lang] = d["query"]
         if d.get("tool"):
             entry["tool"][lang] = d["tool"]
         entry["brief"][lang] = d.get("brief", "")
@@ -293,6 +304,12 @@ def run(date, dry_run=False, force=False):
                 entry["errors"].append(f"YouTube [{lang}] : {e}")
                 print(f"   ✗ YouTube [{lang}] : {e}")
                 continue
+            series_name = (d.get("series_name") or d.get("series") or "").split(" · ")[0].strip()
+            if series_name:
+                try:
+                    youtube.add_to_playlist(entry["youtube"][lang], series_name, lang=lang)
+                except Exception as e:
+                    entry["warnings"].append(f"Playlist [{lang}] : {str(e)[:160]}")
             if d.get("thumbnail"):
                 try:
                     youtube.set_thumbnail(entry["youtube"][lang], d["thumbnail"], lang=lang)
