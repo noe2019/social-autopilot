@@ -87,7 +87,7 @@ def pick_gemini_models():
     return order[:4] or stable[:3]
 
 
-PROMPT_EN = """You write the script of a 45-55 second YouTube Short / Instagram Reel.
+PROMPT_EN = """You write the script of a 45-60 second YouTube Short / Instagram Reel.
 Channel: one concrete, ready-to-use AI method per day for professionals, freelancers and entrepreneurs.
 Today's topic: {topic}.
 {query_rule}
@@ -97,9 +97,9 @@ Rules:
 - Real tools only, and only features they really have today. No invented features, prices, numbers or statistics.
 - "situation": who and when, concrete (e.g. "Monday morning, 40 unread client emails and a 9am call.").
 - "needs": what the viewer needs before starting (tool, free plan or not if you are sure, the file or data to have ready).
-- Each step is a precise action: what to open, what to paste, what to type. One step gives the exact prompt to type, in double quotes, 15-35 words, ready to copy: it names the role, the task, the input and the output format.
+- Each step is a precise action: what to open, what to paste, what to type. One step gives the exact prompt to type, in double quotes, 12-25 words, ready to copy: it names the role, the task, the input and the output format.
 - "prompt": that exact prompt again, word for word.
-- "example": a short realistic sample of what the tool returns with that prompt (max 30 words), so the viewer sees the result.
+- "example": a short realistic sample of what the tool returns with that prompt (max 20 words), so the viewer sees the result.
 - "pitfall": the one mistake that ruins the result, and how to avoid it.
 - No generic advice ("use AI to save time"). The hook (under 14 words) shows the end result first, as if the viewer were looking at it. No clichés, no invented numbers.
 - Tone: direct, confident, friendly, second person. No emojis except in ig_caption.
@@ -108,20 +108,20 @@ Rules:
 Return JSON only:
 {{"title": "max 60 characters, no hashtag: {title_rule}",
   "hook": "max 14 words",
-  "situation": "max 20 words",
+  "situation": "max 14 words",
   "tool": "main tool name",
   "tool_url": "official https homepage of the tool",
   "needs": "max 14 words",
-  "steps": [{{"label": "max 5 words, shown on screen", "say": "max 30 words, spoken"}}, {{...}}, {{...}}],
-  "prompt": "15-35 words, the exact prompt to copy",
-  "example": "max 30 words, sample output",
-  "pitfall": "max 18 words",
+  "steps": [{{"label": "max 5 words, shown on screen", "say": "max 22 words, spoken"}}, {{...}}, {{...}}],
+  "prompt": "12-25 words, the exact prompt to copy",
+  "example": "max 20 words, sample output",
+  "pitfall": "max 12 words",
   "result": "max 18 words",
   "cta": "max 14 words: the written steps and the prompt are in the description; follow for one method a day",
   "ig_caption": "3-5 short lines summarising the 3 steps, ends with a question, emojis allowed, no hashtags",
   "hashtags": ["#...", "#...", "#...", "#..."]}}"""
 
-PROMPT_FR = """Tu écris le script d'un Short YouTube / Reel Instagram de 45 à 55 secondes.
+PROMPT_FR = """Tu écris le script d'un Short YouTube / Reel Instagram de 45 à 60 secondes.
 Chaîne : une méthode IA concrète et prête à l'emploi chaque jour, pour les professionnels, les indépendants et les entrepreneurs.
 Sujet du jour : {topic}.
 {query_rule}
@@ -131,9 +131,9 @@ Règles :
 - Uniquement des outils réels et des fonctions qui existent vraiment aujourd'hui. Aucune fonction, aucun prix, aucun chiffre ni statistique inventés.
 - « situation » : qui et quand, concret (ex. « Lundi matin, 40 courriels clients non lus et un appel à 9 h. »).
 - « needs » : ce qu'il faut avant de commencer (l'outil, version gratuite ou non si tu en es sûr, le fichier ou les données à avoir sous la main).
-- Chaque étape est une action précise : quoi ouvrir, quoi coller, quoi taper. Une étape donne la consigne exacte à taper, entre guillemets « », de 15 à 35 mots, prête à copier : elle précise le rôle, la tâche, ce qu'on fournit et la forme du résultat.
+- Chaque étape est une action précise : quoi ouvrir, quoi coller, quoi taper. Une étape donne la consigne exacte à taper, entre guillemets « », de 12 à 25 mots, prête à copier : elle précise le rôle, la tâche, ce qu'on fournit et la forme du résultat.
 - « prompt » : cette consigne exacte, mot pour mot.
-- « example » : un court extrait réaliste de ce que l'outil répond avec cette consigne (30 mots max), pour que le spectateur voie le résultat.
+- « example » : un court extrait réaliste de ce que l'outil répond avec cette consigne (20 mots max), pour que le spectateur voie le résultat.
 - « pitfall » : l'erreur qui gâche le résultat, et comment l'éviter.
 - Pas de conseil générique. L'accroche (moins de 14 mots) montre d'abord le résultat final, comme si le spectateur l'avait sous les yeux. Pas de clichés, aucun chiffre inventé.
 - Ton : direct, assuré, chaleureux, tutoiement. Pas d'émoji sauf dans ig_caption.
@@ -143,14 +143,14 @@ Règles :
 Réponds uniquement en JSON :
 {{"title": "60 caractères max, sans hashtag : {title_rule}",
   "hook": "14 mots max",
-  "situation": "20 mots max",
+  "situation": "14 mots max",
   "tool": "nom de l'outil principal",
   "tool_url": "adresse https officielle de l'outil",
   "needs": "14 mots max",
-  "steps": [{{"label": "5 mots max, affiché à l'écran", "say": "30 mots max, lu par la voix"}}, {{...}}, {{...}}],
-  "prompt": "15 à 35 mots, la consigne exacte à copier",
-  "example": "30 mots max, extrait de réponse",
-  "pitfall": "18 mots max",
+  "steps": [{{"label": "5 mots max, affiché à l'écran", "say": "22 mots max, lu par la voix"}}, {{...}}, {{...}}],
+  "prompt": "12 à 25 mots, la consigne exacte à copier",
+  "example": "20 mots max, extrait de réponse",
+  "pitfall": "12 mots max",
   "result": "18 mots max",
   "cta": "14 mots max : les étapes écrites et la consigne sont dans la description ; invite à s'abonner pour une méthode par jour",
   "ig_caption": "3 à 5 lignes courtes qui résument les 3 étapes, finit par une question, émojis permis, sans hashtags",
@@ -261,11 +261,11 @@ def _validate(d, lang):
         "tool_url": _clean(d.get("tool_url"), 200),
         "steps": steps,
         "result": _clean(d.get("result"), 160),
-        "situation": _clean(d.get("situation"), 170),
+        "situation": _clean(d.get("situation"), 130),
         "needs": _clean(d.get("needs"), 130),
         "prompt": _clean(d.get("prompt"), 300).strip("«»\"“” "),
-        "example": _clean(d.get("example"), 260),
-        "pitfall": _clean(d.get("pitfall"), 160),
+        "example": _clean(d.get("example"), 180),
+        "pitfall": _clean(d.get("pitfall"), 110),
         "cta": _clean(d.get("cta"), 120),
         "ig_caption": str(d.get("ig_caption") or "").strip()[:1500],
         "hashtags": [re.sub(r"\s+", "", t) for t in tags],
