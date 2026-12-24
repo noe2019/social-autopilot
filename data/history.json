@@ -430,5 +430,44 @@
       "chapter": 0
     },
     "ok": true
+  },
+  {
+    "date": "2026-12-24",
+    "format": "methode",
+    "episode": 3,
+    "theme": "planning",
+    "source": "en = gemini:gemini-3.1-flash-lite · fr = bank (Gemini non utilisé : budget d'appels Gemini atteint pour ce lancement)",
+    "tool": {
+      "en": "ChatGPT",
+      "fr": "Claude"
+    },
+    "titles": {
+      "en": "ChatGPT plans explained: organize your week in seconds #Shorts",
+      "fr": "Planifier toute ta semaine en dix minutes #Shorts"
+    },
+    "brief": {
+      "en": "Stop guessing your schedule; here is how ChatGPT plans explained actually works. ChatGPT : Open ChatGPT ; Paste your tasks ; Execute the plan",
+      "fr": "Lundi matin, quarante tâches, et aucune idée par où commencer ? Claude : Vide ta tête ; Trie et estime ; Bloque tes trois priorités"
+    },
+    "voice": {
+      "en": "Edge TTS en-US-AndrewMultilingualNeural",
+      "fr": "Edge TTS fr-CA-SylvieNeural"
+    },
+    "youtube": {
+      "en": "IXkgl4XzsEY",
+      "fr": "uhuteqjos3A"
+    },
+    "instagram": "18135681388694005",
+    "facebook": "1699461621712672",
+    "errors": [],
+    "warnings": [
+      "Playlist [en] : <HttpError 409 when requesting https://youtube.googleapis.com/youtube/v3/playlistItems?part=snippet&alt=json returned \"Requested entity already exists\". Details",
+      "Playlist [fr] : <HttpError 409 when requesting https://youtube.googleapis.com/youtube/v3/playlistItems?part=snippet&alt=json returned \"Requested entity already exists\". Details"
+    ],
+    "attempts": 1,
+    "queries": {
+      "en": "chatgpt plans explained"
+    },
+    "ok": true
   }
 ]
