@@ -469,5 +469,42 @@
       "en": "chatgpt plans explained"
     },
     "ok": true
+  },
+  {
+    "date": "2026-12-25",
+    "format": "extrait",
+    "episode": 3,
+    "theme": "data",
+    "source": "en = gemini:gemini-3.8-flash · fr = gemini:gemini-3.8-flash",
+    "tool": {},
+    "titles": {
+      "en": "Protect Your Deep Work With Priority Scheduling | AI in 60s #3 #Shorts",
+      "fr": "Transforme ta liste de tâches en agenda exécutable | L'IA en 60 s n°3 #Shorts"
+    },
+    "brief": {
+      "en": "",
+      "fr": ""
+    },
+    "voice": {
+      "en": "Edge TTS en-US-AndrewMultilingualNeural",
+      "fr": "Edge TTS fr-CA-SylvieNeural"
+    },
+    "youtube": {
+      "en": "ZJnbEepAQ94",
+      "fr": "OqEyKr7QWsA"
+    },
+    "instagram": "18356450059271096",
+    "facebook": "4544549699091767",
+    "errors": [],
+    "warnings": [
+      "Playlist [en] : <HttpError 409 when requesting https://youtube.googleapis.com/youtube/v3/playlistItems?part=snippet&alt=json returned \"Requested entity already exists\". Details",
+      "Playlist [fr] : <HttpError 409 when requesting https://youtube.googleapis.com/youtube/v3/playlistItems?part=snippet&alt=json returned \"Requested entity already exists\". Details"
+    ],
+    "attempts": 1,
+    "clip_of": {
+      "date": "2026-12-22",
+      "chapter": 1
+    },
+    "ok": true
   }
 ]
