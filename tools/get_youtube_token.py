@@ -48,6 +48,18 @@ if not creds.refresh_token:
              "(myaccount.google.com > Sécurité > Applications tierces) puis relance.")
 with open(token, "w", encoding="utf-8") as f:
     f.write(creds.to_json())
+# vérifie tout de suite sur quelle chaîne ce jeton publiera
+try:
+    from googleapiclient.discovery import build
+    ch = build("youtube", "v3", credentials=creds, cache_discovery=False).channels().list(
+        part="snippet", mine=True).execute().get("items", [{}])[0]
+    name = ch.get("snippet", {}).get("title", "?")
+    print(f"\n→ Ce jeton publiera sur la chaîne : « {name} »")
+    if a.lang == "en" and "EN" not in name.upper().split():
+        print("⚠ Ce n'est pas la chaîne anglaise ! Relance la commande et, à l'écran Google,"
+              " clique sur la ligne « Hackia Daily EN » (pas sur ton adresse courriel).")
+except Exception as e:
+    print(f"(chaîne non vérifiée : {e})")
 rel = os.path.relpath(token, ROOT)
 print(f"\n✓ Jeton enregistré dans {rel}")
 print(f"Copie-le sans l'afficher :  type {rel.replace('/', chr(92))} | clip")
