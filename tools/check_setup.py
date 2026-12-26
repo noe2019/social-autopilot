@@ -42,6 +42,11 @@ else:
 for _lang, _name in (("fr", "chaîne principale"), ("en", "2e chaîne")):
     if _lang == "en" and not youtube.has_channel("en"):
         continue
+    try:
+        _cid, _cname = youtube.channel_of(_lang)
+        line(True, f"YouTube ({_name}) : publie sur", f"« {_cname} » ({_cid})")
+    except Exception as _e:
+        line(False, f"YouTube ({_name}) : chaîne", _e)
     miss = [f for f in ("analytics", "playlists") if not youtube.can(f, _lang)]
     line(None if miss else True, f"YouTube ({_name}) : statistiques et playlists",
          "à autoriser : relance tools/get_youtube_token.py" + (" --lang en" if _lang == "en" else "")

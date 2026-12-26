@@ -97,6 +97,15 @@ def can(feature, lang=None):
     return True
 
 
+def channel_of(lang=None):
+    """(id, nom) de la chaîne à laquelle ce jeton publie vraiment."""
+    if not can("playlists", lang):
+        return None, "inconnu (autorisation de lecture absente)"
+    r = _service(lang).channels().list(part="snippet", mine=True).execute()
+    it = (r.get("items") or [{}])[0]
+    return it.get("id"), it.get("snippet", {}).get("title", "?")
+
+
 def add_to_playlist(video_id, title, lang=None):
     """Range la vidéo dans la playlist de sa série (créée si besoin, publique)."""
     import json as _json
