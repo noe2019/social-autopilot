@@ -22,6 +22,14 @@ on:
         description: "Republier même si le jour est déjà fait"
         type: boolean
         default: false
+      delete_videos:
+        description: "Supprimer définitivement ces vidéos de la chaîne principale (identifiants séparés par des virgules)"
+        type: string
+        default: ""
+      delete_channel:
+        description: "Identifiant de la chaîne qui doit posséder les vidéos à supprimer"
+        type: string
+        default: ""
       only:
         description: "Relancer seulement ces plateformes (ex. instagram) ; vide = toutes"
         type: string
@@ -104,6 +112,7 @@ jobs:
           META_API_VERSION: ${{ vars.META_API_VERSION }}
         run: |
           if [ "${{ inputs.check }}" = "true" ]; then python tools/check_setup.py; exit $?; fi
+          if [ -n "${{ inputs.delete_videos }}" ]; then python tools/delete_videos.py "${{ inputs.delete_videos }}" --channel "${{ inputs.delete_channel }}"; exit $?; fi
           ARGS=""
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.dry_run }}" = "true" ]; then ARGS="$ARGS --dry-run"; fi
           if [ "${{ inputs.force }}" = "true" ]; then ARGS="$ARGS --force"; fi
