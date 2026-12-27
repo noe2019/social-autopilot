@@ -1,0 +1,92 @@
+name: Prière quotidienne
+
+on:
+  schedule:
+    # GitHub lance souvent ces tâches en retard : plusieurs départs, le premier prépare la
+    # vidéo puis attend PRIERE_HEURE (06:00 à Toronto par défaut), les suivants s'arrêtent seuls.
+    - cron: "33 8 * * *"
+    - cron: "33 9 * * *"
+    - cron: "33 10 * * *"
+    - cron: "33 13 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Simulation : créer la vidéo sans la publier"
+        type: boolean
+        default: true
+      check:
+        description: "Vérifier seulement les comptes"
+        type: boolean
+        default: false
+      force:
+        description: "Refaire même si le jour est déjà publié"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: prieres
+  cancel-in-progress: false
+
+jobs:
+  priere:
+    # le robot ne démarre seul qu'une fois la variable PRIERE_ACTIF mise à « true »
+    if: github.event_name == 'workflow_dispatch' || vars.PRIERE_ACTIF == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Installer ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Installer les dépendances
+        run: pip install -r requirements.txt
+      - name: Créer et publier
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          YT_TOKEN_JSON: ${{ secrets.YT_TOKEN_JSON_PRIERE }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID_PRIERE }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN_PRIERE || secrets.IG_ACCESS_TOKEN }}
+          PRIERE_NOM: ${{ vars.PRIERE_NOM }}
+          PRIERE_COMPTE: ${{ vars.PRIERE_COMPTE }}
+          PUBLISH_AT: ${{ vars.PRIERE_HEURE || '06:00' }}
+          TTS_VOICE_FR: ${{ vars.PRIERE_VOIX || 'fr-FR-RemyMultilingualNeural' }}
+          TTS_RATE: ${{ vars.PRIERE_DEBIT || '-12%' }}
+          YT_PRIVACY: ${{ vars.PRIERE_YT_PRIVACY || vars.YT_PRIVACY }}
+          PRIERE_MUSIQUE: ${{ vars.PRIERE_MUSIQUE }}
+          YT_CATEGORY_ID: "22"
+          META_API_VERSION: ${{ vars.META_API_VERSION }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+        run: |
+          ARGS=""
+          if [ "${{ inputs.check }}" = "true" ]; then ARGS="--check"
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.dry_run }}" = "true" ]; then ARGS="--dry-run"; fi
+          if [ "${{ inputs.force }}" = "true" ]; then ARGS="$ARGS --force"; fi
+          python -m prieres.main $ARGS
+      - name: Garder la vidéo 5 jours
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: priere-${{ github.run_id }}
+          path: |
+            output/prieres/*.mp4
+            output/prieres/*.txt
+          retention-days: 5
+          if-no-files-found: ignore
+      - name: Enregistrer l'historique
+        if: always()
+        run: |
+          git config user.name "ma-minute-avec-dieu"
+          git config user.email "actions@users.noreply.github.com"
+          git add prieres/data
+          git diff --cached --quiet && exit 0
+          git commit -m "Prière du $(TZ=America/Toronto date +%F)"
+          for i in 1 2 3; do git pull --rebase -X theirs origin main && git push && exit 0; sleep 5; done
+          exit 1
