@@ -54,6 +54,7 @@ jobs:
           YT_TOKEN_JSON: ${{ secrets.YT_TOKEN_JSON_PRIERE }}
           IG_USER_ID: ${{ secrets.IG_USER_ID_PRIERE }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN_PRIERE || secrets.IG_ACCESS_TOKEN }}
+          FB_PAGE_ID: ${{ vars.PRIERE_FB_PAGE_ID }}
           PRIERE_NOM: ${{ vars.PRIERE_NOM }}
           PRIERE_COMPTE: ${{ vars.PRIERE_COMPTE }}
           PUBLISH_AT: ${{ vars.PRIERE_HEURE || '06:00' }}

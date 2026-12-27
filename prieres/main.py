@@ -62,19 +62,24 @@ def comptes():
             etat["youtube"] = (_cle(NOM) in _cle(nom), f"chaîne « {nom} »")
         except Exception as e:
             etat["youtube"] = (False, f"jeton refusé : {str(e)[:160]}")
+    # Facebook : indépendant d'Instagram (jeton + FB_PAGE_ID suffisent)
+    if not config.IG_ACCESS_TOKEN:
+        etat["facebook"] = (False, "secret IG_ACCESS_TOKEN_PRIERE absent")
+    else:
+        try:
+            nom = facebook.page()[2]
+            etat["facebook"] = (_cle(NOM) in _cle(nom), f"Page « {nom} »")
+        except Exception as e:
+            etat["facebook"] = (False, str(e)[:200])
+    # Instagram : nécessite en plus l'identifiant du compte pro
     if not (config.IG_USER_ID and config.IG_ACCESS_TOKEN):
-        etat["instagram"] = etat["facebook"] = (False, "secret IG_USER_ID_PRIERE absent")
-        return etat
-    try:
-        nom = instagram.account_name()
-        etat["instagram"] = (_cle(COMPTE) in _cle(nom), f"@{nom}")
-    except Exception as e:
-        etat["instagram"] = (False, str(e)[:200])
-    try:
-        nom = facebook.page()[2]
-        etat["facebook"] = (_cle(NOM) in _cle(nom), f"Page « {nom} »")
-    except Exception as e:
-        etat["facebook"] = (False, str(e)[:200])
+        etat["instagram"] = (False, "secret IG_USER_ID_PRIERE absent")
+    else:
+        try:
+            nom = instagram.account_name()
+            etat["instagram"] = (_cle(COMPTE) in _cle(nom), f"@{nom}")
+        except Exception as e:
+            etat["instagram"] = (False, str(e)[:200])
     return etat
 
 
