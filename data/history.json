@@ -540,5 +540,111 @@
       "chapter": 2
     },
     "ok": true
+  },
+  {
+    "date": "2026-12-27",
+    "format": "comparatif",
+    "episode": 2,
+    "theme": "email",
+    "source": "en = gemini:gemini-3.5-flash-lite · fr = gemini:gemini-3.1-flash-lite",
+    "tool": {
+      "en": "Superhuman",
+      "fr": "Superhuman"
+    },
+    "titles": {
+      "en": "Stop Drowning In Client Emails With These Three AI Tools",
+      "fr": "Maîtrisez enfin votre boîte de réception avec l'IA"
+    },
+    "brief": {
+      "en": "You will reclaim ten hours every single week by mastering the exact AI tool that matches your exact communication style. Email management eats your workday, leaving zero time for actual client delivery. Today, we fix that bottleneck for good. We are testing Superhuman, Shortwave, and SaneBox on real, messy client inboxes. First, we will break down the job and the four strict criteria we use to jud",
+      "fr": "Vous allez diviser par deux le temps passé à traiter vos messages dès aujourd'hui. La gestion de courriel est le premier frein à votre productivité, mais trois outils changent radicalement la donne. Nous allons explorer comment optimiser votre flux de travail pour ne plus jamais manquer une opportunité client. Nous verrons d'abord les critères essentiels pour choisir votre allié. Ensuite, nous ana"
+    },
+    "voice": {
+      "en": "Edge TTS en-US-AndrewMultilingualNeural",
+      "fr": "Edge TTS fr-CA-SylvieNeural"
+    },
+    "youtube": {
+      "en": "1bdZojsNZts",
+      "fr": "ZYSSPn3TSH0"
+    },
+    "instagram": "18103753943393509",
+    "facebook": "4644043882541449",
+    "errors": [],
+    "warnings": [
+      "Playlist [fr] : <HttpError 409 when requesting https://youtube.googleapis.com/youtube/v3/playlistItems?part=snippet&alt=json returned \"Requested entity already exists\". Details"
+    ],
+    "attempts": 1,
+    "chapters": {
+      "en": [
+        {
+          "title": "The Job and Four Criteria",
+          "text": "Your inbox is a disaster zone. Clients send vague briefs, urgent requests, and long threads that require immediate attention. As a professional or entrepreneur, you cannot afford to live inside your mail client. You need a system that triages noise, drafts precise replies, and protects your focus time. To find the absolute best tool for this exhausting job, we are evaluating three distinct applications against four rigorous criteria. Criterion number one is speed and keyboard navigation. Can you clear your queue without touching a mouse? Criterion number two is contextual understanding. Does the AI actually grasp what your client wants, or does it write robotic filler? Criterion number three is workflow integration. How well does the tool fit into your existing daily habits without forcing a painful migration? Criterion number four is reliability and safety. Will it hallucinate a promise to a client and ruin a relationship? These four pillars will separate the genuine productivity breakthroughs from the overhyped gimmicks. Let us move to our first contender, which promises to make your inbox lightning fast.",
+          "url": ""
+        },
+        {
+          "title": "Superhuman Speed and Efficiency",
+          "text": "Superhuman is built for one specific purpose. It makes you brutally fast at processing email. What it does best is command-driven execution. You rarely touch a trackpad. Every single action, from archiving to drafting a reply with AI, happens via keyboard shortcuts. Imagine a client asks for a project scope update. You hit a shortcut, type a brief prompt, and Superhuman generates a polished, professional response in seconds. It pulls tone from your past writing. A concrete example is handling a barrage of ten client change requests right before lunch. You cycle through them in under two minutes, firing off tailored AI drafts with minimal edits. However, Superhuman has clear limits. It is an email client replacement, not a background automation engine. You must use their app. It also demands a complete shift in how you work, requiring you to memorize dozens of shortcuts. If you hate changing your daily software habits, this hurdle might feel too steep. Yet, for pure velocity, nothing else comes close. Now, let us look at a tool that brings modern AI summaries and organization to your existing Gmail or Outlook account.",
+          "url": "https://superhuman.com"
+        },
+        {
+          "title": "Shortwave Organization and Summaries",
+          "text": "Shortwave takes a fundamentally different route by transforming your current inbox into a smart workspace. What it does best is thread summarization and smart bundling. Instead of reading a fifty-message client thread about a website redesign, Shortwave instantly distills the entire conversation into three bullet points. You immediately know what the client decided and what you need to do next. A concrete example involves an ongoing retainer client who sends twenty disjointed notes a day. Shortwave bundles those notes into a neat summary, allowing you to draft a single comprehensive reply using their inline AI assistant. The AI matches your professional voice remarkably well. Its limits lie in its heavy reliance on thread structures. If your clients send separate, random emails instead of replying to existing threads, the bundling feature loses some of its magic. Furthermore, it requires you to grant deep permissions to your mail provider, which privacy-conscious entrepreneurs might hesitate to do. Still, for cutting down reading time, it is exceptional. Next up is a tool that works entirely in the background without changing your inbox interface at all.",
+          "url": "https://www.shortwave.com"
+        },
+        {
+          "title": "SaneBox Background Sorting",
+          "text": "SaneBox does not rewrite your emails or give you fancy new reading panes. What it does best is silent, intelligent background sorting. It analyzes your historical behavior to figure out which client messages matter and which newsletters or low-priority pings can wait. It automatically moves distractions out of your main view into a dedicated folder. A concrete example is starting your morning work block. Instead of seeing a hundred unread items, your primary inbox contains only active, high-paying clients who need immediate answers. SaneBox handles the filtering quietly behind the scenes without breaking your current workflow or forcing you to learn a new app interface. Its limits are obvious when it comes to drafting content. SaneBox is a sorting engine, not a generative writing assistant. It will not help you write that tricky client boundary-setting email or draft a project proposal. You still have to do the heavy lifting of writing the actual replies yourself. It simply protects your attention from being hijacked. Now that we have seen all three in action, let us put them side-by-side against our four core criteria.",
+          "url": "https://www.sanebox.com"
+        },
+        {
+          "title": "Side by Side Comparison",
+          "text": "Let us stack Superhuman, Shortwave, and SaneBox directly against our four criteria to see how they perform in a real business environment. First, speed and keyboard navigation. Superhuman dominates this category with absolute ease, offering unmatched velocity for power users. Shortwave is decent, but SaneBox barely applies here since it focuses purely on sorting rather than reading speed. Second, contextual understanding for drafting. Shortwave shines here with brilliant thread summaries and inline AI generation that captures your tone. Superhuman is a close second with its fast AI drafting, while SaneBox offers no generative capabilities whatsoever. Third, workflow integration. SaneBox wins this round because it plugs seamlessly into any existing email client without forcing you to change apps or learn shortcuts. Shortwave requires a migration to their web or mobile app, and Superhuman requires a complete replacement of your current email habit. Fourth, reliability and safety. All three tools handle data securely, but SaneBox is the least intrusive since it only moves emails around rather than rewriting or generating outbound client messages. Choosing the right one depends entirely on your daily bottleneck. Let us translate these findings into a clear verdict for your specific professional profile.",
+          "url": ""
+        },
+        {
+          "title": "The Verdict by Profile",
+          "text": "Your business model dictates your tool. Here is the definitive verdict based on your exact working profile. If you are a solo freelancer who lives in your inbox and needs to reply to high-paying clients instantly, choose Superhuman. The keyboard shortcuts and integrated AI drafting will save you hours every single week, provided you are willing to adopt their specific workflow. If you manage a small team and spend your entire day deciphering long, messy client threads, choose Shortwave. The ability to summarize sprawling conversations and draft contextual replies in seconds is an absolute game-changer for collaborative client management. If you love your current email setup, whether it is Outlook or Apple Mail, and you simply want to stop the constant distraction of low-priority pings, choose SaneBox. It works silently in the background, keeping your focus locked on what actually drives revenue. Pick the tool that attacks your specific weakness, install it today, and reclaim your time. Do not forget to hit subscribe for more practical, no-fluff AI workflows designed for real business growth.",
+          "url": ""
+        }
+      ],
+      "fr": [
+        {
+          "title": "La mission et quatre critères",
+          "text": "Traiter vos courriels ne devrait pas être votre activité principale. Pour comparer ces outils, nous utilisons quatre critères fondamentaux. D'abord, la vitesse d'exécution : combien de temps faut-il pour vider votre boîte ? Ensuite, la capacité d'organisation : l'outil classe-t-il les messages importants sans votre aide ? Troisième point, l'assistance rédactionnelle : l'intelligence artificielle vous aide-t-elle à formuler des réponses pertinentes rapidement ? Enfin, l'intégration : l'outil s'adapte-t-il à vos outils actuels comme votre agenda ou votre tableur ? Un bon outil doit vous permettre de répondre à un client en moins de trente secondes tout en conservant une touche humaine. Si une solution vous force à changer totalement votre façon de travailler sans apporter de gain de temps, elle ne vaut pas l'investissement. Nous cherchons ici des outils qui s'adaptent à vos besoins réels et non l'inverse. Chaque entrepreneur a une méthode différente. Certains préfèrent une interface minimaliste, d'autres ont besoin d'une automatisation poussée. En comprenant ces critères, vous saurez exactement quoi surveiller pendant notre démonstration. Nous allons maintenant voir comment la vitesse peut transformer votre quotidien avec notre premier outil.",
+          "url": ""
+        },
+        {
+          "title": "La vitesse selon Superhuman",
+          "text": "Superhuman est conçu pour les professionnels qui ne peuvent pas se permettre de perdre une seconde. Son interface est pensée pour que vos mains ne quittent jamais le clavier. Chaque action est associée à un raccourci, ce qui rend le traitement des messages extrêmement fluide. Dès que vous ouvrez votre boîte, l'outil met en avant les courriels prioritaires pour éviter la distraction. L'intelligence artificielle intervient ici pour trier et suggérer des réponses adaptées au ton de votre entreprise. Imaginez pouvoir vider votre boîte de réception entre deux réunions sans jamais utiliser votre souris. C'est un gain de temps massif pour ceux qui reçoivent des dizaines de sollicitations par heure. Le système apprend de vos habitudes pour proposer des réponses rapides, ce qui évite de rédiger chaque message de zéro. Il ne s'agit pas seulement d'aller vite, mais de rester concentré sur les échanges qui comptent vraiment pour votre croissance. Le sentiment de maîtrise est immédiat dès les premières minutes d'utilisation. Si vous avez besoin de réactivité pure face à vos clients, cet outil est une référence incontournable. Mais la vitesse ne fait pas tout, il faut aussi savoir structurer les informations complexes. Passons maintenant à une approche différente qui mise tout sur la clarté et la synthèse.",
+          "url": "https://superhuman.com"
+        },
+        {
+          "title": "Organisation et résumés avec Shortwave",
+          "text": "Shortwave prend le problème sous un angle différent en se concentrant sur la structure et la synthèse. Son intelligence artificielle analyse vos fils de discussion pour en extraire l'essentiel. Au lieu de lire dix messages, vous obtenez un résumé clair des points importants. C'est un avantage majeur pour gérer des projets complexes avec vos clients. L'outil permet de transformer facilement vos courriels en listes de tâches, ce qui évite de jongler entre plusieurs applications. Vous gardez une vision globale de vos engagements sans perdre le fil. L'interface est particulièrement intuitive pour ceux qui aiment organiser leurs messages par thématiques ou par projets. Si vous recevez des échanges longs et confus, Shortwave devient votre meilleur allié pour identifier rapidement les actions à mener. Il ne s'agit pas seulement de répondre, mais de comprendre le contexte en un clin d'œil. La capacité à résumer des conversations entières vous libère un temps précieux pour vous concentrer sur la stratégie plutôt que sur la lecture. C'est une approche très structurée qui convient parfaitement aux entrepreneurs qui gèrent plusieurs dossiers en simultané. Vous ne perdrez plus jamais une consigne importante au milieu d'un long historique. Après cette organisation visuelle, voyons comment automatiser le tri sans même toucher à votre boîte.",
+          "url": "https://www.shortwave.com"
+        },
+        {
+          "title": "Le tri automatique de SaneBox",
+          "text": "SaneBox se distingue par son approche invisible. Il ne remplace pas votre interface habituelle, il travaille en arrière-plan pour nettoyer votre boîte de réception. Son intelligence artificielle apprend quels messages sont réellement importants pour vous. Les courriels secondaires sont automatiquement déplacés vers des dossiers séparés, laissant votre boîte principale dédiée uniquement aux échanges critiques. C'est une solution idéale si vous ne souhaitez pas changer vos habitudes ou migrer vers une nouvelle application. SaneBox agit comme un filtre intelligent qui s'améliore avec le temps en observant vos comportements. Vous pouvez entraîner le système en déplaçant simplement un message dans le dossier approprié. C'est une méthode très efficace pour réduire la charge mentale liée à la lecture de messages publicitaires ou non urgents. En vous concentrant uniquement sur ce qui est essentiel, vous gagnez en clarté et en sérénité tout au long de la journée. C'est l'outil parfait pour ceux qui veulent une automatisation puissante sans modifier leur environnement de travail actuel. Il s'intègre parfaitement avec n'importe quel service de messagerie, ce qui le rend très accessible. Vous allez enfin pouvoir traiter votre courrier sans être pollué par le bruit numérique. Maintenant que nous avons vu ces trois approches, comparons-les concrètement pour vous aider à choisir la meilleure solution.",
+          "url": "https://www.sanebox.com"
+        },
+        {
+          "title": "Comparaison côte à côte",
+          "text": "Pour bien choisir, il faut confronter ces outils à vos besoins réels. Superhuman est le champion de la rapidité pure et de l'efficacité pour ceux qui traitent un volume massif de messages. Il impose une méthode de travail rigoureuse mais extrêmement gratifiante. Shortwave, de son côté, brille par sa capacité à synthétiser l'information. C'est l'outil de choix si vos échanges sont complexes et nécessitent une organisation rigoureuse. Enfin, SaneBox est le roi de la discrétion. Il est parfait si vous voulez améliorer votre productivité sans changer de logiciel. Si vous privilégiez la vitesse, Superhuman gagne haut la main. Si vous avez besoin de clarté sur des projets clients, Shortwave est supérieur. Si vous voulez juste supprimer le bruit sans changer vos outils, SaneBox est imbattable. Aucun de ces outils n'est universellement meilleur, tout dépend de votre manière de fonctionner au quotidien. Il faut se demander si vous préférez une interface totalement neuve et optimisée ou une couche d'intelligence ajoutée à votre système actuel. Votre choix doit refléter votre besoin de contrôle ou, au contraire, votre besoin d'automatisation. Il est temps de définir quel profil vous correspond le mieux pour prendre votre décision finale.",
+          "url": ""
+        },
+        {
+          "title": "Le verdict selon votre profil",
+          "text": "Pour conclure, voici comment choisir. Si vous êtes un entrepreneur pressé qui doit traiter des centaines de messages par jour, Superhuman est votre allié. Si vous gérez des projets complexes avec beaucoup d'interlocuteurs, adoptez Shortwave pour ses résumés et son organisation. Enfin, si vous êtes attaché à votre interface actuelle mais que vous voulez réduire le stress du tri manuel, SaneBox est la solution idéale. Retenez ces trois points : la vitesse de Superhuman, la synthèse de Shortwave et l'automatisation de SaneBox. Chaque outil répond à une problématique spécifique de votre quotidien. Ne cherchez pas l'outil parfait, cherchez celui qui résout votre plus gros point de douleur dès maintenant. Testez-les, ajustez votre méthode et voyez lequel libère le plus de temps pour votre développement. Si cette analyse vous a aidé à y voir plus clair, abonnez-vous à la chaîne pour ne manquer aucun conseil sur les outils qui boostent votre productivité. Nous explorons chaque semaine de nouvelles solutions pour simplifier votre vie d'entrepreneur. Merci de m'avoir suivi et à très bientôt pour une nouvelle démonstration pratique qui vous fera gagner encore plus de temps.",
+          "url": ""
+        }
+      ]
+    },
+    "sources": [
+      "https://superhuman.com",
+      "https://www.shortwave.com",
+      "https://www.sanebox.com"
+    ],
+    "ok": true
   }
 ]
