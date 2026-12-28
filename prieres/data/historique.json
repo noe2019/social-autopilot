@@ -1,1 +1,23 @@
-[]
+[
+ {
+  "date": "2026-12-28",
+  "titre": "Confier son lundi matin à Dieu",
+  "theme": "matin",
+  "verset": "Psaume 143:8",
+  "clips": [
+   "pixabay:382578",
+   "pixabay:26760",
+   "pixabay:274936",
+   "pixabay:376545",
+   "pixabay:66810",
+   "pixabay:258799"
+  ],
+  "musique": "lumineux_1.mp3",
+  "texte": "Gemini (gemini-3.5-flash-lite)",
+  "youtube": "MbpL4x7lAIY",
+  "facebook": "1195412459568834",
+  "ok": true,
+  "erreurs": [],
+  "essais": 1
+ }
+]
