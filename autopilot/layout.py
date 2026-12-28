@@ -67,7 +67,10 @@ def short_slides(d, lang, words, durs, shot, credit, work):
         m = HEAD_RE.match(shown)
         parts = []          # [(image, part de la durée)] ; None = jusqu'à la fin
         captions = True
-        if i == 0:
+        if style == "Loop" and slides:
+            # même image que l'accroche : la boucle est invisible quand le Short recommence
+            parts = [(slides[0][0], None)]
+        elif i == 0:
             hook = strip_ass(shown)
             last = [w for w in hook.split() if re.search(r"\w", w)][-1:]
             parts = [(brand.v_text(img("hook"), hook, series, shot=shot if has_shot else None,
@@ -82,7 +85,12 @@ def short_slides(d, lang, words, durs, shot, credit, work):
         elif m:
             head, body = strip_ass(m.group(1)), strip_ass(m.group(2))
             sm = re.match(r"^(\d+)\.\s*(.+)$", head)
-            if sm:                                         # étape numérotée
+            vs = re.match(r"^(\d)/(\d) · (.+)$", head)
+            if vs:                                         # comparatif : un outil par carte, nom en grand
+                parts = [(brand.v_tool(img("vs"), vs.group(3), body, series, label=f"{vs.group(1)}/{vs.group(2)}"), None)]
+                pops.append(t)
+                captions = False
+            elif sm:                                         # étape numérotée
                 num, label = sm.group(1), sm.group(2)
                 pr = prompt_in(say) or prompt_in(body)
                 a = brand.v_step(img("step"), num, label, series, shot=shot if has_shot else None, variant=1)

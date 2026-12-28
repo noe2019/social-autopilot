@@ -76,8 +76,7 @@ def mix_filter(voice_idx, music_idx=None, sfx_idx=None, music_vol=0.16):
     parts = [f"[{voice_idx}:a]aformat=sample_rates=44100:channel_layouts=stereo,asplit=2[vo][vk]"]
     mix = ["[vo]"]
     if music_idx is not None:
-        parts.append(f"[{music_idx}:a]aformat=sample_rates=44100:channel_layouts=stereo,volume={music_vol},"
-                     f"afade=t=in:d=1.5[mu]")
+        parts.append(f"[{music_idx}:a]aformat=sample_rates=44100:channel_layouts=stereo,volume={music_vol}[mu]")
         parts.append("[mu][vk]sidechaincompress=threshold=0.02:ratio=6:attack=15:release=350[md]")
         mix.append("[md]")
     else:

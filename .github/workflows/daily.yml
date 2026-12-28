@@ -30,6 +30,15 @@ on:
         description: "Identifiant de la chaîne qui doit posséder les vidéos à supprimer"
         type: string
         default: ""
+      setup_channels:
+        description: "Optimiser les 2 chaînes : bande-annonce de 30 s + mots-clés (avec dry_run : vidéos créées sans rien publier)"
+        type: boolean
+        default: false
+      slot:
+        description: "am = publication du matin (vidéo du jour), pm = 2e Short de l'après-midi"
+        type: choice
+        options: [am, pm]
+        default: am
       only:
         description: "Relancer seulement ces plateformes (ex. instagram) ; vide = toutes"
         type: string
@@ -86,6 +95,8 @@ jobs:
           PUBLISH_AT: ${{ vars.PUBLISH_AT }}
           WAIT_PUBLISH: ${{ inputs.wait }}
           ONLY_PLATFORMS: ${{ inputs.only }}
+          SLOT: ${{ inputs.slot }}
+          PUBLISH_AT_PM: ${{ vars.PUBLISH_AT_PM }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           MUSIC_VOLUME: ${{ vars.MUSIC_VOLUME }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
@@ -112,6 +123,10 @@ jobs:
           META_API_VERSION: ${{ vars.META_API_VERSION }}
         run: |
           if [ "${{ inputs.check }}" = "true" ]; then python tools/check_setup.py; exit $?; fi
+          if [ "${{ inputs.setup_channels }}" = "true" ]; then
+            if [ "${{ inputs.dry_run }}" = "true" ]; then python tools/channel_setup.py --dry-run; else python tools/channel_setup.py; fi
+            exit $?
+          fi
           if [ -n "${{ inputs.delete_videos }}" ]; then python tools/delete_videos.py "${{ inputs.delete_videos }}" --channel "${{ inputs.delete_channel }}"; exit $?; fi
           ARGS=""
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.dry_run }}" = "true" ]; then ARGS="$ARGS --dry-run"; fi

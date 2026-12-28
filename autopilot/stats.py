@@ -24,7 +24,7 @@ from . import config, youtube
 
 PATH = os.path.join(config.DATA_DIR, "stats.json")
 REPORT = os.path.join(config.DATA_DIR, "report.md")
-SHORT_FORMATS = ["methode", "outil", "actu"]
+SHORT_FORMATS = ["methode", "versus", "outil", "actu"]
 EXPLORE = 0.3
 
 

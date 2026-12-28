@@ -118,6 +118,7 @@ Return JSON only:
   "pitfall": "max 12 words",
   "result": "max 18 words",
   "cta": "max 14 words: the written steps and the prompt are in the description; follow for one method a day",
+  "loop": "max 8 words: an unfinished last sentence that flows straight back into the hook when the Short replays",
   "ig_caption": "3-5 short lines summarising the 3 steps, ends with a question, emojis allowed, no hashtags",
   "hashtags": ["#...", "#...", "#...", "#..."]}}"""
 
@@ -153,6 +154,7 @@ Réponds uniquement en JSON :
   "pitfall": "12 mots max",
   "result": "18 mots max",
   "cta": "14 mots max : les étapes écrites et la consigne sont dans la description ; invite à s'abonner pour une méthode par jour",
+  "loop": "8 mots max : une dernière phrase inachevée qui s'enchaîne directement avec l'accroche quand le Short recommence",
   "ig_caption": "3 à 5 lignes courtes qui résument les 3 étapes, finit par une question, émojis permis, sans hashtags",
   "hashtags": ["#...", "#...", "#...", "#..."]}}"""
 
@@ -266,6 +268,7 @@ def _validate(d, lang):
         "prompt": _clean(d.get("prompt"), 300).strip("«»\"“” "),
         "example": _clean(d.get("example"), 180),
         "pitfall": _clean(d.get("pitfall"), 110),
+        "loop": _clean(d.get("loop"), 80),
         "cta": _clean(d.get("cta"), 120),
         "ig_caption": str(d.get("ig_caption") or "").strip()[:1500],
         "hashtags": [re.sub(r"\s+", "", t) for t in tags],
@@ -277,7 +280,7 @@ def _validate(d, lang):
         raise ValueError("consigne trop courte pour être refaite")
     if lang == "fr":
         texts = [out["title"], out["hook"], out["result"], out["cta"], out["ig_caption"], out["situation"],
-                 out["needs"], out["prompt"], out["example"], out["pitfall"]] + \
+                 out["needs"], out["prompt"], out["example"], out["pitfall"], out["loop"]] + \
                 [s["label"] + " " + s["say"] for s in steps]
         bad = english_words(" ".join(texts), out["tool"])
         if bad:
@@ -473,4 +476,6 @@ def segments_for(d, lang):
                      labelled("Avoid" if en else "À éviter", c(d["pitfall"])), "Pop"))
     recap = "\\N".join(f"{s['n']}. {c(s['label'])}" for s in d["steps"])
     segs.append((d["cta"], labelled("Your 3 steps" if en else "Tes 3 étapes", recap), "Accent"))
+    if d.get("loop"):      # fin en boucle : enchaîne avec l'accroche quand le Short recommence
+        segs.append((d["loop"], c(d["loop"]), "Loop"))
     return segs

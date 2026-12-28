@@ -100,3 +100,33 @@ def pick_queries(theme, history):
         if v:
             print(f"   Recherche réelle [{lang}] : « {v} »")
     return q
+
+
+VERSUS_SEEDS = {"fr": ["meilleur outil ia pour", "quelle ia pour", "meilleure ia pour", "quel outil ia pour"],
+                "en": ["best ai tool for", "which ai is best for", "best ai for", "ai tool for"]}
+THEME_WORDS = {
+    "email": ("courriels", "emails"), "meetings": ("réunions", "meetings"), "writing": ("rédiger", "writing"),
+    "research": ("recherche", "research"), "planning": ("organiser", "planning"), "sales": ("prospection", "sales"),
+    "automation": ("automatiser", "automation"), "data": ("excel", "excel"),
+}
+
+
+def pick_versus_queries(theme, history):
+    """Recherches réelles du type « meilleur outil ia pour … » (une par langue)."""
+    rnd = random.Random()
+    used = _used(history)
+    out = {}
+    for lang in ("fr", "en"):
+        word = THEME_WORDS.get(theme, ("", ""))[0 if lang == "fr" else 1]
+        cands = []
+        for seed in VERSUS_SEEDS[lang][:3]:
+            for rank, s in enumerate(suggestions(f"{seed} {word}".strip(), lang)):
+                if len(s.split()) >= 4 and len(s) <= 70 and s.lower() not in used and not BAD.search(s):
+                    cands.append((10 - rank, s))
+        if cands:
+            cands.sort(reverse=True)
+            out[lang] = rnd.choice(cands[:5])[1]
+            print(f"   Recherche réelle [{lang}] : « {out[lang]} »")
+        else:
+            out[lang] = ""
+    return out

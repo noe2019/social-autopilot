@@ -23,13 +23,14 @@ from . import config, content, news
 # Lundi → dimanche : 3 vidéos longues, des Shorts tirés de ces vidéos les autres jours
 DEFAULT_PLAN = ["extrait", "guide", "extrait", "hebdo", "extrait", "extrait", "comparatif"]
 # Short de remplacement si un format est impossible ce jour-là (pas encore de vidéo longue, etc.)
-SHORT_FALLBACK = ["methode", "methode", "outil", "methode", "methode", "actu", "methode"]   # surtout des méthodes à refaire
+SHORT_FALLBACK = ["methode", "versus", "outil", "methode", "versus", "actu", "methode"]   # surtout des méthodes à refaire
 
 SERIES = {
     "actu": {"en": "AI News That Matters", "fr": "L'actu IA utile"},
     "outil": {"en": "One Tool in 60s", "fr": "Un outil en 60 s"},
     "methode": {"en": "Daily AI Workflow", "fr": "La méthode du jour"},
     "recap": {"en": "Weekly AI Recap", "fr": "Le récap IA de la semaine"},
+    "versus": {"en": "Which AI Tool For…?", "fr": "Quel outil IA pour… ?"},
 }
 
 CTA = {
@@ -98,6 +99,9 @@ def _finish(d, fmt, lang, n, extra_desc=""):
     consigne exacte en tête de description et de légende, question pour les commentaires."""
     series = SERIES[fmt][lang]
     shorts = "" if fmt == "recap" else " #Shorts"
+    # fin en boucle : la dernière phrase s'enchaîne avec l'accroche quand le Short recommence
+    if d.get("loop") and d.get("segments") and d["segments"][-1][2] != "Loop" and fmt != "recap":
+        d["segments"].append((d["loop"], _c(d["loop"]), "Loop"))
     d["title"] = (d["title"].split(" | ")[0][: 100 - len(shorts)] + shorts).strip()
     base = "#productivité #IA #entrepreneur" if lang == "fr" else "#productivity #AI #entrepreneur"
     serie_line = f"{series} · n°{n}" if lang == "fr" else f"{series} · #{n}"
@@ -134,6 +138,7 @@ Return JSON only:
   "headline": "max 12 words, what was announced",
   "points": ["max 25 words", "max 25 words"],
   "impact": "max 30 words: what it concretely changes in someone's work, or how to try it",
+  "loop": "max 8 words: an unfinished last sentence that flows straight back into the hook when the Short replays",
   "names": ["product and company names used"],
   "ig_caption": "3-4 short lines, ends with a question, emojis allowed, no hashtags",
   "hashtags": ["#...", "#...", "#..."]}}"""
@@ -152,6 +157,7 @@ Réponds uniquement en JSON :
   "headline": "12 mots max : ce qui a été annoncé",
   "points": ["25 mots max", "25 mots max"],
   "impact": "30 mots max : ce que ça change concrètement dans le travail, ou comment l'essayer",
+  "loop": "8 mots max : une dernière phrase inachevée qui s'enchaîne directement avec l'accroche quand le Short recommence",
   "names": ["noms de produits et d'entreprises utilisés"],
   "ig_caption": "3 à 4 lignes courtes, finit par une question, émojis permis, sans hashtags",
   "hashtags": ["#...", "#...", "#..."]}}"""
@@ -164,11 +170,12 @@ def _val_actu(lang):
              "headline": cl(raw.get("headline"), 110),
              "points": [cl(p, 200) for p in (raw.get("points") or [])[:3] if cl(p, 200)],
              "impact": cl(raw.get("impact"), 240), "names": [str(x) for x in raw.get("names") or []],
+             "loop": cl(raw.get("loop"), 80),
              "ig_caption": str(raw.get("ig_caption") or "").strip()[:1500], "hashtags": raw.get("hashtags")}
         if not (d["title"] and d["hook"] and d["headline"] and d["impact"] and len(d["points"]) >= 2):
             raise ValueError("champ manquant")
         if lang == "fr":
-            _check_fr(d, [d["title"], d["hook"], d["headline"], d["impact"], d["ig_caption"]] + d["points"],
+            _check_fr(d, [d["title"], d["hook"], d["headline"], d["impact"], d["ig_caption"], d["loop"]] + d["points"],
                       d["names"])
         return d
     return v
@@ -226,6 +233,7 @@ Return JSON only:
   "uses": [{{"label": "max 4 words", "say": "max 22 words"}}, {{...}}, {{...}}],
   "for_who": "max 18 words: who it's best for",
   "alternative": "max 16 words: one alternative tool and when to prefer it",
+  "loop": "max 8 words: an unfinished last sentence that flows straight back into the hook when the Short replays",
   "ig_caption": "3-4 short lines, ends with a question, emojis allowed, no hashtags",
   "hashtags": ["#...", "#...", "#..."]}}"""
 
@@ -242,6 +250,7 @@ Réponds uniquement en JSON :
   "uses": [{{"label": "4 mots max", "say": "22 mots max"}}, {{...}}, {{...}}],
   "for_who": "18 mots max : pour qui il est le plus utile",
   "alternative": "16 mots max : un outil alternatif et quand le préférer",
+  "loop": "8 mots max : une dernière phrase inachevée qui s'enchaîne directement avec l'accroche quand le Short recommence",
   "names": ["noms d'outils utilisés"],
   "ig_caption": "3 à 4 lignes courtes, finit par une question, émojis permis, sans hashtags",
   "hashtags": ["#...", "#...", "#..."]}}"""
@@ -255,13 +264,14 @@ def _val_outil(lang, forced_tool=None):
              "title": cl(raw.get("title"), 60), "hook": cl(raw.get("hook"), 110), "what": cl(raw.get("what"), 160),
              "uses": uses, "for_who": cl(raw.get("for_who"), 150), "alternative": cl(raw.get("alternative"), 140),
              "names": [str(x) for x in raw.get("names") or []],
+             "loop": cl(raw.get("loop"), 80),
              "ig_caption": str(raw.get("ig_caption") or "").strip()[:1500], "hashtags": raw.get("hashtags")}
         if not (d["tool"] and d["title"] and d["hook"] and d["what"] and len(uses) == 3
                 and all(u["label"] and u["say"] for u in uses)):
             raise ValueError("champ manquant")
         if lang == "fr":
-            _check_fr(d, [d["title"], d["hook"], d["what"], d["for_who"], d["alternative"], d["ig_caption"]]
-                      + [u["label"] + " " + u["say"] for u in uses], d["names"])
+            _check_fr(d, [d["title"], d["hook"], d["what"], d["for_who"], d["alternative"], d["ig_caption"],
+                          d["loop"]] + [u["label"] + " " + u["say"] for u in uses], d["names"])
         return d
     return v
 
@@ -309,6 +319,109 @@ def make_outil(theme, history, n):
         pack[lang] = _finish(d, "outil", lang, n,
                              f"{d['tool']} : {d['what']}\n\n{uses}\n\n{lab_for} : {d['for_who']}\n"
                              f"{lab_alt} : {d['alternative']}{link}")
+    return pack, ""
+
+
+# --------------------------------------------------------------------------- #
+#  QUEL OUTIL IA POUR… ? (la question la plus cherchée de la niche)
+# --------------------------------------------------------------------------- #
+VERSUS_EN = """Write a 45-55 second YouTube Short / Instagram Reel answering: "Which AI tool for {task}?"
+Audience: professionals, freelancers and entrepreneurs. {query_rule}
+Compare 3 real, well-known tools, with only features they really have today. No prices, no numbers, no statistics.
+For each tool: what it is best at for this task, and its main limit. End with a clear verdict: which one to pick, for whom.
+Do not reuse these recent tools as the winner: {avoid}.
+
+Return JSON only:
+{{"task": "the task, max 8 words",
+  "title": "max 60 characters, no hashtag: starts with 'Best AI tool for' or the search words",
+  "hook": "max 12 words: the question, made concrete",
+  "tools": [{{"name": "tool", "url": "official https homepage", "best": "max 14 words: best at", "limit": "max 12 words: main limit"}}, {{...}}, {{...}}],
+  "verdict": "max 22 words: which to pick, for whom",
+  "loop": "max 8 words: an unfinished last sentence that flows straight back into the hook when the Short replays",
+  "ig_caption": "3-4 short lines, ends with a question, emojis allowed, no hashtags",
+  "hashtags": ["#...", "#...", "#..."]}}"""
+
+VERSUS_FR = """Écris le script d'un Short YouTube / Reel Instagram de 45 à 55 secondes qui répond à : « Quel outil IA pour {task} ? »
+Public : professionnels, indépendants et entrepreneurs. {query_rule}
+Compare 3 outils réels et connus, uniquement avec des fonctions qui existent vraiment aujourd'hui. Aucun prix, aucun chiffre, aucune statistique.
+Pour chaque outil : ce qu'il fait le mieux pour cette tâche, et sa principale limite. Termine par un verdict clair : lequel choisir, et pour qui.
+Ne fais pas gagner ces outils récents : {avoid}.
+Tout le texte est en français naturel (tutoiement). Aucun mot anglais sauf les noms d'outils. Écris « courriel », « réunion », « consigne », jamais « email », « meeting », « prompt ».
+
+Réponds uniquement en JSON :
+{{"task": "la tâche, 8 mots max",
+  "title": "60 caractères max, sans hashtag : commence par « Quel outil IA pour » ou par les mots de la recherche",
+  "hook": "12 mots max : la question, rendue concrète",
+  "tools": [{{"name": "outil", "url": "adresse https officielle", "best": "14 mots max : ce qu'il fait le mieux", "limit": "12 mots max : sa principale limite"}}, {{...}}, {{...}}],
+  "verdict": "22 mots max : lequel choisir, et pour qui",
+  "loop": "8 mots max : une dernière phrase inachevée qui s'enchaîne directement avec l'accroche quand le Short recommence",
+  "names": ["noms d'outils utilisés"],
+  "ig_caption": "3 à 4 lignes courtes, finit par une question, émojis permis, sans hashtags",
+  "hashtags": ["#...", "#...", "#..."]}}"""
+
+
+def _val_versus(lang, forced=None):
+    def v(raw):
+        cl = content._clean
+        tools = [{"name": cl(t.get("name"), 40), "url": cl(t.get("url"), 200), "best": cl(t.get("best"), 120),
+                  "limit": cl(t.get("limit"), 110)} for t in (raw.get("tools") or [])[:3]]
+        d = {"task": cl(raw.get("task"), 70), "title": cl(raw.get("title"), 62), "hook": cl(raw.get("hook"), 110),
+             "tools": tools, "verdict": cl(raw.get("verdict"), 180), "loop": cl(raw.get("loop"), 80),
+             "names": [str(x) for x in raw.get("names") or []] + [t["name"] for t in tools],
+             "ig_caption": str(raw.get("ig_caption") or "").strip()[:1500], "hashtags": raw.get("hashtags")}
+        if not (d["title"] and d["hook"] and d["verdict"] and len(tools) == 3
+                and all(t["name"] and t["best"] for t in tools)):
+            raise ValueError("champ manquant")
+        if forced and [t["name"].lower() for t in tools] != [x.lower() for x in forced]:
+            raise ValueError("outils différents de la version anglaise")
+        if lang == "fr":
+            _check_fr(d, [d["title"], d["hook"], d["verdict"], d["task"], d["ig_caption"], d["loop"]]
+                      + [t["best"] + " " + t["limit"] for t in tools], d["names"])
+        return d
+    return v
+
+
+def make_versus(theme, history, n):
+    from . import search
+    avoid = ", ".join(sorted({(h.get("tool") or {}).get("en", "") for h in history[-30:]} - {""})) or "(none)"
+    task_en, task_fr = content.THEMES.get(theme, (theme, theme))
+    q = search.pick_versus_queries(theme, history)
+    qr = {"en": (f'It must answer this real YouTube search: "{q["en"]}". Use those words in the title.'
+                 if q.get("en") else ""),
+          "fr": (f"Elle doit répondre à cette recherche YouTube réelle : « {q['fr']} ». Reprends ces mots dans le titre."
+                 if q.get("fr") else "")}
+    en, err = content.ask_json(VERSUS_EN.format(task=task_en, avoid=avoid, query_rule=qr["en"]), _val_versus("en"))
+    if en is None:
+        return None, err
+    names = [t["name"] for t in en["tools"]]
+    fr_prompt = VERSUS_FR.format(task=task_fr, avoid=avoid, query_rule=qr["fr"]) + \
+        f"\nLes 3 outils à comparer sont obligatoirement, dans cet ordre : {', '.join(names)}."
+    fr, err = content.ask_json(fr_prompt, _val_versus("fr", names))
+    if fr is None:
+        return None, err
+    url = ""   # une capture d'un seul des 3 outils induirait en erreur : cartes seules
+    pack = {"format": "versus", "visual_url": url,
+            "credit": re.sub(r"^https?://(www\.)?([^/]+).*", r"\2", url) if url else ""}
+    for lang, d in (("en", en), ("fr", fr)):
+        d["query"] = q.get(lang, "")
+        d["tool"] = d["tools"][0]["name"]
+        d["cta"] = CTA[lang]
+        d["hashtags"] = _tags(d, lang)
+        lab_lim, lab_v = ("Limit", "Verdict") if lang == "en" else ("Limite", "Verdict")
+        d["segments"] = [(d["hook"], _c(d["hook"]), "Accent")]
+        for i, t in enumerate(d["tools"], 1):
+            say = f"{i}. {t['name']}. {t['best']}" + (f" {lab_lim} : {t['limit']}" if lang == "fr" and t["limit"]
+                                                      else f" {lab_lim}: {t['limit']}" if t["limit"] else "")
+            d["segments"].append((say, f"{{\\c&H0080FF5C&\\fs80}}{i}/3 · {_c(t['name'])}{{\\r}}\\N{_c(t['best'])}",
+                                  "Pop"))
+        d["segments"] += [(d["verdict"], f"{{\\c&H0080FF5C&\\fs80}}{lab_v}{{\\r}}\\N{_c(d['verdict'])}", "Pop"),
+                          (d["cta"], _c(d["cta"]), "Accent")]
+        lines = "\n".join(f"{i}. {t['name']} — {t['best']}" + (f" ({lab_lim.lower()} : {t['limit']})" if t["limit"] else "")
+                          for i, t in enumerate(d["tools"], 1))
+        d["brief"] = f"{d['hook']} " + ", ".join(t["name"] for t in d["tools"]) + f". {d['verdict']}"
+        pack[lang] = _finish(d, "versus", lang, n, f"{lines}\n\n{lab_v} : {d['verdict']}")
+        if d["query"]:
+            pack[lang]["tags"] = pack[lang].get("tags", []) + [d["query"]]
     return pack, ""
 
 
@@ -448,6 +561,8 @@ def _try(fmt, theme, date, history, n):
         return make_actu(history, n)
     if fmt == "outil":
         return make_outil(theme, history, n)
+    if fmt == "versus":
+        return make_versus(theme, history, n)
     if fmt == "recap":
         return make_recap(history, date, n)
     if fmt in lf.LONG_FORMATS:

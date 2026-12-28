@@ -14,6 +14,7 @@ import argparse
 import csv
 import datetime as dt
 import json
+import random
 import os
 import sys
 import traceback
@@ -176,7 +177,8 @@ def wait_until_publish_time(date):
     """Les vidéos sont générées tôt ; on publie à l'heure choisie (PUBLISH_AT, heure de Toronto).
     Si l'heure est déjà passée (lancement en retard ou manuel), on publie tout de suite."""
     import time
-    hhmm = (config.PUBLISH_AT or "").strip()
+    hhmm = ((os.getenv("PUBLISH_AT_PM") or "17:30") if os.getenv("SLOT", "am") == "pm"
+            else (config.PUBLISH_AT or "")).strip()
     planned = os.getenv("GITHUB_EVENT_NAME", "schedule") == "schedule" or os.getenv("WAIT_PUBLISH") == "true"
     if not hhmm or not planned:
         return
@@ -202,9 +204,13 @@ def summary(lines):
 
 def run(date, dry_run=False, force=False):
     history = load_history()
-    prev = next((h for h in reversed(history) if h.get("date") == date.isoformat()), None)
+    slot = (os.getenv("SLOT") or "am").strip().lower()
+    if slot not in ("am", "pm"):
+        slot = "am"
+    prev = next((h for h in reversed(history) if h.get("date") == date.isoformat()
+                 and h.get("slot", "am") == slot), None)
     if prev and prev.get("ok") and not force and not dry_run:
-        print(f"Déjà publié pour {date} (utilise --force pour refaire).")
+        print(f"Déjà publié pour {date} ({'soir' if slot == 'pm' else 'matin'}) (utilise --force pour refaire).")
         return True
     # plusieurs déclenchements par jour (fiabilité) : on ne réessaie qu'une fois un jour en échec
     only = {x.strip().lower() for x in os.getenv("ONLY_PLATFORMS", "").split(",") if x.strip()}
@@ -226,7 +232,7 @@ def run(date, dry_run=False, force=False):
             done_ig = done_ig or "non relancé"
 
     # statistiques de la semaine (une fois tous les 7 jours) → thème et format ajustés
-    if not dry_run and not only:
+    if not dry_run and not only and slot == "am":
         try:
             stats.refresh(history)
         except Exception as e:
@@ -236,13 +242,24 @@ def run(date, dry_run=False, force=False):
     if not _calendar(date, "theme"):
         theme, fallback = stats.pick(history, theme, formats.SHORT_FALLBACK[date.weekday()], date.toordinal())
     fmt = formats.pick_format(date, os.getenv("FORMAT_OVERRIDE", "").strip() or _calendar(date, "format"))
+    if slot == "pm":
+        # 2e Short du jour : toujours un Short, sur un autre thème et un autre format que le matin
+        am = next((h for h in reversed(history) if h.get("date") == date.isoformat()
+                   and h.get("slot", "am") == "am"), None) or {}
+        rnd = random.Random(date.toordinal() * 7 + 3)
+        themes = [t for t in config.THEMES if t != am.get("theme")] or list(config.THEMES)
+        theme = rnd.choice(themes)
+        shorts = [f for f in stats.SHORT_FORMATS if f != am.get("format")]
+        w = stats.load().get("weights", {}).get("format") or {}
+        fmt = os.getenv("FORMAT_OVERRIDE", "").strip() or rnd.choices(shorts, weights=[w.get(f, 1.0) for f in shorts])[0]
+        fallback = "methode"
     print(f"=== Social Autopilot — {date} — format : {fmt} — thème : {theme} "
           f"{'(DRY-RUN)' if dry_run else ''} ===")
     pack = formats.make_pack(fmt, theme, date, history, fallback=fallback)
     fmt = pack["format"]
 
     os.makedirs(config.OUT_DIR, exist_ok=True)
-    entry = {"date": date.isoformat(), "format": fmt, "episode": pack["episode"], "theme": theme,
+    entry = {"date": date.isoformat(), "slot": slot, "format": fmt, "episode": pack["episode"], "theme": theme,
              "source": pack["source_note"], "tool": {}, "titles": {}, "brief": {}, "voice": {},
              "youtube": {}, "instagram": None, "facebook": None, "errors": [], "warnings": [],
              "attempts": (prev.get("attempts", 1) + 1) if (prev and not force) else 1}
@@ -398,7 +415,8 @@ def run(date, dry_run=False, force=False):
 
     entry["ok"] = not entry["errors"]
     if not dry_run:
-        history = [h for h in history if h.get("date") != date.isoformat()] + [entry]
+        history = [h for h in history if not (h.get("date") == date.isoformat()
+                                               and h.get("slot", "am") == slot)] + [entry]
         save_history(history[-365:])
 
     lines = [f"## Publication du {date} — format « {fmt} » n°{pack['episode']} — thème « {theme} »"]
