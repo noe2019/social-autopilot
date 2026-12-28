@@ -646,5 +646,41 @@
       "https://www.sanebox.com"
     ],
     "ok": true
+  },
+  {
+    "date": "2026-12-28",
+    "format": "extrait",
+    "episode": 5,
+    "theme": "data",
+    "source": "en = gemini:gemini-3.5-flash-lite · fr = gemini:gemini-3.5-flash-lite",
+    "tool": {},
+    "titles": {
+      "en": "Master Your Inbox With 4 Strict Criteria | AI in 60s #5 #Shorts",
+      "fr": "4 critères pour choisir votre outil d'emails | L'IA en 60 s n°5 #Shorts"
+    },
+    "brief": {
+      "en": "",
+      "fr": ""
+    },
+    "voice": {
+      "en": "Edge TTS en-US-AndrewMultilingualNeural",
+      "fr": "Edge TTS fr-CA-SylvieNeural"
+    },
+    "youtube": {
+      "en": "NFVywMAUTP8",
+      "fr": "LrEiitrqX-M"
+    },
+    "instagram": "18120416879171539",
+    "facebook": "1534002655273689",
+    "errors": [],
+    "warnings": [
+      "Playlist [en] : <HttpError 403 when requesting https://youtube.googleapis.com/youtube/v3/playlistItems?part=snippet&alt=json returned \"Forbidden\". Details: \"[{'message': 'Forbi"
+    ],
+    "attempts": 1,
+    "clip_of": {
+      "date": "2026-12-27",
+      "chapter": 0
+    },
+    "ok": true
   }
 ]
