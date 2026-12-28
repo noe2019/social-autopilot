@@ -388,7 +388,7 @@ def make_versus(theme, history, n):
     q = search.pick_versus_queries(theme, history)
     qr = {"en": (f'It must answer this real YouTube search: "{q["en"]}". Use those words in the title.'
                  if q.get("en") else ""),
-          "fr": (f"Elle doit répondre à cette recherche YouTube réelle : « {q['fr']} ». Reprends ces mots dans le titre."
+          "fr": (f"Elle doit répondre à cette recherche YouTube réelle : « {q['fr']} ». Reprends ces mots dans le titre, avec l'orthographe et les accords corrigés."
                  if q.get("fr") else "")}
     en, err = content.ask_json(VERSUS_EN.format(task=task_en, avoid=avoid, query_rule=qr["en"]), _val_versus("en"))
     if en is None:

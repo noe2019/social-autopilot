@@ -119,10 +119,13 @@ def pick_versus_queries(theme, history):
     for lang in ("fr", "en"):
         word = THEME_WORDS.get(theme, ("", ""))[0 if lang == "fr" else 1]
         cands = []
+        task = re.compile(r"\b(pour|for)\s+\w+", re.I)          # la recherche doit nommer une tâche
+        stem = word[:5].lower()
         for seed in VERSUS_SEEDS[lang][:3]:
             for rank, s in enumerate(suggestions(f"{seed} {word}".strip(), lang)):
-                if len(s.split()) >= 4 and len(s) <= 70 and s.lower() not in used and not BAD.search(s):
-                    cands.append((10 - rank, s))
+                if (len(s.split()) >= 4 and len(s) <= 70 and s.lower() not in used and not BAD.search(s)
+                        and task.search(s) and not re.search(r"(étud|study|studi|student|school|école|homework|devoir|exam)", s, re.I)):
+                    cands.append((10 - rank + (5 if stem and stem in s.lower() else 0), s))
         if cands:
             cands.sort(reverse=True)
             out[lang] = rnd.choice(cands[:5])[1]
