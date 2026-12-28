@@ -682,5 +682,45 @@
       "chapter": 0
     },
     "ok": true
+  },
+  {
+    "date": "2026-12-28",
+    "slot": "pm",
+    "format": "methode",
+    "episode": 4,
+    "theme": "planning",
+    "source": "en = gemini:gemini-3.8-flash · fr = gemini:gemini-3.8-flash",
+    "tool": {
+      "en": "Microsoft Copilot",
+      "fr": "Mistral Le Chat"
+    },
+    "titles": {
+      "en": "ai scheduled tasks: Organize your week in minutes #Shorts",
+      "fr": "Planifier sa semaine avec Dieu : ton planning serein #Shorts"
+    },
+    "brief": {
+      "en": "Here are your ai scheduled tasks, prioritized and blocked for every single workday. Microsoft Copilot : List your raw tasks ; Run the scheduling prompt ; Block your calendar",
+      "fr": "Voici ton agenda serein pour planifier sa semaine avec Dieu sans stresser. Mistral Le Chat : Ouvre Mistral Le Chat ; Colle la consigne exacte ; Transfère dans ton calendrier"
+    },
+    "voice": {
+      "en": "Edge TTS en-US-AndrewMultilingualNeural",
+      "fr": "Edge TTS fr-CA-SylvieNeural"
+    },
+    "youtube": {
+      "en": "iHD4HyeW7yU",
+      "fr": "JYfH36a3Hjw"
+    },
+    "instagram": "18137757466694203",
+    "facebook": "3885211208287971",
+    "errors": [],
+    "warnings": [
+      "Playlist [en] : <HttpError 403 when requesting https://youtube.googleapis.com/youtube/v3/playlistItems?part=snippet&alt=json returned \"Forbidden\". Details: \"[{'message': 'Forbi"
+    ],
+    "attempts": 1,
+    "queries": {
+      "en": "ai scheduled tasks",
+      "fr": "planifier sa semaine avec dieu"
+    },
+    "ok": true
   }
 ]
