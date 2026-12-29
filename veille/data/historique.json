@@ -1,1 +1,12 @@
-[]
+[
+ {
+  "date": "2026-12-28",
+  "episode": "001-jacob",
+  "titre": "Prière pour dormir quand demain fait peur | La nuit de Jacob (1 h, psaumes et musique)",
+  "youtube": "UDhlozYggGs",
+  "publie_a": "immédiat",
+  "notes": [
+   "playlist : <HttpError 409 when requesting https://youtube.googleapis.com/youtube/v3/playlistItems?part=snippet&alt=json returned \"Requested entity already exists\". Details"
+  ]
+ }
+]
