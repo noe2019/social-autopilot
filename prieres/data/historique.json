@@ -19,5 +19,26 @@
   "ok": true,
   "erreurs": [],
   "essais": 1
+ },
+ {
+  "date": "2026-12-29",
+  "titre": "Apaiser le tourbillon de mes pensées",
+  "theme": "inquietude",
+  "verset": "1 Pierre 5:7",
+  "clips": [
+   "pixabay:201424",
+   "pixabay:173422",
+   "pixabay:276624",
+   "pixabay:148680",
+   "pixabay:62385",
+   "pixabay:286278"
+  ],
+  "musique": "paisible_1.mp3",
+  "texte": "Gemini (gemini-3.8-flash)",
+  "youtube": "Luxt0dI_2Pw",
+  "facebook": "1744276844084542",
+  "ok": true,
+  "erreurs": [],
+  "essais": 1
  }
 ]
