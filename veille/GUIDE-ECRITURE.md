@@ -25,12 +25,12 @@ Une vidéo d'environ une heure pour s'endormir : une nuit de la Bible, une inqui
 |---|---|
 | `@nom` | change de décor (défini dans le .json) |
 | `#1 Titre\|Sous-titre` | carton et chapitre ; exactement six : `#0` seuil, `#1` à `#4` les veilles, `#5 Repos\|Musique seule…` |
-| `>Psaume 4` puis `>texte` | bloc de versets : d'abord la référence, puis le texte, **mot pour mot** (`(extraits)` si on saute des versets) |
+| `>Psaume 4` puis `>texte` | bloc de versets : d'abord la référence, puis le texte, **mot pour mot** (`(extraits)` si on saute des versets). Pour les psaumes, écrire « Psaume 46 (extraits) » sans numéros de versets : la numérotation du fichier est décalée d’un verset pour certains |
 | `&texte` | prière |
 | `~8` | silence de 8 secondes |
 | ligne vide | respiration |
 
-- De 3 900 à 6 500 mots, au moins 25 lignes de versets, au moins 6 décors. Terminer par `~780` (13 minutes de musique).
+- De 3 400 à 6 500 mots (viser 4 000), une vidéo de 55 minutes au moins, au moins 25 lignes de versets, au moins 6 décors. Terminer par `~780` (13 minutes de musique).
 - Nombres en toutes lettres, sauf dans les références et les titres.
 - Texte biblique : `python -c "from veille.episode import bible; [print(i+1, v) for i, v in enumerate(bible()['Ps'][3])]"` (Psaume 4 ; les livres ont leur nom court anglais : Gen, Exod, 1Kgs, Ps, Isa, Matt, Mark, Luke, John, Acts…). Rétablir les accents des majuscules (Éternel, Ésaïe) et les espaces devant « ; : ! ? ».
 
@@ -51,7 +51,7 @@ Contrôle : `python -m veille.episode NNN` doit afficher ✓. Il compare chaque 
 Prendre la première qui n'a pas encore d'épisode, sauf raison de changer l'ordre (Noël, Vendredi saint, Pâques).
 
 1. Jacob à Béthel (Genèse 28), demain fait peur ✓
-2. Les disciples dans la tempête (Marc 4), quand tout tangue
+2. Les disciples dans la tempête (Marc 4), quand tout tangue ✓
 3. Samuel dans le temple (1 Samuel 3), apprendre à écouter
 4. Agar au désert (Genèse 16 et 21), se sentir invisible
 5. La veuve de Sarepta (1 Rois 17), quand l'argent manque

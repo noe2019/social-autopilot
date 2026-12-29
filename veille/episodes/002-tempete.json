@@ -1,0 +1,19 @@
+{
+ "numero": 2,
+ "titre_youtube": "Quand tout tangue : prière pour dormir au milieu de la tempête | Une nuit sur le lac (1 h)",
+ "passage": "Marc 4, 35 à 41 ; Matthieu 14, 22 à 33",
+ "accroche": "Il y a des semaines où tout arrive par le même côté. Cette nuit, monte dans la barque des disciples, en pleine tempête sur le lac de Galilée. À l'arrière, quelqu'un dort, la tête sur un coussin. Il y a de la place à côté de lui.\n\nUn récit, des psaumes et des prières pour lâcher prise, en quatre veilles, puis de la musique seule pour finir la nuit.",
+ "miniature": ["AU MILIEU", "DE LA", "TEMPÊTE"],
+ "miniature_decor": "calme",
+ "playlist": "Les nuits de la Bible",
+ "tags": ["prière pour dormir", "prière du soir", "prière dans la tempête", "prière anxiété", "psaumes pour dormir", "psaume 46", "psaume 107", "Jésus calme la tempête", "Jésus marche sur l'eau", "bible pour dormir", "histoire biblique pour dormir"],
+ "decors": {
+  "rive": {"ciel": "couchant", "eau": 1, "graine": 2, "figures": [["roseaux", 380, 1.0], ["debout", 760, 1.2], ["barque", 1240, 0.9]]},
+  "depart": {"ciel": "heure_bleue", "eau": 1, "graine": 2, "figures": [["barque", 1180, 1.1], ["roseaux", 260, 0.9]]},
+  "tempete": {"ciel": "orage", "eau": 1, "graine": 2, "figures": [["barque", 1120, 1.15]]},
+  "calme": {"ciel": "voie_lactee", "eau": 1, "graine": 2, "figures": [["barque", 1290, 1.25]]},
+  "nuit2": {"ciel": "nuit", "eau": 1, "graine": 2, "figures": [["barque", 640, 0.8]]},
+  "veille4": {"ciel": "aube_froide", "eau": 1, "graine": 2, "figures": [["barque", 1300, 1.0], ["debout", 700, 0.9]]},
+  "silence": {"ciel": "nuit_sombre", "eau": 1, "graine": 2, "figures": [["barque", 1000, 0.9]]}
+ }
+}

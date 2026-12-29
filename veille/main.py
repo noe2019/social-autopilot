@@ -71,7 +71,7 @@ def fabriquer(base):
     for i, r, s, h in doutes[:12]:
         print(f"      {i} ({r}) « {s} » → « {h.strip()} »")
     D = ep.minutage(lignes, dv)
-    if D["T"] < 45 * 60:
+    if D["T"] < 55 * 60:
         raise RuntimeError(f"épisode trop court : {D['T'] / 60:.0f} min")
     son.musique(D["T"], os.path.join(trav, "musique.wav"), int(m.get("graine_musique", 1000 + int(m["id"][:3]))))
     son.mixer(D, dv, trav)

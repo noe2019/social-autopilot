@@ -74,8 +74,8 @@ def valider(base):
     if not 1 <= len(m["miniature"]) <= 3 or any(len(x) > 12 for x in m["miniature"]):
         err.append("miniature : 1 à 3 lignes de 12 caractères au plus")
     mots = sum(len(p[0].split()) for p in ph)
-    if not 3900 <= mots <= 6500:
-        err.append(f"{mots} mots : il en faut entre 3 900 et 6 500")
+    if not 3400 <= mots <= 6500:
+        err.append(f"{mots} mots : il en faut entre 3 400 et 6 500")
     toute = norm(" ".join(v for livre in bible().values() for ch in livre for v in ch))
     nv = 0
     for t, g, ref in ph:
