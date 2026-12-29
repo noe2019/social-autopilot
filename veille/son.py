@@ -46,7 +46,7 @@ def mixer(D, voix, travail):
     for c in(0,1):
         ir=sosfilt(butter(2,[180,3800],'band',fs=SR,output='sos'),r.normal(size=N)*np.exp(-x*3.6)*(x>.018)); IR.append((ir/np.sqrt((ir**2).sum())).astype(np.float32))
     for t,i,a,b,s in D['clips']:
-        w,_=sf.read(os.path.join(voix,f'{i:03d}.wav'),dtype='float32'); w=w[a:b].copy(); e=w[np.abs(w)>.02]; w*=.085/np.sqrt((e**2).mean()); m=int(.012*SR); w[:m]*=np.linspace(0,1,m); m=int(.09*SR); w[-m:]*=np.linspace(1,0,m)
+        w,_=sf.read(os.path.join(voix,f'{i:03d}.wav'),dtype='float32'); w=w[a:b].copy(); e=w[np.abs(w)>.02]; w*=(.085/np.sqrt((e**2).mean()))**.75; m=int(.012*SR); w[:m]*=np.linspace(0,1,m); m=int(.09*SR); w[-m:]*=np.linspace(1,0,m)
         w=sosfilt(hp,w); w=w-.22*sosfilt(sh,w); w=np.tanh(w*2.2)/2.2; d=int(t*SR)
         for c in(0,1):
             q=.13*oaconvolve(w,IR[c]); q[:len(w)]+=w; V[d:d+len(q),c]+=q.astype(np.float32)[:len(V)-d]

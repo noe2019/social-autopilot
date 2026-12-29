@@ -125,14 +125,14 @@ def valider(base):
     return err
 
 
-def minutage(lignes, dossier_voix):
-    """Place chaque phrase, carton, verset et décor sur la ligne de temps."""
+def minutage(lignes, dossier_voix, souffle=1.0):
+    """`souffle` allonge les respirations entre les phrases. Place chaque phrase, carton, verset et décor sur la ligne de temps."""
     import numpy as np
     import soundfile as sf
     t, clips, ov, sc, ch, i, prec, ref = 0.0, [], [], [], [], 0, "", None
     for l in lignes:
         if not l:
-            t += 1.5
+            t += 1.5 * souffle
         elif l[0] == "@":
             if not sc or sc[-1][1] != l[1:]:
                 sc.append((max(0.0, t - (0.8 if ch and prec[:1] != "~" else 0)), l[1:]))
@@ -154,7 +154,7 @@ def minutage(lignes, dossier_voix):
             clips.append((t, i, int(a), int(b), s))
             if l[0] == ">":
                 ov.append([t - .5, t + d + .75, "V", s, ref])
-            t += d + {">": 1.5, "&": 2.3}.get(l[0], 1.3)
+            t += d + {">": 1.5, "&": 2.3}.get(l[0], 1.3) * souffle
             i += 1
         prec = l
     for x, y in zip(ov, ov[1:]):

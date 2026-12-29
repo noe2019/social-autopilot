@@ -1,21 +1,28 @@
 # -*- coding: utf-8 -*-
-"""Narration : voix neuronale Supertonic (licence OpenRAIL-M), chaque phrase est retranscrite
-par Whisper et recommencée si elle est mal dite."""
+"""Narration. Deux moteurs :
+- « gemini:Sulafat » (défaut) : voix Google à qui l'on donne une consigne de jeu, paragraphe par paragraphe,
+  pour garder une intonation naturelle d'une phrase à l'autre ;
+- « 0 » à « 9 » : voix Supertonic, gratuite et sans quota, utilisée aussi en secours pour l'épisode entier.
+Dans les deux cas, tout est retranscrit par Whisper et recommencé si c'est mal dit."""
 import base64
 import difflib
 import glob
 import json
 import os
 import re
+import shutil
 import subprocess
 import tarfile
+import time
 
 from .episode import norm, phrases
 
 CACHE = os.getenv("VEILLE_CACHE", os.path.expanduser("~/.cache/veille"))
 PAQUETS = ["donki-lle-voice-multi", "donki-lle-voice-multi-2", "donki-lle-voice-multi-3"]
 VERSION = "0.1.1"
-VOIX = int(os.getenv("VEILLE_VOIX") or 9)
+CHOIX = (os.getenv("VEILLE_VOIX") or "gemini:Sulafat").strip()
+VOIX = int(CHOIX) if CHOIX.isdigit() else 9
+MODELE = os.getenv("VEILLE_VOIX_MODELE") or "gemini-3.8-flash-tts"
 PRON = {"Charan": "Karane", "Beer Schéba": "Ber Chéba", "Luz.": "Louz.", "aîné": "éné", "Ésaü": "Éza-u"}
 
 
@@ -97,6 +104,159 @@ def _travail(arg):
     return bilan
 
 
+# --- Voix Gemini ---------------------------------------------------------------------------------
+STYLE = ("speaking very slowly and softly, warm, tender and hushed, "
+         "like a loving parent soothing a tired child at bedtime")
+
+
+class Quota(Exception):
+    pass
+
+
+def _gemini(texte, style, nom):
+    """Un paragraphe → signal mono 44,1 kHz."""
+    import requests
+    import soundfile as sf
+    corps = {"model": MODELE, "input": [{"type": "user_input", "content": [{"type": "text", "text": texte,
+             "annotations": [{"type": "speech_metadata", "style": style}]}]}],
+             "response_format": {"type": "audio"}, "generation_config": {"speech_config": [{"voice": nom}]}}
+    err = ""
+    for k in range(6):
+        try:
+            r = requests.post("https://generativelanguage.googleapis.com/v1beta/interactions", json=corps, timeout=240,
+                              headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"]})
+        except requests.RequestException as e:
+            err = type(e).__name__
+            time.sleep(10 * (k + 1))
+            continue
+        if r.status_code == 200:
+            a = [c for x in r.json().get("steps", []) for c in (x.get("content") or []) if c.get("type") == "audio"]
+            if a:
+                f = os.path.join(CACHE, f"g{os.getpid()}_{time.time_ns()}")
+                os.makedirs(CACHE, exist_ok=True)
+                with open(f, "wb") as o:
+                    o.write(base64.b64decode(a[-1]["data"]))
+                subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f, "-ar", "44100", "-ac", "1", "-f", "wav", f + ".wav"], check=True)
+                w, _ = sf.read(f + ".wav", dtype="float32")
+                os.remove(f)
+                os.remove(f + ".wav")
+                return w
+            err = "réponse sans audio"
+        else:
+            err = f"HTTP {r.status_code} {r.text[:400]}"
+            if r.status_code in (400, 401, 403, 404) or (r.status_code == 429 and re.search(r"per.?day|daily", r.text, re.I)):
+                raise Quota(err)
+        time.sleep(20 * (k + 1) if "429" in err else 6 * (k + 1))
+    raise Quota(err)
+
+
+def _decouper(w, textes, whisper):
+    """Retrouve chaque phrase dans le paragraphe : [(début, fin, note, entendu)] en échantillons."""
+    import numpy as np
+    from scipy.signal import resample_poly
+    sr = 44100
+    seg, _ = whisper.transcribe(resample_poly(w, 160, 441).astype("float32"), language="fr", beam_size=3, word_timestamps=True, condition_on_previous_text=False)
+    mots = [(q.start, q.end, q.word) for x in seg for q in (x.words or [])]
+    if not mots:
+        return None
+    entendu, tm = "", []
+    for a, b, m in mots:
+        n = norm(m)
+        entendu += n
+        tm += [(a, b)] * len(n)
+    ref = "".join(norm(t) for t in textes)
+    vers = {}
+    for bl in difflib.SequenceMatcher(None, ref, entendu, autojunk=False).get_matching_blocks():
+        for k in range(bl.size):
+            vers[bl.a + k] = bl.b + k
+    pas = int(.02 * sr)
+    n = len(w) // pas
+    niv = np.sqrt((w[:n * pas].reshape(n, pas) ** 2).mean(1))
+    coupes, pos = [0], 0
+    for t in textes[:-1]:
+        pos += len(norm(t))
+        av = next((vers[k] for k in range(pos - 1, max(-1, pos - 9), -1) if k in vers), None)
+        ap = next((vers[k] for k in range(pos, min(len(ref), pos + 8)) if k in vers), None)
+        if av is None or ap is None:
+            return None
+        a, b = max(tm[av][0], tm[av][1] - .35), tm[ap][0] + .25          # entre la fin d'un mot et le début du suivant
+        i, j = int(a * sr / pas), max(int(a * sr / pas) + 3, int(b * sr / pas))
+        z = niv[i:j]
+        if not len(z):
+            return None
+        calme = z <= max(z.min() * 2.5, .004)                             # plus long silence de cette zone
+        deb, best = None, (0, int(z.argmin()))
+        for k, c in enumerate(list(calme) + [False]):
+            if c and deb is None:
+                deb = k
+            elif not c and deb is not None:
+                best = max(best, (k - deb, (k + deb) // 2))
+                deb = None
+        coupes.append((i + best[1]) * pas)
+    coupes.append(len(w))
+    out, pos = [], 0
+    for t, a, b in zip(textes, coupes, coupes[1:]):
+        L = len(norm(t))
+        q = [vers[k] for k in range(pos, pos + L) if k in vers]
+        h = entendu[min(q):max(q) + 1] if q else ""
+        pos += L
+        out.append((a, b, difflib.SequenceMatcher(None, norm(t), h, autojunk=False).ratio(), h))
+    return out
+
+
+def _paragraphes(ph, maxi=1300, nb=16):
+    """Regroupe les phrases qui se suivent : la voix garde son élan, et chaque appel compte dans le quota."""
+    g = [[]]
+    for i, (t, _, _) in enumerate(ph):
+        if g[-1] and (sum(len(x[1]) for x in g[-1]) + len(t) > maxi or len(g[-1]) >= nb):
+            g.append([])
+        g[-1].append((i, t))
+    return g
+
+
+def _gemini_tout(ph, pron, dossier, nom):
+    import numpy as np
+    import soundfile as sf
+    from concurrent.futures import ThreadPoolExecutor
+    from faster_whisper import WhisperModel
+    w8 = WhisperModel(os.getenv("VEILLE_WHISPER") or "small", device="cpu", compute_type="int8", cpu_threads=max(1, (os.cpu_count() or 2) - 1))
+    bilan, appels = [], 0
+
+    def demander(bloc):
+        return _gemini(" <long pause> ".join(_oral(t, pron) for _, t in bloc), STYLE, nom)
+
+    def ecrire(w, bloc, dec):
+        voise = np.abs(w) > .02
+        gain = .085 / max(1e-4, float(np.sqrt((w[voise] ** 2).mean()))) if voise.any() else 1.0
+        for (i, t), (a, b, r, h) in zip(bloc, dec):
+            sf.write(os.path.join(dossier, f"{i:03d}.wav"), np.clip(w[a:b] * gain, -.98, .98), 44100)
+            bilan.append((i, round(r, 3), t, h))
+
+    blocs = _paragraphes(ph)
+    print(f"   voix Gemini « {nom} » : {len(blocs)} paragraphes", flush=True)
+    with ThreadPoolExecutor(2) as px:
+        file = [(b, px.submit(demander, b), 0) for b in blocs]
+        while file:
+            bloc, fut, essai = file.pop(0)
+            w = fut.result()
+            appels += 1
+            dec = _decouper(w, [t for _, t in bloc], w8)
+            longs = [r for (_, _, r, _), (_, t) in zip(dec or [], bloc) if len(norm(t)) > 12]
+            courts = [r for (_, _, r, _), (_, t) in zip(dec or [], bloc) if len(norm(t)) <= 12]
+            bon = dec is not None and all(r > .8 for r in longs) and all(r > .5 for r in courts)
+            if bon or (essai >= 2 and len(bloc) == 1 and dec):
+                ecrire(w, bloc, dec)
+            elif essai >= 4:
+                raise RuntimeError(f"voix Gemini : passage impossible à dire correctement : {bloc[0][1][:80]}")
+            elif essai >= 1 and len(bloc) > 1:                           # deux échecs : on coupe le paragraphe
+                m = len(bloc) // 2
+                file += [(x, px.submit(demander, x), 1) for x in (bloc[:m], bloc[m:])]
+            else:
+                file.append((bloc, px.submit(demander, bloc), essai + 1))
+    print(f"   {appels} appels à Gemini", flush=True)
+    return bilan
+
+
 def narrer(lignes, m, dossier, procs=None):
     """Une voix .wav par phrase. Renvoie les phrases douteuses [(n°, note, texte, entendu)]."""
     from multiprocessing import get_context
@@ -112,6 +272,18 @@ def narrer(lignes, m, dossier, procs=None):
         if n != len(liste):
             raise RuntimeError(f"voix enregistrée : {n} fichiers pour {len(liste)} phrases")
         return []
+    if CHOIX.startswith("gemini:"):
+        try:
+            if not os.getenv("GEMINI_API_KEY"):
+                raise Quota("clé GEMINI_API_KEY absente")
+            res = _gemini_tout(phrases(lignes), {k: v for k, v in m.get("prononciation", {}).items()}, dossier, CHOIX.split(":", 1)[1])
+            m["voix_utilisee"] = CHOIX
+            return sorted((x for x in res if x[1] < .9), key=lambda x: x[1])
+        except Exception as e:                          # jamais deux voix dans un épisode : on recommence tout
+            print(f"   ⚠ voix Gemini indisponible, voix de secours pour tout l'épisode : {str(e)[:500]}", flush=True)
+            shutil.rmtree(dossier)
+            os.makedirs(dossier)
+    m["voix_utilisee"] = f"secours ({VOIX})"
     modele()
     n = procs or max(1, (os.cpu_count() or 2) - 1)
     pron = {**PRON, **m.get("prononciation", {})}

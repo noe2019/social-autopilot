@@ -30,12 +30,19 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  audition:
-    if: github.event_name == 'workflow_dispatch'
+  veille:
+    # pause : variable VEILLE_ACTIF = false
+    if: github.event_name == 'workflow_dispatch' || vars.VEILLE_ACTIF != 'false'
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 200
     env:
+      YT_TOKEN_JSON: ""
+      VEILLE_HEURE: ${{ vars.VEILLE_HEURE || '20:00' }}
+      VEILLE_YT_PRIVACY: ${{ vars.VEILLE_YT_PRIVACY }}
+      VEILLE_VOIX: ${{ vars.VEILLE_VOIX }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      VEILLE_CACHE: /home/runner/.cache/veille
+      OMP_NUM_THREADS: "1"
     steps:
       - uses: actions/checkout@v6
         with:
@@ -43,11 +50,49 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-          pip install -q requests edge-tts
-          python veille/audition.py
-      - run: |
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            veille/requirements.txt
+      - uses: actions/cache@v5
+        with:
+          path: |
+            ~/.cache/veille
+            ~/.cache/huggingface
+          key: veille-voix-1
+      - name: Installer les outils
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libcairo2
+          pip install -q -r requirements.txt -r veille/requirements.txt
+          df -h / | tail -1
+      - name: Créer et publier
+        env:
+          ESSAI: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+          VERIF: ${{ inputs.check }}
+          EPISODE: ${{ inputs.episode }}
+        run: |
+          ARGS=()
+          if [ "$VERIF" = "true" ]; then ARGS+=(--check)
+          elif [ "$ESSAI" = "true" ]; then ARGS+=(--dry-run); fi
+          if [ -n "$EPISODE" ]; then ARGS+=(--episode "$EPISODE"); fi
+          python -m veille.main "${ARGS[@]}"
+      - name: Garder la vidéo 3 jours
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: veille-${{ github.run_id }}
+          path: |
+            output/veille/*.mp4
+            output/veille/*.jpg
+            output/veille/*.srt
+            output/veille/*.txt
+          retention-days: 3
+          if-no-files-found: ignore
+      - name: Rapporter le son
+        if: always()
+        run: |
           git config user.name "la-quatrieme-veille"
           git config user.email "actions@users.noreply.github.com"
-          git add veille/audition && git commit -m "Audition de voix" && git push origin HEAD:essai-voix
+          for f in output/veille/*.mp4; do ffmpeg -v error -y -i "$f" -vn -ac 1 -c:a libopus -b:a 48k veille/audition/$(basename "${f%.mp4}").ogg; done
+          cp output/veille/*.srt veille/audition/ || true
+          git add veille/audition && git commit -m "Essai complet" && git push origin HEAD:essai-voix
