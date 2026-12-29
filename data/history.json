@@ -722,5 +722,116 @@
       "fr": "planifier sa semaine avec dieu"
     },
     "ok": true
+  },
+  {
+    "date": "2026-12-29",
+    "slot": "am",
+    "format": "guide",
+    "episode": 2,
+    "theme": "email",
+    "source": "en = gemini:gemini-3.8-flash · fr = gemini:gemini-3.8-flash",
+    "tool": {
+      "en": "Shortwave",
+      "fr": "Shortwave"
+    },
+    "titles": {
+      "en": "Master Client Replies with Shortwave AI: Full Guide",
+      "fr": "Gère tes réponses clients sans stress avec Shortwave"
+    },
+    "brief": {
+      "en": "By the end of this video, you will clear your client inbox in a fraction of the normal time without losing your personal touch. You will turn incoming customer requests into accurate, professional draft replies using Shortwave AI. Handling client communications manually consumes hours of your working week. This guide walks you through every stage of mastering the tool. First, you will set up your ",
+      "fr": "À la fin de cette vidéo, tu sauras traiter tous tes courriels clients deux fois plus vite sans jamais perdre ton authenticité grâce à Shortwave. Tu vas transformer ta boîte de réception en un véritable centre de commande fluide et intelligent. Pour y arriver, nous allons suivre un parcours très clair. Nous commencerons par la configuration de ton espace de travail. Ensuite, tu découvriras la métho"
+    },
+    "voice": {
+      "en": "Edge TTS en-US-AndrewMultilingualNeural",
+      "fr": "Edge TTS fr-CA-SylvieNeural"
+    },
+    "youtube": {
+      "en": "R0rS5O6VYJI",
+      "fr": "urhRAvv60SY"
+    },
+    "instagram": "18146229190622669",
+    "facebook": "1737681354811781",
+    "errors": [],
+    "warnings": [
+      "Playlist [en] : <HttpError 409 when requesting https://youtube.googleapis.com/youtube/v3/playlistItems?part=snippet&alt=json returned \"Requested entity already exists\". Details",
+      "Playlist [fr] : <HttpError 409 when requesting https://youtube.googleapis.com/youtube/v3/playlistItems?part=snippet&alt=json returned \"Requested entity already exists\". Details"
+    ],
+    "attempts": 1,
+    "chapters": {
+      "en": [
+        {
+          "title": "Setup and Workspace Configuration",
+          "text": "Getting started requires less than five minutes. Head over to the Shortwave website and connect your existing work email. The platform builds directly on top of your existing email account, so your incoming mail, labels, and contacts remain fully synced. During the authorization screen, approve access so the system can read your conversation history. This step is essential because the AI needs context from previous conversations to generate relevant answers. Once inside your dashboard, locate the settings menu in the lower left corner. Navigate to the AI features section and make sure AI summaries and smart compose options are toggled on. You can also configure default keyboard shortcuts to trigger the AI assistant with a single keystroke. Take a moment to inspect your notification preferences so you only receive alerts for priority contacts. Before you write your first response, check your profile details to ensure your outgoing signature and display name match your company branding. Everything you see here reflects in real time back to your regular email client, meaning you never risk losing incoming messages if you switch between apps. Familiarize yourself with the clean split view where your open threads sit beside the AI interaction bar. This layout ensures you never lose context while reviewing incoming client inquiries. With your account connected and your basic settings in place, you are ready to examine the core method for drafting client responses in seconds.",
+          "url": "https://www.shortwave.com"
+        },
+        {
+          "title": "The Core Instant Drafting Method",
+          "text": "Open any pending client email in your inbox. Instead of typing a response from scratch, click the AI compose button or press the shortcut key. Notice how the tool immediately reads the full thread history, identifying the client’s questions, previous commitments, and current tone. Do not just ask for a generic reply. Type a brief instruction containing your decision or core update, such as agree to meeting Friday at two, ask for project assets first. Within moments, the assistant generates a structured draft addressing every point raised by the client. The output includes a polite greeting, clear answers, and an actionable closing sentence. Read the draft carefully before hitting send. You are the editor, not just the spectator. If the response sounds slightly too formal, click the tone adjustment button or type a quick follow-up prompt to make it friendly and concise. You can also highlight a single sentence to expand it or trim it down. Notice how much mental friction disappears when you no longer face a blank composition box. You simply provide the strategic intent, and the software handles the phrasing, structure, and pleasantries. This basic loop cuts response time down to under thirty seconds per message. You stay focused on high-level decisions while your clients receive immediate, thorough answers to their queries. That reliability builds instant credibility across every project. However, generic professional phrasing will eventually sound robotic if you do not train the software to speak in your exact personal voice.",
+          "url": "https://www.shortwave.com"
+        },
+        {
+          "title": "Personalizing Voice and Tone",
+          "text": "Your clients hire you for your expertise and personal communication style, not for corporate platitudes. If your messages suddenly sound like an automated machine, trust erodes quickly. Open the custom AI settings inside Shortwave to establish your personal writing profile. Here, you define specific rules that govern every response generated by the assistant. Start by specifying phrases you never use. Tell the tool to eliminate cliches like hope this email finds you well or please do not hesitate to reach out. Next, state your preferred structure. If you favor short paragraphs, direct bullet points, and brief greetings, state that clearly in your instructions. Shortwave analyzes your sent mail history to pick up on natural rhythm, but explicit instructions ensure consistent output across different topics. Tell the assistant how you normally sign off, whether you prefer best regards, cheers, or simply your first name. You can also specify industry terminology to prevent the tool from substituting accurate technical terms with clumsy synonyms. Test your profile by drafting a response to a recent message. Compare the AI draft against an email you wrote yourself three months ago. You will see that the tone, pacing, and vocabulary match your genuine voice seamlessly. Your recipients will feel heard and respected without suspecting an algorithm helped draft the text. Next, let us apply this personalized engine to demanding client interactions where stakes are high.",
+          "url": "https://www.shortwave.com"
+        },
+        {
+          "title": "Handling Difficult Client Situations",
+          "text": "Routine updates are easy, but difficult client conversations often cause procrastination and stress. When a client emails you in frustration about a delayed delivery or unexpected roadblock, emotion can cloud your immediate reaction. This is where AI acts as a rational buffer. Instead of typing an impulsive response, feed the client's email into Shortwave. Instruct the assistant to acknowledge their frustration with genuine empathy, explain the exact status without defensive excuses, and present two clear options forward. The tool drafts a composed, professional message that de-escalates the tension immediately. Consider another frequent scenario: a client asks for extra deliverables outside the agreed project scope. Prompt the AI to validate the idea warmly, confirm willingness to deliver it, and state that you will provide a separate quote for the additional work. The assistant handles the boundary-setting with diplomatic elegance, preventing awkward friction while protecting your billable time. You can also use the AI to summarize messy email chains containing conflicting feedback from multiple client stakeholders. Ask the assistant to extract every unanswered question, highlight internal discrepancies, and format them into a clean numbered checklist. You paste that checklist right back to the client, bringing instant clarity to a chaotic situation. Navigating these tricky conversations requires sharp judgment, which makes human oversight essential. Even the smartest tools can make costly mistakes if you fail to recognize critical operational pitfalls.",
+          "url": "https://www.shortwave.com"
+        },
+        {
+          "title": "Critical Pitfalls to Avoid",
+          "text": "Automating your replies carries distinct risks that can undermine your professional credibility if you become careless. The first danger is hallucination regarding dates and commitments. An AI model might invent an agreement, confirm a meeting time you never approved, or cite pricing terms that do not exist. Always scan draft replies specifically for numbers, calendar dates, attachment references, and dollar figures. Never click send without reading the text word for word. Another major trap is tone drift. When dealing with long-term partners, overly stiff AI prose can signal disinterest, while an overly relaxed tone can insult formal corporate clients. Check that the greeting and closing match the relationship hierarchy. Be mindful of confidential information as well. Avoid prompting the assistant with sensitive trade secrets, non-disclosure data, or personal identifying records unless you have confirmed your company's data privacy compliance policies. Furthermore, do not let AI draft replies to legal disputes, contract terminations, or personnel matters. Those situations demand your direct personal phrasing and legal counsel, not an automated assistant. Finally, beware of prompt drift. If you feed conflicting instructions into the sidebar, the output becomes convoluted and confusing. Clear the prompt session when moving between unrelated threads. This resets the model's memory buffer so old details do not leak into fresh messages. When you treat the assistant as an eager junior associate rather than an autonomous decision-maker, your output stays flawless. Once you master these safeguards, you can unlock advanced workflows that handle multi-email synthesis effortlessly.",
+          "url": "https://www.shortwave.com"
+        },
+        {
+          "title": "Advanced Multi-Email Workflows",
+          "text": "To move from competent user to power user, leverage Shortwave’s ability to search and synthesize information across your entire account. Imagine a client asks for a status update on a project discussed across five different email threads over the past month. Instead of manually digging through archives, use the AI search bar to query your inbox in plain English. Ask what milestones were delivered to this client in March and what deliverables remain pending. The assistant scans your past conversations, aggregates the key dates, and presents a factual summary. You can then convert that summary directly into an outgoing draft with one click. Another advanced tactic is creating custom prompt templates for recurring business scenarios. If you regularly onboard new clients, build a custom prompt that automatically extracts client requirements from an intake form and drafts a personalized welcome message with relevant onboarding links. You can do the same for client check-ins, payment milestone reminders, and project sign-offs. Save these prompts as reusable shortcuts inside your sidebar. When an incoming email arrives, triggering your custom workflow takes two seconds, generating a fully tailored, context-aware reply based on your historical records. You transform your email client from a passive inbox into an active knowledge engine that works for your business day and night. With these advanced techniques in place, managing high-volume client communication becomes a sustainable, stress-free routine. Let us review the core takeaways and how to implement this system immediately.",
+          "url": "https://www.shortwave.com"
+        }
+      ],
+      "fr": [
+        {
+          "title": "Configuration de l'espace de travail",
+          "text": "Pour démarrer, connecte ton compte de messagerie professionnelle à Shortwave. L'outil s'intègre directement à tes dossiers existants sans perturber ton organisation habituelle. Dès la première ouverture, prends quelques minutes pour épurer ton interface. Active la vue par conversations afin de regrouper tous les échanges menés avec un même client. Cette étape est cruciale, car elle permet au système d'analyser l'historique complet d'une négociation ou d'un projet d'un simple coup d'œil. Paramètre ensuite tes raccourcis clavier prioritaires. Le raccourci qui déclenche l'assistant textuel doit devenir un réflexe mécanique au quotidien. Dans les options générales, sélectionne précisément la langue par défaut de tes échanges d'affaires pour éviter les maladresses de syntaxe. Configure également les règles de tri automatique dès le premier jour. Isole les bulletins d'information, les reçus bancaires et les alertes de sécurité dans des sections distinctes. Ainsi, ta boîte principale ne contient que les courriels à forte valeur ajoutée. Imagine un client fidèle qui attend une proposition tarifaire ou un dépannage urgent : son message doit ressortir immédiatement. Cette étape de préparation garantit une visibilité totale sur tes priorités journalières. Si ton environnement de travail reste encombré, tu perdras du temps précieux à orienter l'outil. Avec un espace net, chaque interaction devient fluide et rapide. Maintenant que tes bases techniques sont parfaitement solides, regardons comment rédiger une première réponse complète en quelques secondes.",
+          "url": "https://www.shortwave.com"
+        },
+        {
+          "title": "La méthode de rédaction instantanée",
+          "text": "Passons maintenant au cœur du système : la génération d'un brouillon pertinent sans effort. Quand un client t'envoie une demande complexe, ne commence pas à écrire de longues phrases. Ouvre simplement l'assistant Shortwave au bas du fil de discussion. Tape trois ou quatre tirets rapides avec les faits bruts. Par exemple : réunion acceptée pour jeudi, pièces jointes ajoutées au dossier, devis révisé dans le tableur partagé. Tu donnes une consigne claire et concise, sans fioritures. L'outil lit l'ensemble des échanges précédents, extrait les détails comme les dates ou les noms de personnes, et formule une réponse complète et soignée. Tu n'as pas besoin de rappeler le contexte passé, car la machine l'a déjà assimilé. En un clin d'œil, tes quelques mots télégraphiques deviennent un message poli, professionnel et prêt à l'envoi. Prends toujours dix secondes pour relire le résultat, vérifier les horaires et valider les engagements pris. Tu verras que cette approche élimine totalement l'angoisse de la page blanche face à une boîte pleine le matin. Si une phrase te semble trop rigide, demande une modification ciblée d'un seul mot-clé, comme raccourcir ou alléger. Tu gagnes un temps colossal tout en conservant une réactivité irréprochable auprès de tes partenaires commerciaux. Cependant, générer du texte rapidement ne suffit pas si le ton sonne artificiel ou distant. Voyons tout de suite comment insuffler ta vraie personnalité dans chaque phrase.",
+          "url": "https://www.shortwave.com"
+        },
+        {
+          "title": "Personnaliser sa voix et son ton",
+          "text": "Le plus grand risque avec la rédaction automatisée, c'est de produire des messages génériques et sans âme. Tes clients réguliers te connaissent : ils reconnaissent tes tournures de phrases habituelles et ta manière d'accueillir leurs interrogations. Avec Shortwave, tu peux calibrer la voix de l'assistant pour qu'elle reproduise fidèlement ton style d'écriture. Rends-toi dans les paramètres de personnalisation pour définir une consigne générale de style. Indique par exemple si tu emploies le tutoiement ou le vouvoiement avec tes acheteurs habituels. Précise si tu préfères une formule de salutation chaleureuse ou une conclusion plus sobre et directe. N'hésite pas à fournir des exemples concrets de courriels que tu as toi-même rédigés par le passé. L'outil s'inspire de ces modèles pour capturer ton rythme, tes expressions favorites et ton niveau de convivialité. Tu peux aussi créer des variations selon le profil de ton interlocuteur. On ne s'adresse pas à un partenaire stratégique de longue date comme on s'adresse à un nouveau prospect rencontré la veille. En adaptant ce filtre stylistique, tes destinataires ne remarqueront aucune différence entre un texte tapé à la main et une proposition formulée par le programme. Cela renforce la confiance et humanise chaque échange professionnel au lieu de créer une distance froide. Mais que se passe-t-il lorsque la situation tourne au vinaigre ? Découvrons la marche à suivre pour gérer un retour client très agressif sans perdre son sang-froid.",
+          "url": "https://www.shortwave.com"
+        },
+        {
+          "title": "Gérer les situations clients difficiles",
+          "text": "Nous avons tous déjà reçu ce courriel furieux d'un client insatisfait un vendredi après-midi. Le premier réflexe est souvent de réagir sur le coup de l'émotion, ce qui aggrave presque toujours le litige. C'est ici que l'intelligence artificielle devient ton meilleur bouclier relationnel. Face à une réclamation tendue, confie la première réponse à Shortwave en lui demandant explicitement de désamorcer le conflit avec calme et neutralité. Donne-lui simplement les éléments de résolution : retard de livraison expliqué, geste commercial accordé ou proposition d'une réunion téléphonique lundi matin. L'outil reformule la réponse en éliminant toute défensive inutile et en adoptant un ton résolument tourné vers l'action. Il accuse réception du problème avec empathie sans pour autant reconnaître des torts injustifiés. Tu obtiens immédiatement un message mesuré qui apaise la tension et protège la réputation de ton entreprise. En utilisant ce filtre bienveillant, tu évites les formulations maladroites écrites sous la colère ou la fatigue. Tu peux ensuite ajuster les détails techniques avant de valider l'envoi en toute sérénité. Transformer une crise potentielle en opportunité de fidélisation devient alors une seconde nature. Pour réussir cette manœuvre à chaque fois, il convient néanmoins de respecter certaines limites strictes. Examinons les pièges majeurs qui guettent les utilisateurs trop confiants.",
+          "url": "https://www.shortwave.com"
+        },
+        {
+          "title": "Les pièges critiques à éviter",
+          "text": "Même avec un outil aussi performant que Shortwave, la vigilance humaine reste indispensable. Le premier écueil consiste à envoyer un texte généré sans l'avoir relu attentivement mot à mot. L'assistance logicielle peut parfois inventer des détails, mal interpréter un délai ou confirmer un engagement que tu ne peux pas tenir. Ne valide jamais une promesse de livraison sans avoir vérifié tes disponibilités réelles. Le deuxième piège concerne la confidentialité des données sensibles. Même si les systèmes actuels respectent des normes de sécurité rigoureuses, évite de transmettre des mots de passe, des identifiants bancaires ou des clauses contractuelles secrètes dans tes consignes de rédaction. Reste général sur les données privées et insère les informations confidentielles manuellement au dernier moment. Un autre danger fréquent est la surcharge de politesses ou de tournures stéréotypées. Si tu laisses l'outil ajouter des platitudes inutiles à chaque paragraphe, tes clients finiront par trouver tes messages artificiels et répétitifs. Garde des phrases denses, utiles et transparentes. Enfin, ne délègue jamais entièrement une décision stratégique : l'intelligence artificielle propose, mais toi seul décides et engages ta responsabilité juridique et professionnelle. En gardant ces principes éthiques et pratiques en tête, tu seras parfaitement protégé contre les faux pas embarrassants. Tu es désormais prêt à découvrir le niveau supérieur : l'automatisation coordonnée sur plusieurs messages simultanés.",
+          "url": "https://www.shortwave.com"
+        },
+        {
+          "title": "Enchaînements avancés de plusieurs courriels",
+          "text": "Lorsque tu pilotes un projet complexe, les messages s'accumulent vite entre plusieurs intervenants : sous-traitants, prestataires et clients finaux. Pour garder le fil sans t'épuiser, utilise la capacité de synthèse globale de Shortwave. Tu peux demander à l'outil de résumer trois échanges différents pour en extraire un plan d'action consolidé sous forme de liste claire. Si tu dois relancer plusieurs dossiers en attente, formule une consigne unique pour préparer des suivis personnalisés adaptés à chaque cas. Par exemple, indique à l'assistant de vérifier qui n'a pas répondu à la dernière proposition tarifaire et de préparer un message d'encouragement respectueux. Tu peux aussi lier les informations reçues le matin pour alimenter une réponse programmée le soir sans ressaisir l'historique. Cela te permet de synchroniser l'ensemble de tes collaborations sans ouvrir dix onglets ni recopier des données dans un tableur externe. L'outil fait le pont entre tes conversations passées et tes objectifs futurs, transformant une masse de données éparpillées en une séquence ordonnée d'actions concrètes. En maîtrisant ces enchaînements transversaux, tu passes du simple traitement réactif des courriels à une gestion proactive de ton activité professionnelle. Tu gagnes ainsi des heures précieuses chaque semaine tout en offrant une expérience impeccable à chacun de tes clients. Récapitulons maintenant les éléments essentiels à retenir pour démarrer dès aujourd'hui.",
+          "url": "https://www.shortwave.com"
+        }
+      ]
+    },
+    "sources": [
+      "https://www.shortwave.com",
+      "https://www.shortwave.com",
+      "https://www.shortwave.com",
+      "https://www.shortwave.com",
+      "https://www.shortwave.com",
+      "https://www.shortwave.com"
+    ],
+    "ok": true
   }
 ]
