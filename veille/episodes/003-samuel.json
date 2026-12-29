@@ -1,0 +1,22 @@
+{
+ "numero": 3,
+ "titre_youtube": "Quand ta tête fait trop de bruit et que Dieu semble se taire | La nuit de Samuel, prière pour dormir",
+ "passage": "1 Samuel 3, 1 à 19",
+ "accroche": "La journée recommence dans ta tête, et ta prière semble tomber dans une pièce vide. Cette nuit, tu dors à Silo, près d'un enfant nommé Samuel et d'une petite lampe à huile qui n'est pas encore éteinte. Quelqu'un l'appelle par son nom. Il lui faudra quatre fois pour comprendre qui.\n\nUn récit, des psaumes et des prières pour laisser le bruit s'éloigner, en quatre veilles, puis de la musique seule jusqu'au bout de la nuit.",
+ "miniature": ["QUAND", "DIEU", "SE TAIT"],
+ "miniature_decor": "natte",
+ "playlist": "Les nuits de la Bible",
+ "tags": ["prière pour dormir", "prière du soir", "silence de Dieu", "pensées qui tournent la nuit", "prière pour apaiser l'esprit", "psaumes pour dormir", "psaume 62", "psaume 116", "Samuel et Éli", "parle Seigneur ton serviteur écoute", "bible pour dormir", "histoire biblique pour dormir"],
+ "prononciation": {},
+ "decors": {
+  "couloir": {"ciel": "soir", "graine": 3, "figures": [["lampe", 1280, 1.3], ["arbre", 330, 0.9]]},
+  "silo": {"ciel": "couchant", "graine": 3, "figures": [["tentes", 1420, 0.9], ["debout", 880, 1.0], ["arbre", 300, 1.1]]},
+  "temple1": {"ciel": "nuit", "graine": 3, "figures": [["colonnes", 1180, 1.1], ["lampe", 760, 1.0]]},
+  "temple2": {"ciel": "nuit_doree", "graine": 3, "figures": [["colonnes", 560, 1.0], ["lampe", 1080, 1.2], ["dormeur", 1420, 1.0]]},
+  "etoiles": {"ciel": "voie_lactee", "graine": 3, "figures": [["colonnes", 1300, 0.8], ["arbre", 420, 1.0]]},
+  "natte": {"ciel": "nuit_lumiere", "graine": 3, "figures": [["dormeur", 1240, 1.3], ["lampe", 1600, 1.3]]},
+  "matin1": {"ciel": "aube_froide", "graine": 3, "figures": [["colonnes", 620, 1.0], ["debout", 1240, 1.0]]},
+  "matin2": {"ciel": "aurore", "graine": 3, "figures": [["assis", 1140, 1.1], ["debout", 1340, 0.8], ["lampe", 700, 1.1]]},
+  "silence": {"ciel": "nuit_sombre", "graine": 3, "figures": [["lampe", 1100, 1.1]]}
+ }
+}
