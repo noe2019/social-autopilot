@@ -152,7 +152,7 @@ def _gemini(textes, style, nom, modele_voix):
                 err = f"réponse sans audio {r.text[:300]}"
             else:
                 err = f"HTTP {r.status_code} {r.text[:400]}"
-                if r.status_code in (400, 401, 403, 404) or (r.status_code == 429 and re.search(r"per.?day|daily", r.text, re.I)):
+                if (r.status_code in (400, 401, 403, 404) and "could not be completed" not in r.text) or (r.status_code == 429 and re.search(r"per.?day|daily", r.text, re.I)):
                     raise Quota(err)
         print(f"      demande ratée après {time.time() - t0:.0f} s : {err[:300]}", flush=True)
         time.sleep(35 if "429" in err else 10)
