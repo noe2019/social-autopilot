@@ -22,6 +22,7 @@ Une plateforme sans clé est ignorée ; les autres publient quand même. Le robo
 | `PRIERE_VOIX` | `fr-FR-RemyMultilingualNeural` | voix |
 | `PRIERE_DEBIT` | `-12%` | vitesse de la voix |
 | `PRIERE_MUSIQUE` | `0.45` | volume de la musique (0 à 1) |
+| `PRIERE_AMBIANCE` | (vide) | force une ambiance musicale pour **toutes** les vidéos (`paisible`, `lumineux`, `fort`, `recueilli`, `chaleureux`) ; vide = choix automatique selon le thème |
 | `PRIERE_YT_PRIVACY` | comme Hackia | `public`, `unlisted` ou `private` |
 
-Musiques : `prieres/assets/music/`, trois morceaux par ambiance (`paisible`, `lumineux`, `fort`, `recueilli`), composés par `tools/make_prayer_music.py`. Pour en ajouter, nommer le fichier `paisible_4.mp3`, etc.
+Musiques : `prieres/assets/music/`, trois morceaux par ambiance (`paisible`, `lumineux`, `fort`, `recueilli`, `chaleureux`), composés par `tools/make_prayer_music.py` (musique 100 % originale, aucun droit tiers). Pour en ajouter, nommer le fichier `paisible_4.mp3`, etc. L'ambiance `chaleureux` (nappe enveloppante, piano feutré, tempo lent) est faite pour un rendu chaud et apaisant ; l'activer partout via la variable `PRIERE_AMBIANCE=chaleureux`.

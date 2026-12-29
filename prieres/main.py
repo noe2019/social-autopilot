@@ -99,7 +99,8 @@ def creer(date, histo):
     if len(clips) < 3:
         raise RuntimeError("moins de 3 clips de nature trouvés : vérifie les clés PIXABAY_API_KEY ou PEXELS_API_KEY")
     mp4 = os.path.join(config.OUT_DIR, f"{date}_priere.mp4")
-    morceau = montage.musique(versets.AMBIANCES[d["theme"]], [h.get("musique") for h in histo])
+    ambiance = os.getenv("PRIERE_AMBIANCE") or versets.AMBIANCES[d["theme"]]
+    morceau = montage.musique(ambiance, [h.get("musique") for h in histo])
     d["musique"] = os.path.basename(morceau)
     duree = montage.assembler([c[0] for c in clips], voix, d, durees, mots, mp4, dossier, morceau, "@" + COMPTE)
     credits = "Images : " + ", ".join(dict.fromkeys(c[2] for c in clips))

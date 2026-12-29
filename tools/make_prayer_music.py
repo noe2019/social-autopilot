@@ -32,11 +32,15 @@ PROG = {
     "recueilli": [[[-3, 4, 7, 12], [5, 9, 12, 16], [0, 4, 7, 11], [-5, 2, 5, 11]],
                   [[0, 4, 7, 11], [-3, 0, 4, 7], [2, 5, 9, 12], [-5, 2, 5, 9]],
                   [[-3, 0, 4, 11], [-7, -3, 0, 7], [0, 4, 7, 14], [-5, -1, 2, 9]]],
+    # chaleureux : nappe enveloppante, piano feutré, accords majeurs ouverts (chaud et apaisant)
+    "chaleureux": [[[0, 7, 12, 16], [-5, 2, 7, 14], [-3, 4, 9, 12], [5, 9, 12, 16]],
+                   [[0, 4, 7, 14], [5, 9, 12, 16], [-3, 0, 4, 11], [-5, 2, 7, 12]],
+                   [[0, 7, 11, 16], [-3, 4, 7, 12], [5, 9, 14, 17], [0, 7, 12, 16]]],
 }
-KEY = {"paisible": (53, 55, 50), "lumineux": (55, 57, 52), "fort": (50, 53, 55), "recueilli": (52, 50, 57)}
-BPM = {"paisible": (52, 56, 50), "lumineux": (66, 62, 70), "fort": (60, 64, 58), "recueilli": (54, 58, 52)}
+KEY = {"paisible": (53, 55, 50), "lumineux": (55, 57, 52), "fort": (50, 53, 55), "recueilli": (52, 50, 57), "chaleureux": (50, 52, 48)}
+BPM = {"paisible": (52, 56, 50), "lumineux": (66, 62, 70), "fort": (60, 64, 58), "recueilli": (54, 58, 52), "chaleureux": (50, 52, 48)}
 # volumes : nappe, piano, basse, cloches
-MIX = {"paisible": (.17, .26, .08, 0), "lumineux": (.13, .28, .10, .07), "fort": (.30, .17, .20, 0), "recueilli": (.10, .32, .07, 0)}
+MIX = {"paisible": (.17, .26, .08, 0), "lumineux": (.13, .28, .10, .07), "fort": (.30, .17, .20, 0), "recueilli": (.10, .32, .07, 0), "chaleureux": (.24, .22, .11, .05)}
 
 
 def cloche(f, d=3.5):
@@ -50,7 +54,7 @@ def morceau(mood, i):
     bar, bars, tail = 4 * beat, 20, 6.0
     n = int((bars * bar + tail) * SR)
     pad, piano, basse, cl = (np.zeros(n) for _ in range(4))
-    pas = {"paisible": [0, 2, 3], "recueilli": [0, 1, 2, 3], "fort": [0, 2], "lumineux": [0, 1, 2, 3, 2, 1, 2, 3]}[mood]
+    pas = {"paisible": [0, 2, 3], "recueilli": [0, 1, 2, 3], "fort": [0, 2], "lumineux": [0, 1, 2, 3, 2, 1, 2, 3], "chaleureux": [0, 2, 3]}[mood]
     for b in range(bars):
         ch, t0 = prog[b % 4], b * bar
         elan = .55 + .45 * np.sin(np.pi * (b % 8 + .5) / 8) if mood == "fort" else 1.0
@@ -67,7 +71,7 @@ def morceau(mood, i):
             m.add(cl, cloche(m.f(key + 24 + ch[2])), t0 + 2 * beat)
     norm = lambda x: x / (np.abs(x).max() + 1e-9)             # noqa: E731
     pad = signal.sosfilt(signal.butter(2, (1300 if mood == "fort" else 900) / (SR / 2), output="sos"), pad)
-    piano = signal.sosfilt(signal.butter(2, (1500 if mood == "recueilli" else 4000) / (SR / 2), output="sos"), piano)
+    piano = signal.sosfilt(signal.butter(2, (1500 if mood in ("recueilli", "chaleureux") else 4000) / (SR / 2), output="sos"), piano)
     x = sum(v * norm(s) for v, s in zip(MIX[mood], (pad, piano, basse, cl)))
     t, voies = np.arange(int(2.8 * SR)) / SR, []
     for g in (1, 2):                                          # réverbération stéréo douce
