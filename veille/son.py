@@ -42,12 +42,12 @@ def mixer(D, voix, travail):
     j=lambda f: os.path.join(travail,f)
     SR=44100; n=int(D['T']*SR); subprocess.run(['ffmpeg','-v','error','-y','-i',j('musique.wav'),'-ar','44100','-c:a','pcm_f32le',j('mu44.wav')],check=True)
     V=np.memmap(j('voix.f32'),np.float32,'w+',shape=(n+SR*5,2)); act=np.zeros(int(D['T']*20)+200,np.float32)
-    hp=butter(2,70,'high',fs=SR,output='sos'); sh=butter(1,5500,'high',fs=SR,output='sos'); r=np.random.default_rng(4); N=int(1.9*SR); x=np.arange(N)/SR; IR=[]
+    hp=butter(2,70,'high',fs=SR,output='sos'); sh=butter(1,5000,'high',fs=SR,output='sos'); lo=butter(1,260,'low',fs=SR,output='sos'); r=np.random.default_rng(4); N=int(1.9*SR); x=np.arange(N)/SR; IR=[]
     for c in(0,1):
         ir=sosfilt(butter(2,[180,3800],'band',fs=SR,output='sos'),r.normal(size=N)*np.exp(-x*3.6)*(x>.018)); IR.append((ir/np.sqrt((ir**2).sum())).astype(np.float32))
     for t,i,a,b,s in D['clips']:
-        w,_=sf.read(os.path.join(voix,f'{i:03d}.wav'),dtype='float32'); w=w[a:b].copy(); e=w[np.abs(w)>.02]; w*=.085/np.sqrt((e**2).mean()); m=int(.012*SR); w[:m]*=np.linspace(0,1,m); m=int(.09*SR); w[-m:]*=np.linspace(1,0,m)
-        w=sosfilt(hp,w); w=w-.22*sosfilt(sh,w); w=np.tanh(w*2.2)/2.2; d=int(t*SR)
+        w,_=sf.read(os.path.join(voix,f'{i:03d}.wav'),dtype='float32'); w=w[a:b].copy(); e=w[np.abs(w)>.02]; w*=(.085/np.sqrt((e**2).mean()))**.75; m=int(.012*SR); w[:m]*=np.linspace(0,1,m); m=int(.09*SR); w[-m:]*=np.linspace(1,0,m)
+        w=sosfilt(hp,w); w=w-.3*sosfilt(sh,w)+.22*sosfilt(lo,w); w=np.tanh(w*2.2)/2.2; d=int(t*SR)
         for c in(0,1):
             q=.13*oaconvolve(w,IR[c]); q[:len(w)]+=w; V[d:d+len(q),c]+=q.astype(np.float32)[:len(V)-d]
         act[int(t*20):int((t+len(w)/SR)*20)+1]=1

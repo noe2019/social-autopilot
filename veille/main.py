@@ -71,7 +71,12 @@ def fabriquer(base):
     dit(f"voix prête, {len(doutes)} phrase(s) à surveiller")
     for i, r, s, h in doutes[:12]:
         print(f"      {i} ({r}) « {s} » → « {h.strip()} »")
+    if "voix_utilisee" in m and "gemini" in m["voix_utilisee"]:       # voix payante : on la garde
+        voix.archiver(dv, os.path.join(SORTIE, m["id"] + ".voix.tar"))
     D = ep.minutage(lignes, dv)
+    if D["T"] < 3630:     # voix plus vive : on allonge les respirations pour tenir une heure
+        a, b = D["T"], ep.minutage(lignes, dv, 2.0)["T"]
+        D = ep.minutage(lignes, dv, min(1.8, 1 + (3630 - a) / max(1.0, b - a)))
     if D["T"] < 55 * 60:
         raise RuntimeError(f"épisode trop court : {D['T'] / 60:.0f} min")
     son.musique(D["T"], os.path.join(trav, "musique.wav"), int(m.get("graine_musique", 1000 + int(m["id"][:3]))))
@@ -220,7 +225,7 @@ def lancer(essai, choix=None, force=False):
             resume([f"## {NOM} : « {meta['titre_youtube']} » est déjà sur la chaîne", f"- https://youtu.be/{vid}"])
             return True
     m, D, mp4, doutes = fabriquer(base)
-    infos = [f"## {NOM}, {jour}", f"- {m['titre_youtube']}", f"- {D['T'] / 60:.0f} min, {len(D['clips'])} phrases, {len(doutes)} à surveiller à l'oreille", *rejets]
+    infos = [f"## {NOM}, {jour}", f"- {m['titre_youtube']}", f"- {D['T'] / 60:.0f} min, {len(D['clips'])} phrases, {len(doutes)} à surveiller à l'oreille, voix : {m.get('voix_utilisee', 'enregistrée')}", *rejets]
     if essai:
         resume(infos + ["- simulation : rien n'est publié, la vidéo est dans les artefacts"])
         return True

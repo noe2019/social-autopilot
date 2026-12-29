@@ -17,9 +17,9 @@ Tant que le secret est absent, rien n'est publié.
 |---|---|---|
 | `VEILLE_ACTIF` | (vide) | `false` pour mettre en pause |
 | `VEILLE_HEURE` | `20:00` | heure de publication, Toronto |
-| `VEILLE_VOIX` | `9` | voix, de 0 à 9 |
+| `VEILLE_VOIX` | `edge:fr-FR-VivienneMultilingualNeural` | voix. Homme : `edge:fr-FR-RemyMultilingualNeural`. La plus expressive : `gemini:Sulafat` (aussi `Achernar`, `Vindemiatrix`, `Algieba`), avec une clé Gemini facturée. Ancienne voix : `9` |
 
 ## Corriger ou retirer un épisode
 Chaque texte est dans `episodes/` au moins un jour avant sa publication : le modifier sur GitHub, ou supprimer ses fichiers. Pour utiliser une voix enregistrée, déposer `episodes/NNN-nom.voix.tar` contenant `000.ogg`, `001.ogg`… (une prise par phrase).
 
-Voix : Supertonic (modèle OpenRAIL-M). Police : EB Garamond (OFL). Bible : Segond 1910, domaine public. Images et musique : dessinées et composées par le code.
+Voix : Microsoft Edge (Vivienne), secours Supertonic (modèle OpenRAIL-M). Police : EB Garamond (OFL). Bible : Segond 1910, domaine public. Images et musique : dessinées et composées par le code.

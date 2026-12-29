@@ -38,7 +38,8 @@ Une vidéo d'environ une heure pour s'endormir : une nuit de la Bible, une inqui
 - `titre_youtube` (100 caractères au plus) : l'inquiétude d'abord, puis la nuit racontée. Varier la forme.
 - `accroche` : deux courts paragraphes. `tags` : 8 à 12.
 - `miniature` : 1 à 3 lignes de 12 caractères au plus. `miniature_decor` : figures à droite, car le texte est à gauche.
-- `prononciation` : seulement pour un nom mal dit, par exemple `{"Ésaü": "Éza-u"}`.
+- Éviter les phrases d'un ou deux mots isolées au milieu du récit : la voix les dit sèchement. Les garder pour les moments de lenteur.
+- `prononciation` : ne sert qu'à la voix de secours, pour un nom mal dit, par exemple `{"Ésaü": "Éza-u"}`.
 - `decors` : `{"ciel": …, "figures": [["arbre", x, taille]], "eau": 1, "graine": NNN}` ; `x` de 0 à 1920, taille de 0.8 à 1.5. **Mettre `graine` = numéro de l'épisode** pour que le relief change.
   - Ciels : soir, couchant, heure_bleue, nuit, voie_lactee, nuit_doree, nuit_lumiere, aube_froide, aurore, nuit_sombre, orage.
   - Figures : dormeur, marcheur, assis, debout, tentes, pierre, arbre, palmier, barque (avec `eau`), colonnes, ville, roseaux, puits, brebis, tombeau, feu, lampe.

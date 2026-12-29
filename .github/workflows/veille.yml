@@ -40,6 +40,8 @@ jobs:
       VEILLE_HEURE: ${{ vars.VEILLE_HEURE || '20:00' }}
       VEILLE_YT_PRIVACY: ${{ vars.VEILLE_YT_PRIVACY }}
       VEILLE_VOIX: ${{ vars.VEILLE_VOIX }}
+      VEILLE_VOIX_MODELE: ${{ vars.VEILLE_VOIX_MODELE }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       VEILLE_CACHE: /home/runner/.cache/veille
       OMP_NUM_THREADS: "1"
     steps:
@@ -58,7 +60,7 @@ jobs:
           path: |
             ~/.cache/veille
             ~/.cache/huggingface
-          key: veille-voix-1
+          key: veille-voix-2
       - name: Installer les outils
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libcairo2
