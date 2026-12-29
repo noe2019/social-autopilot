@@ -1,9 +1,10 @@
 # -*- coding: utf-8 -*-
-"""Narration. Deux moteurs :
-- « gemini:Sulafat » (défaut) : voix Google à qui l'on donne une consigne de jeu, paragraphe par paragraphe,
-  pour garder une intonation naturelle d'une phrase à l'autre ;
-- « 0 » à « 9 » : voix Supertonic, gratuite et sans quota, utilisée aussi en secours pour l'épisode entier.
-Dans les deux cas, tout est retranscrit par Whisper et recommencé si c'est mal dit."""
+"""Narration. Trois moteurs, choisis par la variable VEILLE_VOIX :
+- « edge:fr-FR-VivienneMultilingualNeural » (défaut) : voix neuronale Microsoft, gratuite ;
+- « gemini:Sulafat » : la plus expressive, on lui donne une consigne de jeu ; demande une clé Gemini
+  avec facturation (le palier gratuit s'arrête à 10 demandes par jour, un épisode en prend 15 à 25) ;
+- « 0 » à « 9 » : voix Supertonic, sans réseau, utilisée en dernier secours.
+Tout est retranscrit par Whisper et recommencé si c'est mal dit. Jamais deux voix dans un épisode."""
 import base64
 import difflib
 import glob
@@ -20,11 +21,10 @@ from .episode import norm, phrases
 CACHE = os.getenv("VEILLE_CACHE", os.path.expanduser("~/.cache/veille"))
 PAQUETS = ["donki-lle-voice-multi", "donki-lle-voice-multi-2", "donki-lle-voice-multi-3"]
 VERSION = "0.1.1"
-CHOIX = (os.getenv("VEILLE_VOIX") or "gemini:Sulafat").strip()
+CHOIX = (os.getenv("VEILLE_VOIX") or "edge:fr-FR-VivienneMultilingualNeural").strip()
 VOIX = int(CHOIX) if CHOIX.isdigit() else 9
-# Palier gratuit : 10 demandes par jour et par modèle (décembre 2026). Un épisode en utilise 8.
-MODELES = (os.getenv("VEILLE_VOIX_MODELE") or "gemini-3.8-flash-tts,gemini-3.8-flash-lite-tts").split(",")
-BUDGET = int(os.getenv("VEILLE_VOIX_DEMANDES") or 10)
+MODELES = (os.getenv("VEILLE_VOIX_MODELE") or "gemini-3.8-flash-tts").split(",")
+BUDGET = int(os.getenv("VEILLE_VOIX_DEMANDES") or 45)          # demandes Gemini par épisode, au plus
 PRON = {"Charan": "Karane", "Beer Schéba": "Ber Chéba", "Luz.": "Louz.", "aîné": "éné", "Ésaü": "Éza-u"}
 
 
@@ -213,9 +213,10 @@ def _decouper(w, textes, whisper):
     return out
 
 
-def _paragraphes(ph, nombre=8):
+def _paragraphes(ph, nombre=None):
     """Découpe l'épisode en `nombre` longs passages, de préférence avant une phrase de récit :
-    la voix garde son élan, et l'épisode tient dans le quota gratuit du jour."""
+    la voix garde son élan. Au-delà d'environ 1 300 caractères, Gemini interrompt souvent le son."""
+    nombre = nombre or max(1, round(sum(len(t) for t, _, _ in ph) / 1250))
     cible = sum(len(t) for t, _, _ in ph) / nombre
     g, n = [[]], 0
     for i, (t, genre, _) in enumerate(ph):
@@ -293,6 +294,96 @@ def _gemini_tout(ph, pron, dossier, nom, modele_voix):
     return bilan
 
 
+# --- Voix Edge -----------------------------------------------------------------------------------
+# (débit, hauteur) : le récit coule, l'Écriture se pose, la prière ralentit encore
+JEU = {"": ("-17%", "-3Hz"), ">": ("-21%", "-5Hz"), "&": ("-23%", "-5Hz")}
+
+
+def respirer(w, sr=44100, facteur=1.7, maxi=1.3):
+    """Allonge les petits silences à l'intérieur d'une phrase : la voix prend le temps de respirer."""
+    import numpy as np
+    pas = int(.01 * sr)
+    n = len(w) // pas
+    niv = np.sqrt((w[:n * pas].reshape(n, pas) ** 2).mean(1))
+    calme = niv < max(.004, float(np.percentile(niv, 90)) * .03)
+    voix_ = np.where(~calme)[0]
+    if not len(voix_):
+        return w
+    out, k, dernier = [], int(voix_[0]), 0
+    while k < voix_[-1]:
+        if not calme[k]:
+            k += 1
+            continue
+        j = k
+        while j < voix_[-1] and calme[j]:
+            j += 1
+        d = (j - k) * pas / sr
+        if d >= .16:
+            m = (k + j) // 2 * pas
+            out += [w[dernier:m], np.zeros(int(min(maxi, d * (facteur - 1)) * sr), w.dtype)]
+            dernier = m
+        k = j
+    return np.concatenate(out + [w[dernier:]])
+
+
+def _edge_tout(ph, dossier, nom):
+    import edge_tts
+    import numpy as np
+    import soundfile as sf
+    from concurrent.futures import ThreadPoolExecutor
+    from faster_whisper import WhisperModel
+    from scipy.signal import resample_poly
+
+    def prise(i, essai=0):
+        t, genre, _ = ph[i]
+        debit, haut = JEU[genre]
+        f, err = os.path.join(dossier, f"{i:03d}_{essai}"), None
+        for k in range(6):
+            try:
+                edge_tts.Communicate(t.replace("…", "."), nom, rate=debit if not essai else f"{int(debit[:-1]) + 4 * essai}%", pitch=haut).save_sync(f + ".mp3")
+                if os.path.getsize(f + ".mp3") > 1500:
+                    break
+                err = "son vide"
+            except Exception as e:
+                err = str(e)[:200]
+            time.sleep(4 * (k + 1))
+        else:
+            raise RuntimeError(f"Edge : {err}")
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f + ".mp3", "-ar", "44100", "-ac", "1", f + ".wav"], check=True)
+        w, _ = sf.read(f + ".wav", dtype="float32")
+        os.remove(f + ".mp3")
+        os.remove(f + ".wav")
+        return w
+
+    w8 = WhisperModel(os.getenv("VEILLE_WHISPER") or "small", device="cpu", compute_type="int8", cpu_threads=os.cpu_count() or 2)
+
+    def note(w, t):
+        g, _ = w8.transcribe(resample_poly(w, 160, 441).astype("float32"), language="fr", beam_size=1, condition_on_previous_text=False)
+        h = " ".join(q.text for q in g)
+        return difflib.SequenceMatcher(None, norm(t), norm(h), autojunk=False).ratio(), h
+
+    bilan = []
+    with ThreadPoolExecutor(3) as px:
+        for i, w in enumerate(px.map(prise, range(len(ph)))):
+            t = ph[i][0]
+            r, h = note(w, t)
+            for essai in (1, 2):
+                if r > .88 or len(norm(t)) < 12:
+                    break
+                w2 = prise(i, essai)
+                r2, h2 = note(w2, t)
+                if r2 > r:
+                    w, r, h = w2, r2, h2
+            v = np.abs(w) > .02
+            w = w * (.085 / max(1e-4, float(np.sqrt((w[v] ** 2).mean()))) if v.any() else 1.0)
+            sf.write(os.path.join(dossier, f"{i:03d}.wav"), np.clip(respirer(w), -.98, .98), 44100)
+            bilan.append((i, round(r, 3), t, h))
+    rates = [x for x in bilan if x[1] < .6 and len(x[2]) > 15]
+    if len(rates) > 3:
+        raise RuntimeError(f"{len(rates)} phrases mal dites, par exemple « {rates[0][2]} »")
+    return bilan
+
+
 def narrer(lignes, m, dossier, procs=None):
     """Une voix .wav par phrase. Renvoie les phrases douteuses [(n°, note, texte, entendu)]."""
     from multiprocessing import get_context
@@ -308,18 +399,22 @@ def narrer(lignes, m, dossier, procs=None):
         if n != len(liste):
             raise RuntimeError(f"voix enregistrée : {n} fichiers pour {len(liste)} phrases")
         return []
-    if CHOIX.startswith("gemini:"):
+    essais = []
+    if CHOIX.startswith("gemini:") and os.getenv("GEMINI_API_KEY"):
         nom = CHOIX.split(":", 1)[1]
-        for mod in MODELES if os.getenv("GEMINI_API_KEY") else []:
-            try:
-                res = _gemini_tout(phrases(lignes), m.get("prononciation", {}), dossier, nom, mod.strip())
-                m["voix_utilisee"] = f"{nom} ({mod.strip()})"
-                return sorted((x for x in res if x[1] < .9), key=lambda x: x[1])
-            except Exception as e:                      # jamais deux voix dans un épisode : on recommence tout
-                print(f"   ⚠ {mod} : {str(e)[:500]}", flush=True)
-                shutil.rmtree(dossier)
-                os.makedirs(dossier)
-        print("   ⚠ voix Gemini indisponible : voix de secours pour tout l'épisode", flush=True)
+        essais += [(f"{nom} ({x.strip()})", lambda x=x: _gemini_tout(phrases(lignes), {}, dossier, nom, x.strip())) for x in MODELES]
+    if not CHOIX.isdigit():
+        voix_edge = CHOIX.split(":", 1)[1] if CHOIX.startswith("edge:") else "fr-FR-VivienneMultilingualNeural"
+        essais.append((voix_edge, lambda: _edge_tout(phrases(lignes), dossier, voix_edge)))
+    for titre, dire in essais:
+        try:
+            res = dire()
+            m["voix_utilisee"] = titre
+            return sorted((x for x in res if x[1] < .9), key=lambda x: x[1])
+        except Exception as e:                          # jamais deux voix dans un épisode : on recommence tout
+            print(f"   ⚠ {titre} indisponible : {str(e)[:500]}", flush=True)
+            shutil.rmtree(dossier)
+            os.makedirs(dossier)
     m["voix_utilisee"] = f"secours ({VOIX})"
     modele()
     n = procs or max(1, (os.cpu_count() or 2) - 1)
