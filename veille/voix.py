@@ -115,40 +115,47 @@ class Quota(Exception):
     pass
 
 
-def _gemini(texte, style, nom, modele_voix):
-    """Un paragraphe → signal mono 44,1 kHz."""
+def _gemini(textes, style, nom, modele_voix):
+    """Un passage → signal mono 44,1 kHz. Une demande ratée compte aussi dans le quota : peu de relances."""
     import requests
     import soundfile as sf
-    corps = {"model": modele_voix, "input": [{"type": "user_input", "content": [{"type": "text", "text": texte,
-             "annotations": [{"type": "speech_metadata", "style": style}]}]}],
+    if "3.8" in modele_voix:
+        contenu = {"type": "text", "text": " <long pause> ".join(textes), "annotations": [{"type": "speech_metadata", "style": style}]}
+    else:                                               # modèles précédents : la consigne se donne en toutes lettres
+        contenu = {"type": "text", "text": f"Read this aloud in French, {style}. Leave a long silence between paragraphs:\n\n" + "\n\n".join(textes)}
+    corps = {"model": modele_voix, "input": [{"type": "user_input", "content": [contenu]}],
              "response_format": {"type": "audio"}, "generation_config": {"speech_config": [{"voice": nom}]}}
     err = ""
-    for k in range(6):
+    for k in range(3):
+        t0 = time.time()
         try:
-            r = requests.post("https://generativelanguage.googleapis.com/v1beta/interactions", json=corps, timeout=240,
+            r = requests.post("https://generativelanguage.googleapis.com/v1beta/interactions", json=corps, timeout=900,
                               headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"]})
         except requests.RequestException as e:
             err = type(e).__name__
-            time.sleep(10 * (k + 1))
-            continue
-        if r.status_code == 200:
-            a = [c for x in r.json().get("steps", []) for c in (x.get("content") or []) if c.get("type") == "audio"]
-            if a:
-                f = os.path.join(CACHE, f"g{os.getpid()}_{time.time_ns()}")
-                os.makedirs(CACHE, exist_ok=True)
-                with open(f, "wb") as o:
-                    o.write(base64.b64decode(a[-1]["data"]))
-                subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f, "-ar", "44100", "-ac", "1", "-f", "wav", f + ".wav"], check=True)
-                w, _ = sf.read(f + ".wav", dtype="float32")
-                os.remove(f)
-                os.remove(f + ".wav")
-                return w
-            err = "réponse sans audio"
         else:
-            err = f"HTTP {r.status_code} {r.text[:400]}"
-            if r.status_code in (400, 401, 403, 404) or (r.status_code == 429 and re.search(r"per.?day|daily", r.text, re.I)):
-                raise Quota(err)
-        time.sleep(20 * (k + 1) if "429" in err else 6 * (k + 1))
+            if r.status_code == 200:
+                a = [c for x in r.json().get("steps", []) for c in (x.get("content") or []) if c.get("type") == "audio"]
+                if a:
+                    os.makedirs(CACHE, exist_ok=True)
+                    f = os.path.join(CACHE, f"g{os.getpid()}_{time.time_ns()}")
+                    b = base64.b64decode(a[-1]["data"])
+                    with open(f, "wb") as o:
+                        o.write(b)
+                    brut = [] if b[:4] == b"RIFF" else ["-f", "s16le", "-ar", "24000", "-ac", "1"]
+                    subprocess.run(["ffmpeg", "-v", "error", "-y", *brut, "-i", f, "-ar", "44100", "-ac", "1", "-f", "wav", f + ".wav"], check=True)
+                    w, _ = sf.read(f + ".wav", dtype="float32")
+                    os.remove(f)
+                    os.remove(f + ".wav")
+                    print(f"      passage de {sum(map(len, textes))} caractères : {len(w) / 44100:.0f} s de voix en {time.time() - t0:.0f} s", flush=True)
+                    return w
+                err = f"réponse sans audio {r.text[:300]}"
+            else:
+                err = f"HTTP {r.status_code} {r.text[:400]}"
+                if r.status_code in (400, 401, 403, 404) or (r.status_code == 429 and re.search(r"per.?day|daily", r.text, re.I)):
+                    raise Quota(err)
+        print(f"      demande ratée après {time.time() - t0:.0f} s : {err[:300]}", flush=True)
+        time.sleep(35 if "429" in err else 10)
     raise Quota(err)
 
 
@@ -229,8 +236,23 @@ def _gemini_tout(ph, pron, dossier, nom, modele_voix):
     w8 = WhisperModel(os.getenv("VEILLE_WHISPER") or "small", device="cpu", compute_type="int8", cpu_threads=max(1, (os.cpu_count() or 2) - 1))
     bilan, appels, relances = [], 0, 0
 
-    def demander(bloc):
-        return _gemini(" <long pause> ".join(_oral(t, pron) for _, t in bloc), STYLE, nom, modele_voix)
+    def demander(bloc, neuf=False):
+        import hashlib
+        import soundfile as sf
+        L = [_oral(t, pron) for _, t in bloc]
+        # chaque passage réussi est gardé (cache GitHub) : une relance du robot ne le redemande pas
+        os.makedirs(os.path.join(CACHE, "passages"), exist_ok=True)
+        f = os.path.join(CACHE, "passages", hashlib.sha256("|".join([modele_voix, nom, STYLE, *L]).encode()).hexdigest()[:24])
+        if not neuf and os.path.exists(f + ".ogg"):
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f + ".ogg", "-ar", "44100", "-ac", "1", f + ".wav"], check=True)
+            w, _ = sf.read(f + ".wav", dtype="float32")
+            os.remove(f + ".wav")
+            return w
+        w = _gemini(L, STYLE, nom, modele_voix)
+        sf.write(f + ".wav", w, 44100)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f + ".wav", "-c:a", "libopus", "-b:a", "64k", f + ".ogg"], check=True)
+        os.remove(f + ".wav")
+        return w
 
     def ecrire(w, bloc, dec):
         voise = np.abs(w) > .02
@@ -262,7 +284,7 @@ def _gemini_tout(ph, pron, dossier, nom, modele_voix):
                 ecrire(w, bloc, dec)
             elif avant is None and len(blocs) + relances < BUDGET:
                 relances += 1
-                file.append((bloc, px.submit(demander, bloc), (w, dec)))
+                file.append((bloc, px.submit(demander, bloc, True), (w, dec)))
             elif mal(dec) <= max(1, len(bloc) // 15):
                 ecrire(w, bloc, dec)
             else:

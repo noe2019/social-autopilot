@@ -30,19 +30,13 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  veille:
-    # pause : variable VEILLE_ACTIF = false
-    if: github.event_name == 'workflow_dispatch' || vars.VEILLE_ACTIF != 'false'
+  narration:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
-    timeout-minutes: 200
+    timeout-minutes: 60
     env:
-      YT_TOKEN_JSON: ""
-      VEILLE_HEURE: ${{ vars.VEILLE_HEURE || '20:00' }}
-      VEILLE_YT_PRIVACY: ${{ vars.VEILLE_YT_PRIVACY }}
-      VEILLE_VOIX: ${{ vars.VEILLE_VOIX }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-      VEILLE_CACHE: /home/runner/.cache/veille
-      OMP_NUM_THREADS: "1"
+      VEILLE_CACHE: ${{ github.workspace }}/veille/audition/cache
     steps:
       - uses: actions/checkout@v6
         with:
@@ -50,50 +44,11 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-          cache: pip
-          cache-dependency-path: |
-            requirements.txt
-            veille/requirements.txt
-      - uses: actions/cache@v5
-        with:
-          path: |
-            ~/.cache/veille
-            ~/.cache/huggingface
-          key: veille-voix-1
-      - name: Installer les outils
-        run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libcairo2
-          pip install -q -r requirements.txt -r veille/requirements.txt
-          df -h / | tail -1
-      - name: Créer et publier
-        env:
-          VEILLE_VOIX_MODELE: gemini-3.8-flash-lite-tts
-          ESSAI: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
-          VERIF: ${{ inputs.check }}
-          EPISODE: ${{ inputs.episode }}
-        run: |
-          ARGS=()
-          if [ "$VERIF" = "true" ]; then ARGS+=(--check)
-          elif [ "$ESSAI" = "true" ]; then ARGS+=(--dry-run); fi
-          if [ -n "$EPISODE" ]; then ARGS+=(--episode "$EPISODE"); fi
-          python -m veille.main "${ARGS[@]}"
-      - name: Garder la vidéo 3 jours
-        if: always()
-        uses: actions/upload-artifact@v6
-        with:
-          name: veille-${{ github.run_id }}
-          path: |
-            output/veille/*.mp4
-            output/veille/*.jpg
-            output/veille/*.srt
-            output/veille/*.txt
-          retention-days: 3
-          if-no-files-found: ignore
-      - name: Rapporter le son
-        if: always()
-        run: |
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q requests numpy scipy soundfile faster-whisper
+          PYTHONPATH=. python -u veille/essai_voix.py 002-tempete gemini-3.1-flash-tts-preview Sulafat | tee veille/audition/journal.txt
+      - run: |
           git config user.name "la-quatrieme-veille"
           git config user.email "actions@users.noreply.github.com"
-          for f in output/veille/*.mp4; do ffmpeg -v error -y -i "$f" -vn -ac 1 -c:a libopus -b:a 48k veille/audition/$(basename "${f%.mp4}").ogg; done
-          cp output/veille/*.srt output/veille/*.voix.tar veille/audition/ || true
-          git add veille/audition && git commit -m "Essai complet" && git push origin HEAD:essai-voix
+          git add -A veille/audition && git commit -m "Narration" && git push origin HEAD:essai-voix
