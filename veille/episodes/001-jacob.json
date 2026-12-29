@@ -1,0 +1,128 @@
+{
+ "numero": 1,
+ "titre_youtube": "Prière pour dormir quand demain fait peur | La nuit de Jacob (1 h, psaumes et musique)",
+ "passage": "Genèse 28, 10 à 22",
+ "accroche": "Demain te fait peur ? Pose la tête. Cette nuit, tu dors à côté de Jacob, seul sur la route, une pierre pour oreiller. C'est là que Dieu lui dit : je te garderai partout où tu iras.\n\nUne heure de récit, de psaumes et de prière, en quatre veilles, puis de la musique seule pour finir la nuit.",
+ "miniature": [
+  "DEMAIN",
+  "TE FAIT",
+  "PEUR ?"
+ ],
+ "miniature_decor": "echelle2",
+ "playlist": "Les nuits de la Bible",
+ "graine_musique": 28,
+ "tags": [
+  "prière pour dormir",
+  "prière du soir",
+  "prière avant de dormir",
+  "psaumes pour dormir",
+  "psaume 91",
+  "psaume 23",
+  "psaume 121",
+  "bible pour dormir",
+  "histoire de Jacob",
+  "échelle de Jacob",
+  "prière anxiété"
+ ],
+ "decors": {
+  "seuil": {
+   "ciel": "soir",
+   "figures": [
+    [
+     "tentes",
+     700,
+     1
+    ]
+   ]
+  },
+  "depart1": {
+   "ciel": "couchant",
+   "figures": [
+    [
+     "marcheur",
+     1180,
+     1.25
+    ]
+   ]
+  },
+  "depart2": {
+   "ciel": "heure_bleue"
+  },
+  "pierre1": {
+   "ciel": "nuit",
+   "figures": [
+    [
+     "dormeur",
+     560,
+     1.5
+    ]
+   ]
+  },
+  "pierre2": {
+   "ciel": "voie_lactee",
+   "figures": [
+    [
+     "dormeur",
+     1350,
+     0.8
+    ]
+   ]
+  },
+  "echelle1": {
+   "ciel": "nuit_doree",
+   "echelle": 0.45,
+   "figures": [
+    [
+     "dormeur",
+     560,
+     1.5
+    ]
+   ],
+   "texte_x": 640,
+   "texte_l": 900
+  },
+  "echelle2": {
+   "ciel": "nuit_lumiere",
+   "echelle": 1.0,
+   "figures": [
+    [
+     "dormeur",
+     560,
+     1.5
+    ]
+   ],
+   "texte_x": 640,
+   "texte_l": 900
+  },
+  "aube1": {
+   "ciel": "aube_froide",
+   "figures": [
+    [
+     "pierre",
+     620,
+     1.5
+    ]
+   ]
+  },
+  "aube2": {
+   "ciel": "aurore",
+   "figures": [
+    [
+     "pierre",
+     620,
+     1.5
+    ]
+   ]
+  },
+  "silence": {
+   "ciel": "nuit_sombre",
+   "figures": [
+    [
+     "pierre",
+     620,
+     1.5
+    ]
+   ]
+  }
+ }
+}
