@@ -67,6 +67,7 @@ jobs:
           df -h / | tail -1
       - name: Créer et publier
         env:
+          VEILLE_VOIX_MODELE: gemini-3.8-flash-lite-tts
           ESSAI: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
           VERIF: ${{ inputs.check }}
           EPISODE: ${{ inputs.episode }}
@@ -94,5 +95,5 @@ jobs:
           git config user.name "la-quatrieme-veille"
           git config user.email "actions@users.noreply.github.com"
           for f in output/veille/*.mp4; do ffmpeg -v error -y -i "$f" -vn -ac 1 -c:a libopus -b:a 48k veille/audition/$(basename "${f%.mp4}").ogg; done
-          cp output/veille/*.srt veille/audition/ || true
+          cp output/veille/*.srt output/veille/*.voix.tar veille/audition/ || true
           git add veille/audition && git commit -m "Essai complet" && git push origin HEAD:essai-voix

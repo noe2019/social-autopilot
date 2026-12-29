@@ -22,7 +22,9 @@ PAQUETS = ["donki-lle-voice-multi", "donki-lle-voice-multi-2", "donki-lle-voice-
 VERSION = "0.1.1"
 CHOIX = (os.getenv("VEILLE_VOIX") or "gemini:Sulafat").strip()
 VOIX = int(CHOIX) if CHOIX.isdigit() else 9
-MODELE = os.getenv("VEILLE_VOIX_MODELE") or "gemini-3.8-flash-tts"
+# Palier gratuit : 10 demandes par jour et par modèle (décembre 2026). Un épisode en utilise 8.
+MODELES = (os.getenv("VEILLE_VOIX_MODELE") or "gemini-3.8-flash-tts,gemini-3.8-flash-lite-tts").split(",")
+BUDGET = int(os.getenv("VEILLE_VOIX_DEMANDES") or 10)
 PRON = {"Charan": "Karane", "Beer Schéba": "Ber Chéba", "Luz.": "Louz.", "aîné": "éné", "Ésaü": "Éza-u"}
 
 
@@ -113,11 +115,11 @@ class Quota(Exception):
     pass
 
 
-def _gemini(texte, style, nom):
+def _gemini(texte, style, nom, modele_voix):
     """Un paragraphe → signal mono 44,1 kHz."""
     import requests
     import soundfile as sf
-    corps = {"model": MODELE, "input": [{"type": "user_input", "content": [{"type": "text", "text": texte,
+    corps = {"model": modele_voix, "input": [{"type": "user_input", "content": [{"type": "text", "text": texte,
              "annotations": [{"type": "speech_metadata", "style": style}]}]}],
              "response_format": {"type": "audio"}, "generation_config": {"speech_config": [{"voice": nom}]}}
     err = ""
@@ -204,26 +206,31 @@ def _decouper(w, textes, whisper):
     return out
 
 
-def _paragraphes(ph, maxi=1300, nb=16):
-    """Regroupe les phrases qui se suivent : la voix garde son élan, et chaque appel compte dans le quota."""
-    g = [[]]
-    for i, (t, _, _) in enumerate(ph):
-        if g[-1] and (sum(len(x[1]) for x in g[-1]) + len(t) > maxi or len(g[-1]) >= nb):
+def _paragraphes(ph, nombre=8):
+    """Découpe l'épisode en `nombre` longs passages, de préférence avant une phrase de récit :
+    la voix garde son élan, et l'épisode tient dans le quota gratuit du jour."""
+    cible = sum(len(t) for t, _, _ in ph) / nombre
+    g, n = [[]], 0
+    for i, (t, genre, _) in enumerate(ph):
+        plein = n >= cible * .93 and genre == "" or n >= cible * 1.12
+        if g[-1] and plein and len(g) < nombre:
             g.append([])
+            n = 0
         g[-1].append((i, t))
+        n += len(t)
     return g
 
 
-def _gemini_tout(ph, pron, dossier, nom):
+def _gemini_tout(ph, pron, dossier, nom, modele_voix):
     import numpy as np
     import soundfile as sf
     from concurrent.futures import ThreadPoolExecutor
     from faster_whisper import WhisperModel
     w8 = WhisperModel(os.getenv("VEILLE_WHISPER") or "small", device="cpu", compute_type="int8", cpu_threads=max(1, (os.cpu_count() or 2) - 1))
-    bilan, appels = [], 0
+    bilan, appels, relances = [], 0, 0
 
     def demander(bloc):
-        return _gemini(" <long pause> ".join(_oral(t, pron) for _, t in bloc), STYLE, nom)
+        return _gemini(" <long pause> ".join(_oral(t, pron) for _, t in bloc), STYLE, nom, modele_voix)
 
     def ecrire(w, bloc, dec):
         voise = np.abs(w) > .02
@@ -233,26 +240,33 @@ def _gemini_tout(ph, pron, dossier, nom):
             bilan.append((i, round(r, 3), t, h))
 
     blocs = _paragraphes(ph)
-    print(f"   voix Gemini « {nom} » : {len(blocs)} paragraphes", flush=True)
+    print(f"   voix Gemini « {nom} » ({modele_voix}) : {len(blocs)} passages", flush=True)
     with ThreadPoolExecutor(2) as px:
-        file = [(b, px.submit(demander, b), 0) for b in blocs]
+        file = [(b, px.submit(demander, b), None) for b in blocs]
         while file:
-            bloc, fut, essai = file.pop(0)
-            w = fut.result()
-            appels += 1
-            dec = _decouper(w, [t for _, t in bloc], w8)
-            longs = [r for (_, _, r, _), (_, t) in zip(dec or [], bloc) if len(norm(t)) > 12]
-            courts = [r for (_, _, r, _), (_, t) in zip(dec or [], bloc) if len(norm(t)) <= 12]
-            bon = dec is not None and all(r > .8 for r in longs) and all(r > .5 for r in courts)
-            if bon or (essai >= 2 and len(bloc) == 1 and dec):
+            bloc, fut, avant = file.pop(0)
+            try:
+                w = fut.result()
+                appels += 1
+                dec = _decouper(w, [t for _, t in bloc], w8)
+            except Quota:
+                if avant is None:
+                    for _, f, _ in file:
+                        f.cancel()
+                    raise
+                w, dec = None, None                                     # la première prise servira
+            mal = lambda d: 999 if d is None else sum(len(norm(t)) > 12 and r < .75 for (_, _, r, _), (_, t) in zip(d, bloc))
+            if avant is not None and mal(avant[1]) <= mal(dec):          # garder la meilleure des deux prises
+                w, dec = avant
+            if mal(dec) == 0 or (avant is not None and mal(dec) <= max(1, len(bloc) // 15)):
                 ecrire(w, bloc, dec)
-            elif essai >= 4:
-                raise RuntimeError(f"voix Gemini : passage impossible à dire correctement : {bloc[0][1][:80]}")
-            elif essai >= 1 and len(bloc) > 1:                           # deux échecs : on coupe le paragraphe
-                m = len(bloc) // 2
-                file += [(x, px.submit(demander, x), 1) for x in (bloc[:m], bloc[m:])]
+            elif avant is None and len(blocs) + relances < BUDGET:
+                relances += 1
+                file.append((bloc, px.submit(demander, bloc), (w, dec)))
+            elif mal(dec) <= max(1, len(bloc) // 15):
+                ecrire(w, bloc, dec)
             else:
-                file.append((bloc, px.submit(demander, bloc), essai + 1))
+                raise RuntimeError(f"passage mal dit ({mal(dec)} phrases) : {bloc[0][1][:80]}")
     print(f"   {appels} appels à Gemini", flush=True)
     return bilan
 
@@ -273,16 +287,17 @@ def narrer(lignes, m, dossier, procs=None):
             raise RuntimeError(f"voix enregistrée : {n} fichiers pour {len(liste)} phrases")
         return []
     if CHOIX.startswith("gemini:"):
-        try:
-            if not os.getenv("GEMINI_API_KEY"):
-                raise Quota("clé GEMINI_API_KEY absente")
-            res = _gemini_tout(phrases(lignes), {k: v for k, v in m.get("prononciation", {}).items()}, dossier, CHOIX.split(":", 1)[1])
-            m["voix_utilisee"] = CHOIX
-            return sorted((x for x in res if x[1] < .9), key=lambda x: x[1])
-        except Exception as e:                          # jamais deux voix dans un épisode : on recommence tout
-            print(f"   ⚠ voix Gemini indisponible, voix de secours pour tout l'épisode : {str(e)[:500]}", flush=True)
-            shutil.rmtree(dossier)
-            os.makedirs(dossier)
+        nom = CHOIX.split(":", 1)[1]
+        for mod in MODELES if os.getenv("GEMINI_API_KEY") else []:
+            try:
+                res = _gemini_tout(phrases(lignes), m.get("prononciation", {}), dossier, nom, mod.strip())
+                m["voix_utilisee"] = f"{nom} ({mod.strip()})"
+                return sorted((x for x in res if x[1] < .9), key=lambda x: x[1])
+            except Exception as e:                      # jamais deux voix dans un épisode : on recommence tout
+                print(f"   ⚠ {mod} : {str(e)[:500]}", flush=True)
+                shutil.rmtree(dossier)
+                os.makedirs(dossier)
+        print("   ⚠ voix Gemini indisponible : voix de secours pour tout l'épisode", flush=True)
     m["voix_utilisee"] = f"secours ({VOIX})"
     modele()
     n = procs or max(1, (os.cpu_count() or 2) - 1)
@@ -293,3 +308,13 @@ def narrer(lignes, m, dossier, procs=None):
     if len(ratees) > 3:
         raise RuntimeError(f"voix : {len(ratees)} phrases incompréhensibles, par exemple « {ratees[0][2]} »")
     return sorted((x for x in res if x[1] < .9), key=lambda x: x[1])
+
+
+def archiver(dossier, tar):
+    """Garde les phrases enregistrées : un épisode refait réutilise la même voix, sans nouvelle demande."""
+    with tarfile.open(tar, "w") as t:
+        for f in sorted(glob.glob(os.path.join(dossier, "[0-9][0-9][0-9].wav"))):
+            o = f[:-4] + ".ogg"
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f, "-c:a", "libopus", "-b:a", "48k", o], check=True)
+            t.add(o, os.path.basename(o))
+            os.remove(o)

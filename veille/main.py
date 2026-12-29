@@ -71,8 +71,10 @@ def fabriquer(base):
     dit(f"voix prête, {len(doutes)} phrase(s) à surveiller")
     for i, r, s, h in doutes[:12]:
         print(f"      {i} ({r}) « {s} » → « {h.strip()} »")
+    if "voix_utilisee" in m and not m["voix_utilisee"].startswith("secours"):
+        voix.archiver(dv, os.path.join(SORTIE, m["id"] + ".voix.tar"))
     D = ep.minutage(lignes, dv)
-    if D["T"] < 3630 and "voix_utilisee" in m:     # voix plus vive : on allonge les respirations pour tenir une heure
+    if D["T"] < 3630:     # voix plus vive : on allonge les respirations pour tenir une heure
         a, b = D["T"], ep.minutage(lignes, dv, 2.0)["T"]
         D = ep.minutage(lignes, dv, min(1.8, 1 + (3630 - a) / max(1.0, b - a)))
     if D["T"] < 55 * 60:
