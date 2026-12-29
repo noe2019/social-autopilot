@@ -23,6 +23,7 @@ SORTIE = os.path.join(RACINE, "output", "veille")
 HISTO = os.path.join(ep.ICI, "data", "historique.json")
 TZ = ZoneInfo("America/Toronto")
 NOM = "La Quatrième Veille"
+PLAYLIST = "Les nuits de la Bible"
 HEURE = (os.getenv("VEILLE_HEURE") or "20:00").strip()
 
 
@@ -119,6 +120,39 @@ def deja_en_ligne(titre):
     return next((x["snippet"]["resourceId"]["videoId"] for x in r.get("items", []) if ep.norm(x["snippet"]["title"]) == ep.norm(titre)), None)
 
 
+def playlist_de(episode):
+    f = os.path.join(ep.ICI, "episodes", episode)
+    return (ep.charger(f)[1].get("playlist") if os.path.exists(f + ".json") else None) or PLAYLIST
+
+
+def ranger(yt, vid, titre, attentes=(0, 15, 30, 60, 120)):
+    """Range la vidéo dans la playlist, une seule fois. YouTube refuse parfois (erreur 409),
+    surtout si la playlist vient d'être créée : on regarde si elle y est déjà, sinon on réessaie."""
+    from autopilot import config, youtube
+
+    def presente():
+        f = os.path.join(config.DATA_DIR, "playlists.json")
+        if not os.path.exists(f):
+            return False
+        with open(f, encoding="utf-8") as g:
+            pid = json.load(g).get(f"main|fr|{titre}")
+        return bool(pid and yt.playlistItems().list(part="id", playlistId=pid, videoId=vid).execute().get("items"))
+
+    erreur = None
+    for a in attentes:
+        time.sleep(a)
+        try:
+            if presente():
+                return
+            youtube.add_to_playlist(vid, titre, "fr")
+            return
+        except Exception as e:
+            erreur = e
+            print(f"   … playlist : {str(e)[:120]}")
+    if not presente():
+        raise erreur
+
+
 def publier(m, D, mp4, quand):
     """Envoi en privé, programmé pour devenir public à l'heure dite."""
     from autopilot import config, youtube
@@ -148,7 +182,9 @@ def publier(m, D, mp4, quand):
     essai("sous-titres", lambda: yt.captions().insert(part="snippet", body={"snippet": {"videoId": vid, "language": "fr", "name": ""}},
                                                      media_body=MediaFileUpload(mp4[:-4] + ".srt", mimetype="application/octet-stream")).execute())
     config.DATA_DIR = os.path.join(ep.ICI, "data")
-    essai("playlist", lambda: youtube.add_to_playlist(vid, m.get("playlist") or "Les nuits de la Bible", "fr"))
+    essai("playlist", lambda: ranger(yt, vid, m.get("playlist") or PLAYLIST))
+    for x in historique()[-10:]:                   # rattrape les épisodes récents restés hors playlist
+        essai(f"playlist ({x['episode']})", lambda x=x: ranger(yt, x["youtube"], playlist_de(x["episode"]), (0, 20)))
     return vid, notes
 
 
