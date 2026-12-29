@@ -833,5 +833,45 @@
       "https://www.shortwave.com"
     ],
     "ok": true
+  },
+  {
+    "date": "2026-12-29",
+    "slot": "pm",
+    "format": "methode",
+    "episode": 5,
+    "theme": "automation",
+    "source": "en = gemini:gemini-3.5-flash-lite · fr = gemini:gemini-3.5-flash-lite",
+    "tool": {
+      "en": "Make.com",
+      "fr": "ChatGPT"
+    },
+    "titles": {
+      "en": "Automate repetitive tasks and clear your invoice backlog #Shorts",
+      "fr": "Comment automatiser une tache sur excel en trente secondes #Shorts"
+    },
+    "brief": {
+      "en": "Zero manual data entry for all your pending invoices right now. Make.com : Open Make.com ; Add AI module ; Connect Sheet",
+      "fr": "Voici ton tableau Excel rempli et nettoyé en un clic grâce à l'intelligence artificielle. ChatGPT : Ouvrir l'outil et copier ; Coller la consigne exacte ; Récupérer le résultat"
+    },
+    "voice": {
+      "en": "Edge TTS en-US-AndrewMultilingualNeural",
+      "fr": "Edge TTS fr-CA-SylvieNeural"
+    },
+    "youtube": {
+      "en": "9ta8H2FKLVk",
+      "fr": "xZdk1AeQ388"
+    },
+    "instagram": "17919779946476871",
+    "facebook": "1055516176894155",
+    "errors": [],
+    "warnings": [
+      "Playlist [en] : <HttpError 403 when requesting https://youtube.googleapis.com/youtube/v3/playlistItems?part=snippet&alt=json returned \"Forbidden\". Details: \"[{'message': 'Forbi"
+    ],
+    "attempts": 1,
+    "queries": {
+      "en": "automate repetitive tasks",
+      "fr": "automatiser une tache sur excel"
+    },
+    "ok": true
   }
 ]
