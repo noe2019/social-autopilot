@@ -8,5 +8,13 @@
   "notes": [
    "playlist : <HttpError 409 when requesting https://youtube.googleapis.com/youtube/v3/playlistItems?part=snippet&alt=json returned \"Requested entity already exists\". Details"
   ]
+ },
+ {
+  "date": "2026-12-29",
+  "episode": "002-tempete",
+  "titre": "Quand tout tangue : prière pour dormir au milieu de la tempête | Une nuit sur le lac (1 h)",
+  "youtube": "co2hzfIUGzI",
+  "publie_a": "20:00",
+  "notes": []
  }
 ]
