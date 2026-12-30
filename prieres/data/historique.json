@@ -40,5 +40,26 @@
   "ok": true,
   "erreurs": [],
   "essais": 1
+ },
+ {
+  "date": "2026-12-30",
+  "titre": "Déposer le masque devant toi",
+  "theme": "coeur",
+  "verset": "Psaume 139:23",
+  "clips": [
+   "pixabay:326081",
+   "pixabay:59291",
+   "pixabay:276067",
+   "pixabay:372912",
+   "pixabay:138588",
+   "pixabay:119139"
+  ],
+  "musique": "recueilli_1.mp3",
+  "texte": "Gemini (gemini-3.8-flash)",
+  "youtube": "NY8EBairnDo",
+  "facebook": "1205316708952202",
+  "ok": true,
+  "erreurs": [],
+  "essais": 1
  }
 ]
