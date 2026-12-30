@@ -910,5 +910,46 @@
       "chapter": 0
     },
     "ok": true
+  },
+  {
+    "date": "2026-12-30",
+    "slot": "pm",
+    "format": "versus",
+    "episode": 1,
+    "theme": "writing",
+    "source": "en = gemini:gemini-3.8-flash · fr = gemini:gemini-3.5-flash-lite",
+    "tool": {
+      "en": "Copy.ai",
+      "fr": "Copy.ai"
+    },
+    "titles": {
+      "en": "Best AI tool for writing business reports & posts #Shorts",
+      "fr": "Meilleure IA pour étudiant et pro : 3 outils #Shorts"
+    },
+    "brief": {
+      "en": "Writing proposals, reports, and social posts without sounding like a robot? Copy.ai, Grammarly, Notion AI. Choose Notion AI for connected proposals and reports; grab Grammarly if you just need instant polish.",
+      "fr": "Tu cherches la meilleure intelligence artificielle pour rédiger tes cours ou rapports ? Copy.ai, Grammarly, Notion AI. Choisis Grammarly pour la correction, Notion AI pour tes notes de travail, et Copy.ai pour tes offres commerciales."
+    },
+    "voice": {
+      "en": "Edge TTS en-US-AndrewMultilingualNeural",
+      "fr": "Edge TTS fr-CA-SylvieNeural"
+    },
+    "youtube": {
+      "en": "3g8LgHQwMCU",
+      "fr": "CygTIlZH5fM"
+    },
+    "instagram": "17869289811692476",
+    "facebook": "1857912752144241",
+    "errors": [],
+    "warnings": [
+      "Playlist [en] : <HttpError 409 when requesting https://youtube.googleapis.com/youtube/v3/playlistItems?part=snippet&alt=json returned \"Requested entity already exists\". Details",
+      "Playlist [fr] : <HttpError 409 when requesting https://youtube.googleapis.com/youtube/v3/playlistItems?part=snippet&alt=json returned \"Requested entity already exists\". Details"
+    ],
+    "attempts": 1,
+    "queries": {
+      "en": "best ai tool for writing",
+      "fr": "meilleur ia pour etudiant"
+    },
+    "ok": true
   }
 ]
