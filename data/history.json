@@ -873,5 +873,42 @@
       "fr": "automatiser une tache sur excel"
     },
     "ok": true
+  },
+  {
+    "date": "2026-12-30",
+    "slot": "am",
+    "format": "extrait",
+    "episode": 6,
+    "theme": "planning",
+    "source": "en = gemini:gemini-3.5-flash-lite · fr = gemini:gemini-3.5-flash-lite",
+    "tool": {},
+    "titles": {
+      "en": "Configure Shortwave AI Email in 5 Minutes | AI in 60s #6 #Shorts",
+      "fr": "Configure ton espace de messagerie | L'IA en 60 s n°6 #Shorts"
+    },
+    "brief": {
+      "en": "",
+      "fr": ""
+    },
+    "voice": {
+      "en": "Edge TTS en-US-AndrewMultilingualNeural",
+      "fr": "Edge TTS fr-CA-SylvieNeural"
+    },
+    "youtube": {
+      "en": "YXcnRSwSspU",
+      "fr": "PYAFZMXDlII"
+    },
+    "instagram": "18051462041836877",
+    "facebook": "1212293931484201",
+    "errors": [],
+    "warnings": [
+      "Playlist [en] : <HttpError 403 when requesting https://youtube.googleapis.com/youtube/v3/playlistItems?part=snippet&alt=json returned \"Forbidden\". Details: \"[{'message': 'Forbi"
+    ],
+    "attempts": 1,
+    "clip_of": {
+      "date": "2026-12-29",
+      "chapter": 0
+    },
+    "ok": true
   }
 ]

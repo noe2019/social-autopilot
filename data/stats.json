@@ -1,43 +1,214 @@
 {
- "updated": "2026-12-24",
+ "updated": "2026-12-30",
  "rows": [
   {
    "platform": "youtube",
-   "id": "FntcSrn7k7k",
+   "id": "gVHAgW1-ow4",
    "lang": "en",
-   "date": "2026-12-16",
-   "format": "outil",
-   "theme": "automation",
-   "title": "Automate Boring Admin Work with Zapier AI | One Tool in 60s #2 #Shorts",
+   "date": "2026-12-17",
+   "format": "methode",
+   "theme": "data",
+   "title": "Automate Monthly Expense Reports with ChatGPT #Shorts",
    "metrics": {
-    "views": 10,
-    "averageViewPercentage": 68.07,
-    "averageViewDuration": 32,
+    "views": 20,
+    "averageViewPercentage": 87.93,
+    "averageViewDuration": 37,
     "likes": 1,
     "comments": 0,
     "shares": 0,
     "subscribersGained": 0
    },
-   "score": 9.806999999999999
+   "score": 20.586000000000002
   },
   {
    "platform": "youtube",
-   "id": "L77KiWxvATo",
+   "id": "KO6Gw1PlvBQ",
    "lang": "en",
-   "date": "2026-12-15",
-   "format": null,
-   "theme": "sales",
-   "title": "Perplexity AI: Instant Pre-Call Prospect Research #Shorts",
+   "date": "2026-12-20",
+   "format": "comparatif",
+   "theme": "writing",
+   "title": "Pick the Best AI Business Writer for Your Work",
    "metrics": {
-    "views": 2,
-    "averageViewPercentage": 126.88999999999999,
-    "averageViewDuration": 49,
+    "views": 11,
+    "averageViewPercentage": 12.839999999999998,
+    "averageViewDuration": 74,
+    "likes": 1,
+    "comments": 0,
+    "shares": 0,
+    "subscribersGained": 0
+   },
+   "score": 4.4124
+  },
+  {
+   "platform": "youtube",
+   "id": "fqPJ_1DCkfM",
+   "lang": "en",
+   "date": "2026-12-23",
+   "format": "extrait",
+   "theme": "sales",
+   "title": "Set Up Your Intelligent Calendar | AI in 60s #2 #Shorts",
+   "metrics": {
+    "views": 7,
+    "averageViewPercentage": 85.2,
+    "averageViewDuration": 24,
     "likes": 0,
     "comments": 0,
     "shares": 0,
     "subscribersGained": 0
    },
-   "score": 2.5378
+   "score": 5.9639999999999995
+  },
+  {
+   "platform": "youtube",
+   "id": "W932HntkA4I",
+   "lang": "en",
+   "date": "2026-12-19",
+   "format": "outil",
+   "theme": "meetings",
+   "title": "Turn Every Meeting into Action Items with Fireflies #Shorts",
+   "metrics": {
+    "views": 5,
+    "averageViewPercentage": 42.17,
+    "averageViewDuration": 22,
+    "likes": 0,
+    "comments": 0,
+    "shares": 0,
+    "subscribersGained": 0
+   },
+   "score": 2.1085000000000003
+  },
+  {
+   "platform": "youtube",
+   "id": "_Rlf-19dZn8",
+   "lang": "en",
+   "date": "2026-12-22",
+   "format": "guide",
+   "theme": "planning",
+   "title": "Master Your Weekly Planning With Motion AI",
+   "metrics": {
+    "views": 4,
+    "averageViewPercentage": 5.85,
+    "averageViewDuration": 28,
+    "likes": 1,
+    "comments": 1,
+    "shares": 0,
+    "subscribersGained": 0
+   },
+   "score": 8.234
+  },
+  {
+   "platform": "youtube",
+   "id": "hqWILSAu7fk",
+   "lang": "en",
+   "date": "2026-12-18",
+   "format": "methode",
+   "theme": "email",
+   "title": "Decline Scope Creep Politely with Claude #Shorts",
+   "metrics": {
+    "views": 4,
+    "averageViewPercentage": 21.62,
+    "averageViewDuration": 7,
+    "likes": 0,
+    "comments": 0,
+    "shares": 0,
+    "subscribersGained": 0
+   },
+   "score": 0.8648
+  },
+  {
+   "platform": "youtube",
+   "id": "r9YEg9AadKE",
+   "lang": "en",
+   "date": "2026-12-21",
+   "format": "extrait",
+   "theme": "research",
+   "title": "Evaluate AI writing tools on four core criteria | AI in 60s #1 #Shorts",
+   "metrics": {
+    "views": 4,
+    "averageViewPercentage": 23.3,
+    "averageViewDuration": 6,
+    "likes": 0,
+    "comments": 0,
+    "shares": 0,
+    "subscribersGained": 0
+   },
+   "score": 0.932
+  },
+  {
+   "platform": "youtube",
+   "id": "1bdZojsNZts",
+   "lang": "en",
+   "date": "2026-12-27",
+   "format": "comparatif",
+   "theme": "email",
+   "title": "Stop Drowning In Client Emails With These Three AI Tools",
+   "metrics": {
+    "views": 1,
+    "averageViewPercentage": 21.79,
+    "averageViewDuration": 118,
+    "likes": 0,
+    "comments": 0,
+    "shares": 0,
+    "subscribersGained": 0
+   },
+   "score": 0.21789999999999998
+  },
+  {
+   "platform": "youtube",
+   "id": "uhuteqjos3A",
+   "lang": "fr",
+   "date": "2026-12-24",
+   "format": "methode",
+   "theme": "planning",
+   "title": "Planifier toute ta semaine en dix minutes #Shorts",
+   "metrics": {
+    "views": 69,
+    "averageViewPercentage": 23.05,
+    "averageViewDuration": 8,
+    "likes": 1,
+    "comments": 0,
+    "shares": 0,
+    "subscribersGained": 0
+   },
+   "score": 18.9045
+  },
+  {
+   "platform": "youtube",
+   "id": "tuAkdl_NR2g",
+   "lang": "fr",
+   "date": "2026-12-23",
+   "format": "extrait",
+   "theme": "sales",
+   "title": "Configurez votre calendrier intelligent | L'IA en 60 s n°2 #Shorts",
+   "metrics": {
+    "views": 38,
+    "averageViewPercentage": 42.64,
+    "averageViewDuration": 12,
+    "likes": 0,
+    "comments": 0,
+    "shares": 0,
+    "subscribersGained": 0
+   },
+   "score": 16.2032
+  },
+  {
+   "platform": "youtube",
+   "id": "UITYjm46nx4",
+   "lang": "fr",
+   "date": "2026-12-26",
+   "format": "extrait",
+   "theme": "email",
+   "title": "Gérer les imprévus avec l'intelligence artificielle | L'IA en 60 s n°4 #Shorts",
+   "metrics": {
+    "views": 34,
+    "averageViewPercentage": 22.28,
+    "averageViewDuration": 6,
+    "likes": 0,
+    "comments": 0,
+    "shares": 0,
+    "subscribersGained": 0
+   },
+   "score": 7.5752
   },
   {
    "platform": "youtube",
@@ -48,7 +219,7 @@
    "theme": "research",
    "title": "Quatre critères pour bien choisir votre assistant | L'IA en 60 s n°1 #Shorts",
    "metrics": {
-    "views": 32,
+    "views": 34,
     "averageViewPercentage": 50.18,
     "averageViewDuration": 12,
     "likes": 0,
@@ -56,7 +227,26 @@
     "shares": 0,
     "subscribersGained": 0
    },
-   "score": 16.0576
+   "score": 17.0612
+  },
+  {
+   "platform": "youtube",
+   "id": "OqEyKr7QWsA",
+   "lang": "fr",
+   "date": "2026-12-25",
+   "format": "extrait",
+   "theme": "data",
+   "title": "Transforme ta liste de tâches en agenda exécutable | L'IA en 60 s n°3 #Shorts",
+   "metrics": {
+    "views": 29,
+    "averageViewPercentage": 13.209999999999999,
+    "averageViewDuration": 3,
+    "likes": 0,
+    "comments": 0,
+    "shares": 0,
+    "subscribersGained": 0
+   },
+   "score": 3.8308999999999997
   },
   {
    "platform": "youtube",
@@ -124,15 +314,53 @@
    "theme": "writing",
    "title": "Rédiger avec l'IA : Jasper, Copy.ai ou Notion ?",
    "metrics": {
-    "views": 2,
-    "averageViewPercentage": 55.230000000000004,
-    "averageViewDuration": 329,
+    "views": 4,
+    "averageViewPercentage": 39.39,
+    "averageViewDuration": 235,
     "likes": 1,
     "comments": 0,
     "shares": 0,
     "subscribersGained": 0
    },
-   "score": 4.1046
+   "score": 4.5756
+  },
+  {
+   "platform": "youtube",
+   "id": "ZYSSPn3TSH0",
+   "lang": "fr",
+   "date": "2026-12-27",
+   "format": "comparatif",
+   "theme": "email",
+   "title": "Maîtrisez enfin votre boîte de réception avec l'IA",
+   "metrics": {
+    "views": 4,
+    "averageViewPercentage": 3.9900000000000007,
+    "averageViewDuration": 22,
+    "likes": 0,
+    "comments": 0,
+    "shares": 0,
+    "subscribersGained": 0
+   },
+   "score": 0.15960000000000002
+  },
+  {
+   "platform": "youtube",
+   "id": "N4OfQTTi1rE",
+   "lang": "fr",
+   "date": "2026-12-22",
+   "format": "guide",
+   "theme": "planning",
+   "title": "Maîtrisez votre planning hebdomadaire avec Motion",
+   "metrics": {
+    "views": 2,
+    "averageViewPercentage": 42.07,
+    "averageViewDuration": 223,
+    "likes": 1,
+    "comments": 0,
+    "shares": 0,
+    "subscribersGained": 0
+   },
+   "score": 3.8414
   },
   {
    "platform": "youtube",
@@ -314,23 +542,167 @@
     "shares": 0
    },
    "score": 1.0
+  },
+  {
+   "platform": "instagram",
+   "id": "18135681388694005",
+   "lang": "fr",
+   "date": "2026-12-24",
+   "format": "methode",
+   "theme": "planning",
+   "title": "Planifier toute ta semaine en dix minutes #Shorts",
+   "metrics": {
+    "views": 4,
+    "reach": 3,
+    "likes": 0,
+    "comments": 0,
+    "saved": 0,
+    "shares": 0
+   },
+   "score": 2.0
+  },
+  {
+   "platform": "instagram",
+   "id": "18356450059271096",
+   "lang": "fr",
+   "date": "2026-12-25",
+   "format": "extrait",
+   "theme": "data",
+   "title": "Transforme ta liste de tâches en agenda exécutable | L'IA en 60 s n°3 #Shorts",
+   "metrics": {
+    "views": 0,
+    "reach": 0,
+    "likes": 0,
+    "comments": 0,
+    "saved": 0,
+    "shares": 0
+   },
+   "score": 0.0
+  },
+  {
+   "platform": "instagram",
+   "id": "17908041306608652",
+   "lang": "fr",
+   "date": "2026-12-26",
+   "format": "extrait",
+   "theme": "email",
+   "title": "Gérer les imprévus avec l'intelligence artificielle | L'IA en 60 s n°4 #Shorts",
+   "metrics": {
+    "views": 3,
+    "reach": 3,
+    "likes": 0,
+    "comments": 0,
+    "saved": 0,
+    "shares": 0
+   },
+   "score": 1.5
+  },
+  {
+   "platform": "instagram",
+   "id": "18103753943393509",
+   "lang": "fr",
+   "date": "2026-12-27",
+   "format": "comparatif",
+   "theme": "email",
+   "title": "Maîtrisez enfin votre boîte de réception avec l'IA",
+   "metrics": {
+    "views": 3,
+    "reach": 2,
+    "likes": 0,
+    "comments": 0,
+    "saved": 0,
+    "shares": 0
+   },
+   "score": 1.5
+  },
+  {
+   "platform": "instagram",
+   "id": "18120416879171539",
+   "lang": "fr",
+   "date": "2026-12-28",
+   "format": "extrait",
+   "theme": "data",
+   "title": "4 critères pour choisir votre outil d'emails | L'IA en 60 s n°5 #Shorts",
+   "metrics": {
+    "views": 0,
+    "reach": 0,
+    "likes": 0,
+    "comments": 0,
+    "saved": 0,
+    "shares": 0
+   },
+   "score": 0.0
+  },
+  {
+   "platform": "instagram",
+   "id": "18137757466694203",
+   "lang": "fr",
+   "date": "2026-12-28",
+   "format": "methode",
+   "theme": "planning",
+   "title": "Planifier sa semaine avec Dieu : ton planning serein #Shorts",
+   "metrics": {
+    "views": 2,
+    "reach": 1,
+    "likes": 0,
+    "comments": 0,
+    "saved": 0,
+    "shares": 0
+   },
+   "score": 1.0
+  },
+  {
+   "platform": "instagram",
+   "id": "18146229190622669",
+   "lang": "fr",
+   "date": "2026-12-29",
+   "format": "guide",
+   "theme": "email",
+   "title": "Gère tes réponses clients sans stress avec Shortwave",
+   "metrics": {
+    "views": 0,
+    "reach": 0,
+    "likes": 0,
+    "comments": 0,
+    "saved": 0,
+    "shares": 0
+   },
+   "score": 0.0
+  },
+  {
+   "platform": "instagram",
+   "id": "17919779946476871",
+   "lang": "fr",
+   "date": "2026-12-29",
+   "format": "methode",
+   "theme": "automation",
+   "title": "Comment automatiser une tache sur excel en trente secondes #Shorts",
+   "metrics": {
+    "views": 11,
+    "reach": 9,
+    "likes": 0,
+    "comments": 0,
+    "saved": 0,
+    "shares": 0
+   },
+   "score": 5.5
   }
  ],
  "notes": [],
  "weights": {
   "theme": {
-   "automation": 1.33,
-   "sales": 0.72,
-   "research": 1.21,
-   "data": 1.56,
-   "email": 0.8,
-   "writing": 0.88,
-   "meetings": 0.69,
-   "planning": 0.74
+   "data": 1.42,
+   "writing": 0.93,
+   "sales": 1.23,
+   "meetings": 0.65,
+   "planning": 1.04,
+   "email": 0.5,
+   "research": 1.15,
+   "automation": 1.35
   },
   "format": {
-   "outil": 0.93,
-   "methode": 1.09
+   "methode": 1.1,
+   "outil": 0.82
   }
  }
 }
