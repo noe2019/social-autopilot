@@ -62,6 +62,7 @@ jobs:
           TTS_RATE: ${{ vars.PRIERE_DEBIT || '-12%' }}
           YT_PRIVACY: ${{ vars.PRIERE_YT_PRIVACY || vars.YT_PRIVACY }}
           PRIERE_MUSIQUE: ${{ vars.PRIERE_MUSIQUE }}
+          PRIERE_AMBIANCE: ${{ vars.PRIERE_AMBIANCE }}
           YT_CATEGORY_ID: "22"
           META_API_VERSION: ${{ vars.META_API_VERSION }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
