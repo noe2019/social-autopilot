@@ -87,6 +87,8 @@ Style: Petit,Priere Serif,48,&H00BFE6FF,&H00FFFFFF,&H64101820,&H96101820,0,0,0,0
 Style: Verset,Priere Serif Italic,88,&H00FFFFFF,&H00FFFFFF,&H64101820,&H96101820,0,0,0,0,100,100,0,0,1,2,3,5,90,90,0,1
 Style: Voix,Priere Serif,82,&H00FFFFFF,&H00FFFFFF,&H50101820,&H96101820,0,0,0,0,100,100,0,0,1,3,3,5,90,90,0,1
 Style: Signe,Priere Serif,34,&H30FFFFFF,&H00FFFFFF,&H64101820,&H96101820,0,0,0,0,100,100,1,0,1,1,1,5,90,90,0,1
+Style: Dore,Priere Serif,52,&H004CB2E7,&H00FFFFFF,&H64101820,&H96101820,0,0,0,0,100,100,2,0,1,1.5,2,5,90,90,0,1
+Style: Filigrane,Priere Serif,32,&H88DEEAF2,&H00FFFFFF,&H50101820,&H00000000,0,0,0,0,100,100,4,0,1,0,0,5,90,90,0,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -109,7 +111,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     haut = 860 - (len(lv) - 1) * 57
     for i, l in enumerate(lv):
         add(a, b, "Verset", haut + i * 114, l, (600, 500))
-    add(a, b, "Petit", haut + len(lv) * 114 + 20, _esc(d["ref"]), (900, 500))
+    add(a, b, "Dore", haut + len(lv) * 114 + 24, _esc(d["ref"]), (900, 500))
     # sous-titres des autres segments
     debut = 0.0
     for i, (du, ms) in enumerate(zip(durees, mots)):
@@ -123,19 +125,21 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                     add(debut + max(g[0][0] - 0.05, 0), debut + fin, "Voix", y + j * 106, l, (150, 100))
         debut += du
     if signature:
-        add(0, total, "Signe", 1510, _esc(signature), (0, 800))
+        add(0, total, "Filigrane", 150, _esc(signature), (800, 800))
     with open(chemin, "w", encoding="utf-8") as f:
         f.write(tete + "\n".join(ev) + "\n")
 
 
 def _voile(chemin):
-    """Voile sombre léger, plus dense au centre-bas, pour que le texte blanc reste lisible."""
+    """Voile nuit : ciel assombri en haut, cœur plus dense au centre-bas pour la lisibilité du texte blanc."""
     from PIL import Image
     im = Image.new("RGBA", (1, H))
     for y in range(H):
+        haut = max(0.0, 1 - y / 760)                 # ciel nocturne : sommet nettement plus sombre
         bas = max(0.0, 1 - abs(y - 1330) / 620)
         milieu = max(0.0, 1 - abs(y - 780) / 700)
-        im.putpixel((0, y), (12, 18, 28, int(255 * (0.16 + 0.26 * bas + 0.20 * milieu))))
+        a = 0.30 + 0.20 * haut + 0.24 * bas + 0.18 * milieu
+        im.putpixel((0, y), (10, 15, 26, int(255 * min(a, 0.9))))
     im.resize((W, H)).save(chemin)
 
 
