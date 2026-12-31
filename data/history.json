@@ -951,5 +951,47 @@
       "fr": "meilleur ia pour etudiant"
     },
     "ok": true
+  },
+  {
+    "date": "2026-12-31",
+    "slot": "am",
+    "format": "methode",
+    "episode": 6,
+    "theme": "writing",
+    "source": "en = gemini:gemini-3.5-flash-lite · fr = gemini:gemini-3.5-flash-lite",
+    "tool": {
+      "en": "ChatGPT",
+      "fr": "ChatGPT"
+    },
+    "titles": {
+      "en": "how to use chatgpt to write a business proposal fast #Shorts",
+      "fr": "Corriger un texte avec ChatGPT sans perdre son ton pro #Shorts"
+    },
+    "brief": {
+      "en": "Here is how to use chatgpt to write a business proposal in minutes. ChatGPT : Open ChatGPT and notes ; Paste the exact prompt ; Review and export",
+      "fr": "Ton rapport est enfin rédigé, sans aucune faute et prêt à être envoyé. ChatGPT : Ouvrir une nouvelle discussion ; Coller la consigne exacte ; Valider et récupérer le résultat"
+    },
+    "voice": {
+      "en": "Edge TTS en-US-AndrewMultilingualNeural",
+      "fr": "Edge TTS fr-CA-SylvieNeural"
+    },
+    "youtube": {
+      "en": "Ia9PvNHNgJE",
+      "fr": "cuAZNIlK6ok"
+    },
+    "instagram": null,
+    "facebook": "1652145196118107",
+    "errors": [
+      "Instagram Reel : 400 {\"debug_info\":{\"retriable\":false,\"type\":\"ProcessingFailedError\",\"message\":\"Request processing failed\"}} (code=None) ; secours : via Facebook : Traitement Meta en échec : Error: Media upload has failed with error code 2207076 ; réencodé : 400 {\"debug_info\":{\"retriable\":false,\"type\":\"ProcessingFailedError\",\"message\":\"Request processing failed\"}} (code=None)"
+    ],
+    "warnings": [
+      "Playlist [en] : <HttpError 403 when requesting https://youtube.googleapis.com/youtube/v3/playlistItems?part=snippet&alt=json returned \"Forbidden\". Details: \"[{'message': 'Forbi"
+    ],
+    "attempts": 1,
+    "queries": {
+      "en": "how to use chatgpt to write a business proposal",
+      "fr": "corriger un texte avec chatgpt"
+    },
+    "ok": false
   }
 ]
