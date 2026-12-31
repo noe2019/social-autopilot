@@ -1,0 +1,24 @@
+{
+ "numero": 5,
+ "titre_youtube": "Fin de mois difficile : prière pour dormir sans refaire les comptes | La nuit de la veuve de Sarepta",
+ "passage": "1 Rois 17, 6 à 23 et 1 Rois 18, 43 à 45",
+ "accroche": "Le loyer, l'épicerie, une colonne de chiffres au dos d'une enveloppe, et toujours le même total. Cette nuit, tu dors chez une veuve de Sarepta à qui il reste une poignée de farine et deux morceaux de bois. Un étranger s'arrête à la porte de la ville, et elle dit enfin le chiffre à voix haute.\n\nUn récit, des psaumes et des prières pour les fins de mois difficiles, en quatre veilles, puis de la musique seule jusqu'au bout de la nuit.",
+ "miniature": ["QUAND", "L'ARGENT", "MANQUE"],
+ "miniature_decor": "feu",
+ "playlist": "Les nuits de la Bible",
+ "tags": ["prière pour dormir", "prière du soir", "quand l'argent manque", "prière soucis d'argent", "prière fin de mois difficile", "veuve de Sarepta", "Élie et la veuve", "psaumes pour dormir", "psaume 104", "psaume 37", "bible pour dormir", "histoire biblique pour dormir"],
+ "prononciation": {},
+ "decors": {
+  "cuisine": {"ciel": "soir", "graine": 5, "figures": [["ville", 1320, 1.0], ["lampe", 420, 1.1]]},
+  "porte": {"ciel": "couchant", "graine": 5, "figures": [["ville", 1420, 1.1], ["debout", 760, 1.1]]},
+  "soir": {"ciel": "heure_bleue", "graine": 5, "figures": [["ville", 1400, 0.9], ["arbre", 330, 0.9]]},
+  "torrent": {"ciel": "nuit", "graine": 5, "figures": [["roseaux", 420, 0.9], ["assis", 1240, 1.1]]},
+  "pot": {"ciel": "nuit_doree", "graine": 5, "figures": [["ville", 520, 1.0], ["debout", 1150, 1.1], ["marcheur", 1370, 1.2]]},
+  "feu": {"ciel": "nuit_lumiere", "graine": 5, "figures": [["feu", 1330, 1.4], ["assis", 1130, 1.1], ["assis", 1540, 0.8]]},
+  "etoiles": {"ciel": "voie_lactee", "graine": 5, "figures": [["ville", 1250, 1.1]]},
+  "froid": {"ciel": "aube_froide", "graine": 5, "figures": [["arbre", 1480, 1.0], ["debout", 640, 1.0]]},
+  "mer": {"ciel": "aurore", "eau": 1, "graine": 5, "figures": [["assis", 1280, 1.1], ["debout", 700, 1.0]]},
+  "pluie": {"ciel": "orage", "graine": 5, "figures": [["ville", 1350, 1.1], ["debout", 760, 1.1]]},
+  "silence": {"ciel": "nuit_sombre", "graine": 5, "figures": [["ville", 1200, 0.9]]}
+ }
+}
