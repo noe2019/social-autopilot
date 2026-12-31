@@ -27,7 +27,7 @@ Réponds uniquement en JSON :
   "amen": "6 à 14 mots, finit par : Au nom de Jésus, amen.",
   "legende": "2 à 4 lignes courtes qui prolongent la prière, finit par une question ouverte, 1 ou 2 émojis",
   "hashtags": ["#...", "#...", "#...", "#...", "#..."],
-  "images": ["6 recherches EN ANGLAIS de 2 à 4 mots pour des vidéos de nature NOCTURNES ou en faible lumière, contemplatives et chaleureuses (ex. starry night sky, moonlight forest, calm lake night, candle flame, campfire embers, misty dawn, soft dusk clouds), liées au texte, sans personne ni bâtiment religieux"]}}"""
+  "images": ["6 recherches EN ANGLAIS de 2 à 4 mots pour des vidéos de nature DE JOUR, lumineuses, paisibles et chaleureuses (ex. sunrise mist hills, forest sunbeams, golden wheat field, calm blue lake, wildflower meadow sunlight), liées au texte, jamais de nuit, sans personne ni bâtiment religieux"]}}"""
 
 JOURS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
 INTERDITS = re.compile(r"\d|\bverset\b|\bpsaume\b|\bmiracle|\bguéri|\brichesse|\bcommente|\bpartage cette|\babonne", re.I)

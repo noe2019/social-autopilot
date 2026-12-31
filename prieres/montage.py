@@ -88,7 +88,7 @@ Style: Verset,Priere Serif Italic,88,&H00FFFFFF,&H00FFFFFF,&H64101820,&H96101820
 Style: Voix,Priere Serif,82,&H00FFFFFF,&H00FFFFFF,&H50101820,&H96101820,0,0,0,0,100,100,0,0,1,3,3,5,90,90,0,1
 Style: Signe,Priere Serif,34,&H30FFFFFF,&H00FFFFFF,&H64101820,&H96101820,0,0,0,0,100,100,1,0,1,1,1,5,90,90,0,1
 Style: Dore,Priere Serif,52,&H004CB2E7,&H00FFFFFF,&H64101820,&H96101820,0,0,0,0,100,100,2,0,1,1.5,2,5,90,90,0,1
-Style: Filigrane,Priere Serif,32,&H88DEEAF2,&H00FFFFFF,&H50101820,&H00000000,0,0,0,0,100,100,4,0,1,0,0,5,90,90,0,1
+Style: Filigrane,Priere Serif,34,&H40FFFFFF,&H00FFFFFF,&H90101820,&HA0101820,0,0,0,0,100,100,4,0,1,1,1,5,90,90,0,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -131,15 +131,15 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
 
 def _voile(chemin):
-    """Voile nuit : ciel assombri en haut, cœur plus dense au centre-bas pour la lisibilité du texte blanc."""
+    """Voile léger : l'image reste lumineuse, un peu plus dense derrière le texte blanc et sous le filigrane."""
     from PIL import Image
     im = Image.new("RGBA", (1, H))
     for y in range(H):
-        haut = max(0.0, 1 - y / 760)                 # ciel nocturne : sommet nettement plus sombre
+        haut = max(0.0, 1 - y / 420)
         bas = max(0.0, 1 - abs(y - 1330) / 620)
         milieu = max(0.0, 1 - abs(y - 780) / 700)
-        a = 0.30 + 0.20 * haut + 0.24 * bas + 0.18 * milieu
-        im.putpixel((0, y), (10, 15, 26, int(255 * min(a, 0.9))))
+        a = 0.16 + 0.12 * haut + 0.26 * bas + 0.20 * milieu
+        im.putpixel((0, y), (12, 18, 28, int(255 * a)))
     im.resize((W, H)).save(chemin)
 
 
