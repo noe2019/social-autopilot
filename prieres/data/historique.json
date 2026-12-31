@@ -61,5 +61,26 @@
   "ok": true,
   "erreurs": [],
   "essais": 1
+ },
+ {
+  "date": "2026-12-31",
+  "titre": "Discerner le bon chemin aujourd'hui",
+  "theme": "direction",
+  "verset": "Psaume 143:10",
+  "clips": [
+   "pixabay:32606",
+   "pixabay:354026",
+   "pixabay:152740",
+   "pixabay:121873",
+   "pixabay:395394",
+   "pixabay:118958"
+  ],
+  "musique": "chaleureux_1.mp3",
+  "texte": "Gemini (gemini-3.8-flash)",
+  "youtube": "JDlRSPrWhQs",
+  "facebook": "1221531890403141",
+  "ok": true,
+  "erreurs": [],
+  "essais": 1
  }
 ]
