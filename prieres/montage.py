@@ -138,7 +138,7 @@ def _voile(chemin):
         haut = max(0.0, 1 - y / 420)
         bas = max(0.0, 1 - abs(y - 1330) / 620)
         milieu = max(0.0, 1 - abs(y - 780) / 700)
-        a = 0.16 + 0.12 * haut + 0.26 * bas + 0.20 * milieu
+        a = 0.08 + 0.14 * haut + 0.30 * bas + 0.24 * milieu
         im.putpixel((0, y), (12, 18, 28, int(255 * a)))
     im.resize((W, H)).save(chemin)
 

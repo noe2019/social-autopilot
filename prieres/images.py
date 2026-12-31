@@ -3,11 +3,29 @@
 utilisées par le robot. Aucun visage ; un clip déjà utilisé récemment n'est pas repris."""
 import os
 import re
+import shutil
+import subprocess
 
 import requests
 
 HUMAIN = re.compile(r"\b(wom[ae]n|m[ae]n|people|person|girl|boy|child|children|kid|family|couple|face|model|hand|hands|"
                     r"hiker|tourist|crowd|city|car|drone pilot|mosque|temple|buddha|church)\b", re.I)
+
+
+CLARTE = 110            # luminosité moyenne minimale (0-255) : ambiance de jour, pas de crépuscule ni de contre-jour
+
+
+def clarte(chemin):
+    """Luminosité moyenne du clip au début, au milieu et vers la fin ; None si la mesure échoue."""
+    vals = []
+    for t in (0.5, 3, 6):
+        r = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(t), "-i", chemin, "-frames:v", "1", "-vf",
+                            "scale=160:-2,signalstats,metadata=print:key=lavfi.signalstats.YAVG:file=-", "-f", "null", "-"],
+                           capture_output=True, text=True)
+        m = re.search(r"YAVG=([\d.]+)", r.stdout)
+        if m:
+            vals.append(float(m.group(1)))
+    return sum(vals) / len(vals) if vals else None
 
 
 def _pexels(q):
@@ -44,14 +62,15 @@ def _pixabay(q):
 
 
 def clips(requetes, combien, dossier, deja_vus=()):
-    """[(fichier, identifiant, crédit)] : un clip par recherche, puis on complète."""
+    """[(fichier, identifiant, crédit)] : un clip lumineux par recherche, puis on complète.
+    Les clips trop sombres sont mis de côté et ne servent que s'il en manque."""
     os.makedirs(dossier, exist_ok=True)
-    pris, deja = [], set(deja_vus)
+    pris, sombres, deja = [], [], set(deja_vus)
     for q in requetes:
         if len(pris) >= combien:
             break
         for nom, source in (("Pexels", _pexels), ("Pixabay", _pixabay)):
-            ok = False
+            ok, refus = False, 0
             try:
                 for ident, url, credit in source(q):
                     if ident in deja:
@@ -65,6 +84,16 @@ def clips(requetes, combien, dossier, deja_vus=()):
                     if os.path.getsize(chemin) < 50_000:
                         continue
                     deja.add(ident)
+                    y = clarte(chemin)
+                    if y is not None and y < CLARTE:
+                        cote = os.path.join(dossier, f"sombre{len(sombres)}.mp4")
+                        shutil.move(chemin, cote)
+                        sombres.append((y, cote, ident, credit))
+                        print(f"   – trop sombre ({y:.0f}) : {q} ({ident})")
+                        refus += 1
+                        if refus >= 3:
+                            break
+                        continue
                     pris.append((chemin, ident, credit))
                     print(f"   Clip {len(pris)}/{combien} : {q} ({credit})")
                     ok = True
@@ -73,4 +102,6 @@ def clips(requetes, combien, dossier, deja_vus=()):
                 print(f"   ⚠ {nom} ({q}) : {type(e).__name__} {getattr(getattr(e, 'response', None), 'status_code', '')}")
             if ok:
                 break
+    for y, chemin, ident, credit in sorted(sombres, reverse=True)[:max(combien - len(pris), 0)]:
+        pris.append((chemin, ident, credit))          # à défaut, les moins sombres
     return pris
