@@ -964,12 +964,12 @@
       "fr": "ChatGPT"
     },
     "titles": {
-      "en": "how to write a business plan in 60 seconds flat #Shorts",
-      "fr": "Comment reformuler un texte avec chatgpt pour convaincre #Shorts"
+      "en": "ai rewrite undertale to make your client proposal stand out #Shorts",
+      "fr": "Écrire un post LinkedIn percutant en trois minutes #Shorts"
     },
     "brief": {
-      "en": "Here is your complete business plan, generated in sixty seconds. Claude : Open Claude chat ; Paste the prompt ; Review output",
-      "fr": "Voici comment reformuler un texte avec ChatGPT sans perdre ton style pro. ChatGPT : Ouvrir l'outil et coller ; Copier la consigne exacte ; Valider et récupérer"
+      "en": "Turn a boring client proposal into a winning game plan using AI. Claude : Open Claude and paste ; Enter the exact prompt ; Review and copy output",
+      "fr": "Ton post LinkedIn engage dès la première ligne sans effort. ChatGPT : Ouvrir une nouvelle discussion ; Coller la consigne exacte ; Valider et copier le texte"
     },
     "voice": {
       "en": "Edge TTS en-US-AndrewMultilingualNeural",
@@ -987,8 +987,8 @@
     "warnings": [],
     "attempts": 2,
     "queries": {
-      "en": "how to write a business plan",
-      "fr": "comment reformuler un texte avec chatgpt"
+      "en": "ai rewrite undertale",
+      "fr": "écrire un post linkedin"
     },
     "ok": false
   }
