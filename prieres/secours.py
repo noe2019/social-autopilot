@@ -32,4 +32,4 @@ P = [
                 "Que cette attente ne durcisse pas mon cœur, mais qu'elle le creuse pour accueillir ce que tu prépares."]},
 ]
 AMEN = "Je te confie cette journée. Au nom de Jésus, amen."
-IMAGES = ["sunrise mist hills", "forest sunbeams", "calm river valley", "mountains clouds dawn", "wheat field golden", "sea sunrise waves"]
+IMAGES = ["green meadow sunny", "forest sunbeams", "calm river valley", "mountains blue sky", "wheat field golden", "turquoise sea waves"]
