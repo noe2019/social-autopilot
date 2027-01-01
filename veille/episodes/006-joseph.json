@@ -1,0 +1,24 @@
+{
+ "numero": 6,
+ "titre_youtube": "Trahi par quelqu'un que tu aimais ? Une prière pour dormir cette nuit | La nuit de Joseph",
+ "passage": "Genèse 37 à 45 et Genèse 50, 15 à 21",
+ "accroche": "Un message qui ne t'était pas destiné, un rire derrière une porte, et depuis tu refais le chemin à l'envers. Cette nuit, tu suis Joseph, vendu par ses propres frères, de la citerne à la prison. On lui arrache une tunique, on se sert d'un autre vêtement pour l'accuser. Et juste avant l'aube, c'est lui qui distribue des habits.\n\nUn récit, des psaumes et des prières pour ceux que l'on a trahis, en quatre veilles, puis de la musique seule jusqu'au bout de la nuit.",
+ "miniature": ["QUAND", "ON T'A", "TRAHI"],
+ "miniature_decor": "citerne",
+ "playlist": "Les nuits de la Bible",
+ "tags": ["prière pour dormir", "prière du soir", "prière après une trahison", "trahi par un ami", "trahison familiale", "Joseph vendu par ses frères", "histoire de Joseph", "psaumes pour dormir", "psaume 55", "psaume 27", "bible pour dormir", "histoire biblique pour dormir"],
+ "prononciation": {},
+ "decors": {
+  "chambre": {"ciel": "soir", "graine": 6, "figures": [["lampe", 1420, 1.1]]},
+  "champs": {"ciel": "couchant", "graine": 6, "figures": [["brebis", 1380, 1.1], ["marcheur", 620, 1.1]]},
+  "citerne": {"ciel": "heure_bleue", "graine": 6, "figures": [["puits", 1300, 1.3], ["arbre", 1640, 1.0]]},
+  "route": {"ciel": "nuit", "graine": 6, "figures": [["marcheur", 1180, 1.0], ["marcheur", 1340, 1.1], ["palmier", 1600, 1.1]]},
+  "prison": {"ciel": "nuit_doree", "graine": 6, "figures": [["ville", 1400, 1.1], ["assis", 700, 1.1]]},
+  "oubli": {"ciel": "voie_lactee", "graine": 6, "figures": [["assis", 1280, 1.1]]},
+  "seuil": {"ciel": "aube_froide", "graine": 6, "figures": [["ville", 1420, 1.1], ["debout", 1000, 1.1]]},
+  "freres": {"ciel": "aurore", "graine": 6, "figures": [["debout", 1500, 1.2], ["debout", 1080, 1.0], ["debout", 960, 1.0], ["debout", 850, 0.9]]},
+  "table": {"ciel": "nuit_lumiere", "graine": 6, "figures": [["lampe", 1300, 1.2], ["assis", 1080, 1.1], ["assis", 1520, 1.0]]},
+  "matin": {"ciel": "aurore", "graine": 6, "figures": [["palmier", 1450, 1.2], ["tentes", 1150, 0.9]]},
+  "silence": {"ciel": "nuit_sombre", "graine": 6, "figures": [["palmier", 1400, 1.0]]}
+ }
+}

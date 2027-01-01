@@ -56,7 +56,7 @@ Prendre la première qui n'a pas encore d'épisode, sauf raison de changer l'ord
 3. Samuel dans le temple (1 Samuel 3), apprendre à écouter ✓
 4. Agar au désert (Genèse 16 et 21), se sentir invisible ✓
 5. La veuve de Sarepta (1 Rois 17), quand l'argent manque ✓
-6. Joseph dans la citerne et la prison (Genèse 37 à 40), quand on t'a trahi
+6. Joseph dans la citerne et la prison (Genèse 37 à 40), quand on t'a trahi ✓
 7. Paul et Silas à minuit (Actes 16), quand on est enfermé
 8. Jokébed et le panier (Exode 2), pour un enfant qui inquiète
 9. Élie sous le genêt (1 Rois 19), quand on n'en peut plus

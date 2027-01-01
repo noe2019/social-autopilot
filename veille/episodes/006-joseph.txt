@@ -1,0 +1,464 @@
+@chambre
+#0 La nuit de Joseph|Prière pour dormir quand on t'a trahi
+~6
+Tu as lu un message qui ne t'était pas adressé. Ou bien tu as entendu ton nom derrière une porte, puis un rire, et tu as reconnu le rire.
+Depuis, tu refais le chemin à l'envers. Tu cherches à quel moment c'était déjà faux, et ce que tu faisais, ce jour-là, pour n'avoir rien remarqué.
+~4
+Le coup fait mal. La main qui l'a donné fait plus mal encore, parce qu'on la connaissait. Elle nous avait passé le sel.
+~5
+Le garçon que nous suivrons ce soir a dix-sept ans. Il s'appelle Joseph, et ce sont ses frères qui vont le vendre.
+Quand l'histoire commence, il porte un vêtement magnifique. On le lui arrachera. Il en perdra un autre, des années plus tard, et celui-là aussi servira contre lui.
+Suis l'étoffe. Elle passe de main en main toute la nuit, et juste avant l'aube, c'est Joseph qui distribuera des habits. Je te dirai à qui.
+~5
+La Quatrième Veille te racontera cela en baissant la voix, d'étape en étape. Si la fin t'échappe, elle peut attendre un autre soir.
+~5
+&Seigneur, il y a un prénom que je n'arrive plus à dire normalement.
+&Il est entré dans cette chambre avec moi. Je ne l'ai pas invité.
+&Je ne te demande pas d'arranger l'affaire cette nuit. Prends la chaise, et reste entre lui et mon lit.
+&Amen.
+~10
+@champs
+#1 Première veille|Le soir : la tunique
+~5
+Avant de partir avec Joseph, enlève ta journée.
+Tu es déjà couché, je le sais bien. Mais on garde souvent quelque chose sur soi.
+~5
+Commence par le col. C'est là que se serre tout ce que l'on n'a pas répondu. Défais le premier bouton.
+~9
+Il y en a un autre, plus bas, à la hauteur de la poitrine. Celui-là est un peu dur. Rien ne presse.
+~11
+Une épaule sort de la manche. Puis la seconde.
+~9
+Laisse tomber le tout sur la chaise, sans le plier. Personne n'ira fouiller les poches.
+~9
+Voilà. Maintenant, regardons comment un autre était habillé.
+~5
+>Genèse 37, 3 et 4
+>Israël aimait Joseph plus que tous ses autres fils, parce qu'il l'avait eu dans sa vieillesse ; et il lui fit une tunique de plusieurs couleurs.
+>Ses frères virent que leur père l'aimait plus qu'eux tous, et ils le prirent en haine. Ils ne pouvaient lui parler avec amitié.
+~7
+Israël, c'est l'autre nom de Jacob. Jeune homme, il avait dû fuir loin de son frère, à cause d'une bénédiction volée. Il sait ce que coûte une préférence. Il recommence pourtant, avec ses propres enfants.
+~4
+De cette tunique, on ignore presque tout. Le mot hébreu est rare. Les uns y voient des couleurs, les autres de longues manches.
+Les frères, eux, n'avaient pas besoin de dictionnaire. Chaque matin, ce tissu traversait le camp et leur disait : ce n'est pas vous.
+~6
+Joseph n'arrange rien. Il fait des rêves où tout le monde s'incline devant lui, et il les raconte à ceux-là mêmes qui s'inclinent.
+Il a dix-sept ans. À cet âge, on ne voit pas toujours le visage de ceux qui écoutent.
+~6
+Toi aussi, tu as peut-être cherché ta part. Ce que tu aurais dû taire, ce que tu aurais dû voir.
+Il se peut que tu l'aies trouvée. On peut avoir été maladroit, et avoir été trahi. La première chose ne paie pas pour la seconde.
+~7
+&Mon Dieu, j'ai fouillé ma conscience comme on vide un tiroir, à la recherche d'une explication.
+&J'y ai trouvé une ou deux fautes. Elles sont bien à moi, je te les remets.
+&Le reste ne m'appartient pas. Aide-moi à le laisser sur la table.
+~9
+Un jour, le père envoie Joseph prendre des nouvelles de ses frères. Ils gardent les troupeaux, loin au nord, à plusieurs jours de marche.
+Il arrive à l'endroit prévu. Il n'y a personne.
+~3
+>Genèse 37, 15 à 17 (extraits)
+>Un homme le rencontra, comme il errait dans les champs. Il le questionna, en disant : Que cherches-tu ?
+>Joseph répondit : Je cherche mes frères ; dis-moi, je te prie, où ils font paître leur troupeau.
+>Et l'homme dit : Ils sont partis d'ici ; car je les ai entendus dire : Allons à Dothan.
+~8
+Je cherche mes frères.
+S'il avait fait demi-tour, son père n'aurait rien pu lui reprocher. Il a marché un jour de plus pour les retrouver.
+~5
+Un voleur peut nous prendre beaucoup. Pour être trahi, il faut quelqu'un que l'on cherchait.
+Si tu as mal à cet endroit, c'est que tu avais avancé vers une personne les mains ouvertes. Cela, tu n'as pas à en rougir.
+~10
+Un psaume a été écrit pour cette blessure-là. Son auteur avait de vrais ennemis, il en parle souvent. Mais ce soir-là, il pleure à cause d'un autre.
+~3
+>Psaume 55 (extraits)
+>Ce n'est pas un ennemi qui m'outrage, je le supporterais ;
+>C'est toi, que j'estimais mon égal, toi, mon confident et mon ami !
+>Ensemble nous vivions dans une douce intimité, nous allions avec la foule à la maison de Dieu !
+>Je dis : Oh ! si j'avais les ailes de la colombe, je m'envolerais, et je trouverais le repos ;
+~9
+Ce qu'il regrette le plus, c'est la douceur d'avant. Elle a existé. Il ne sait plus quoi en faire.
+Tu as peut-être des photos que tu ne peux ni regarder, ni effacer.
+~8
+&Garde-les pour moi, Seigneur, ces belles années.
+&Les vacances où nous avons ri sous la pluie. Le surnom que nous étions seuls à comprendre. Le double de la clé.
+&Je ne sais pas encore si tout cela était vrai. Je te laisse le tri.
+~9
+@citerne
+À Dothan, ils le voient venir de loin. À cause de la tunique, peut-être.
+Le temps qu'il arrive, ils ont déjà parlé. Certains voulaient sa mort. Ruben, l'aîné, a obtenu qu'on ne le touche pas.
+~3
+>Genèse 37, 23 et 24
+>Lorsque Joseph fut arrivé auprès de ses frères, ils le dépouillèrent de sa tunique, de la tunique de plusieurs couleurs, qu'il avait sur lui.
+>Ils le prirent, et le jetèrent dans la citerne. Cette citerne était vide ; il n'y avait point d'eau.
+~8
+L'étoffe d'abord. Comme si, sans elle, il n'était plus le fils de personne.
+~5
+Une citerne, dans ce pays, c'est un réservoir creusé dans la roche pour garder la pluie. Étroite en haut, large en bas. On n'en remonte pas seul.
+Au-dessus de Joseph, il reste un rond de ciel. Le bleu y devient plus foncé.
+~24
+@citerne
+#2 Deuxième veille|Le milieu de la nuit : ce que l'on fait dire aux vêtements
+~5
+>Lamentations 3 (extraits)
+>J'ai invoqué ton nom, ô Éternel, du fond de la fosse.
+>Tu as entendu ma voix : ne ferme pas l'oreille à mes soupirs, à mes cris !
+>Au jour où je t'ai invoqué, tu t'es approché, tu as dit : Ne crains pas !
+~9
+En haut, près du trou, quelqu'un rompt du pain.
+~3
+>Genèse 37, 25 (extraits)
+>Ils s'assirent ensuite pour manger.
+~7
+La phrase est toute petite, et je n'arrive jamais à la lire vite.
+La vie des autres a repris. Ils ont faim, ils se passent la gourde, l'un d'eux doit raconter quelque chose. C'est à quelques pas.
+~5
+Et Joseph ? Le récit n'en dit rien. Aucun cri, aucune parole. À cette page, on croirait qu'il s'est tu.
+Garde ce silence en mémoire. La Bible y reviendra, quand on ne l'attendra plus.
+~8
+&Toi qui entends aussi depuis le fond, approche-toi de ceux qui écoutent la fête d'en bas.
+&Une femme voit passer la photo du repas où elle n'était pas invitée.
+&Un homme a quitté son bureau avec une boîte en carton, et derrière lui la réunion a commencé à l'heure.
+&Un enfant a vu toute la classe se retourner, d'un seul coup, et il ne sait pas pourquoi.
+&Descends les voir. Tu n'as pas besoin qu'on te lance une corde.
+~10
+Une caravane passe. Elle porte du baume et de la myrrhe, des choses qui sentent bon. Juda, l'un des frères, a une idée : on ne va pas le tuer, on va le vendre.
+~3
+>Genèse 37, 28 (extraits)
+>Ils tirèrent et firent remonter Joseph hors de la citerne ; et ils le vendirent pour vingt sicles d'argent aux Ismaélites, qui l'emmenèrent en Égypte.
+~7
+Quand la lumière a grandi autour de lui, il a peut-être cru qu'ils regrettaient.
+~9
+@route
+La caravane s'éloigne vers le sud, au pas des chameaux. Derrière elle, il reste dix hommes, et un vêtement dont il faut bien faire quelque chose.
+Ils le trempent dans le sang d'un bouc, et ils l'envoient au père.
+~3
+>Genèse 37, 32 (extraits)
+>Voici ce que nous avons trouvé ! reconnais si c'est la tunique de ton fils, ou non.
+~8
+Regarde comme ils s'y prennent. Ils ne disent pas que Joseph est mort. Ils montrent un tissu, et ils laissent un vieil homme conclure.
+La tunique offerte par amour vient de dire son premier mensonge.
+~5
+Jacob déchire ses propres habits. Tous ses enfants viennent le consoler. Tous, même ceux qui savent.
+Et pendant des années, autour de cette table, on fera attention à ne pas prononcer certaines phrases.
+~7
+&Je te prie pour les familles qui ont un tiroir fermé à clé.
+&Tout le monde en connaît l'existence, et l'on change de sujet en passant devant.
+&Je te prie pour celui qui sait, et que cela ronge. Pour celle qui devine, et à qui l'on répond qu'elle imagine des choses.
+&Que la vérité trouve chez eux une porte assez douce pour entrer.
+~10
+En Égypte, un officier du roi achète Joseph. Il s'appelle Potiphar.
+Le jeune homme travaille bien. On lui confie les clés, les comptes, toute la maison. Il porte un vêtement de serviteur, correct, sans histoire. Le pire semble passé.
+~4
+Mais la femme du maître le veut pour elle, et elle le lui répète jour après jour. Il est esclave. Il dit non quand même. Il le dit chaque fois.
+Un jour où la maison est vide, elle l'agrippe.
+~3
+>Genèse 39, 12 et 16 (extraits)
+>Il lui laissa son vêtement dans la main, et s'enfuit au dehors.
+>Et elle posa le vêtement de Joseph à côté d'elle, jusqu'à ce que son maître rentrât à la maison.
+~9
+Elle attend le soir, avec cette étoffe posée près d'elle. Quand le mari arrive, elle l'accuse de ce qu'il a refusé de faire.
+La première tunique avait raconté que Joseph était mort. Ce vêtement-ci raconte qu'il est coupable.
+Il est vivant, il est innocent. Par deux fois, on a cru le tissu.
+~7
+Le récit ne signale pas que quelqu'un ait demandé à Joseph sa version.
+~8
+Peut-être qu'un morceau de toi circule ainsi, en ce moment. Une capture d'écran. Une phrase sortie de sa page. Une histoire où tu reconnais ton nom, et rien d'autre.
+Des gens la tiennent entre leurs doigts, et ils croient te tenir.
+~5
+Ils n'ont que le vêtement. Toi, tu es ailleurs. Tu es ici, à l'abri, et tu respires.
+~12
+>Psaume 27 (extraits)
+>Ne me livre pas au bon plaisir de mes adversaires, car il s'élève contre moi de faux témoins…
+>Car mon père et ma mère m'abandonnent, mais l'Éternel me recueillera.
+>Oh ! si je n'étais pas sûr de voir la bonté de l'Éternel sur la terre des vivants !…
+>Espère en l'Éternel ! Fortifie-toi et que ton cœur s'affermisse ! Espère en l'Éternel !
+~9
+La troisième de ces lignes n'est pas terminée. Si je n'étais pas sûr… Il y a des points de suspension dans la Bible. Il n'a pas pu finir, et on a gardé sa phrase comme elle était.
+~8
+&Seigneur, toi, tu étais dans la pièce.
+&Tu sais ce que j'ai dit, et avec quel ton. Tu sais ce que je n'ai pas fait.
+&J'ai préparé cent fois ma défense. Je l'ai récitée dans la voiture, sous la douche, devant le miroir.
+&J'aimerais pouvoir la poser cette nuit, puisque tu connais déjà le dossier.
+~5
+&Et pour toutes les personnes qui ont dit non, et que l'on n'a pas crues, je te demande un visage qui les croie.
+~9
+Le maître est en colère. On emmène Joseph. Une porte se ferme, plus lourde que celle de la maison.
+~28
+@prison
+#3 Troisième veille|Le chant du coq : celui que l'on oublie
+~6
+Dans ce chapitre, une même nouvelle revient quatre fois. L'Éternel était avec lui.
+Elle est donnée deux fois dans la belle maison, quand tout réussit. Puis deux fois encore, dans la prison.
+~3
+>Genèse 39, 20 et 21 (extraits)
+>Il fut là, en prison.
+>L'Éternel fut avec Joseph, et il étendit sur lui sa bonté.
+~9
+C'est à nous que le livre le confie. Joseph, lui, a dû voir surtout un mur.
+On peut être accompagné et ne pas le savoir. Un enfant endormi à l'arrière d'une voiture ignore qui conduit.
+~10
+Il y a des prisons qui n'ont pas de murs. On y entre le jour où l'on apprend, et l'on fait le tour de la cour.
+Qu'a-t-elle dit exactement ? Depuis quand le savait-il ? Pourquoi n'ai-je pas répondu ceci ? On repasse devant la même pierre, on lève les yeux, et il est deux heures du matin.
+~6
+Assieds-toi un moment contre le mur de la cour. Le sol est encore tiède.
+Laisse la question faire un tour sans toi.
+~12
+Elle revient. Ne te lève pas pour l'accompagner.
+~12
+Encore un tour. Elle marche moins vite.
+~14
+>Psaume 13 (extraits)
+>Jusques à quand, Éternel ! m'oublieras-tu sans cesse ? Jusques à quand me cacheras-tu ta face ?
+>Jusques à quand aurai-je des soucis dans mon âme, et chaque jour des chagrins dans mon cœur ?
+>Moi, j'ai confiance en ta bonté, j'ai de l'allégresse dans le cœur, à cause de ton salut ;
+~9
+Entre la deuxième ligne et la troisième, j'ai sauté quelques mots, mais pas le moment où tout s'arrange. Il n'y est pas.
+~8
+Un matin, dans cette prison, Joseph fait sa ronde. On lui a confié deux prisonniers de marque, l'échanson et le panetier du roi. L'un servait le vin, l'autre le pain.
+~3
+>Genèse 40, 6 et 7 (extraits)
+>Joseph, étant venu le matin vers eux, les regarda ; et voici, ils étaient tristes.
+>Pourquoi avez-vous mauvais visage aujourd'hui ?
+~9
+J'aime cette question plus que tous ses rêves.
+À dix-sept ans, il ne voyait pas les visages. À présent, il les regarde. Ces deux hommes sont tristes, et il le remarque, lui qui aurait tant de raisons de ne plus s'occuper que de lui.
+~5
+Ses frères lui ont pris sa tunique, sa maison, son pays. Cela, ils ne l'ont pas emporté. Ou bien c'est au fond du trou que c'est né.
+~8
+Après une trahison, on se promet parfois de ne plus jamais être bon. On croit que c'était la bonté, le point faible.
+Et puis un voisin a mauvaise mine, et l'on s'entend lui demander ce qui ne va pas.
+~10
+&Merci pour ce qu'ils n'ont pas réussi à me prendre.
+&J'ai encore demandé des nouvelles de quelqu'un, cette semaine. J'ai tenu une porte. J'ai ri, une fois, sans me surveiller.
+&Je ne sais pas si c'est toi, ou si c'est moi. Je soupçonne que nous étions deux.
+~10
+Les prisonniers ont rêvé. Joseph écoute, il explique. Pour le panetier, la nouvelle n'est pas bonne, et je n'en dirai pas plus à cette heure. Pour l'échanson, elle l'est : dans trois jours, il sera libre.
+Alors Joseph demande quelque chose. C'est la seule fois, dans tout le récit, où nous l'entendons plaider pour lui-même.
+~3
+>Genèse 40, 14 et 15 (extraits)
+>Mais souviens-toi de moi, quand tu seras heureux, et montre, je te prie, de la bonté à mon égard ;
+>Car j'ai été enlevé du pays des Hébreux, et ici même je n'ai rien fait pour être mis en prison.
+~8
+Dans la langue d'origine, le dernier mot est curieux. Joseph ne dit pas prison. Il dit citerne, le même mot qu'à Dothan.
+Des années ont passé, il a changé de pays, et pour lui, c'est toujours le même trou.
+~8
+Trois jours plus tard, la porte s'ouvre pour l'échanson. On devine la poignée de main, les promesses. Je parlerai de toi, compte sur moi.
+~3
+>Genèse 40, 23
+>Le chef des échansons ne pensa plus à Joseph. Il l'oublia.
+~10
+Cet homme n'était pas méchant. Il avait retrouvé son travail, et sans doute des soirées bien remplies. Il a oublié, c'est tout.
+Il y a des trahisons qui n'ont même pas voulu en être une.
+~7
+>Genèse 41, 1 (extraits)
+>Au bout de deux ans, Pharaon eut un songe.
+~7
+Deux ans. Un chapitre se termine, un autre commence, et le doigt tourne la page en une seconde.
+Joseph, lui, a passé ces deux années une nuit à la fois. La Bible n'en raconte aucune. Si tu vis en ce moment entre deux chapitres, tu sais à quoi elles ressemblaient.
+~12
+@oubli
+&Dieu des pages que personne n'a écrites, je te parle depuis l'une d'elles.
+&Il ne s'y passe rien de remarquable. Je me lève, je fais ce qu'il faut, je me couche.
+&On m'avait dit : je te rappelle. Le téléphone est sur la table de nuit, et je l'ai retourné.
+&Toi, rappelle-toi.
+~11
+>Psaume 9 (extraits)
+>L'Éternel est un refuge pour l'opprimé, un refuge au temps de la détresse.
+>Il n'oublie pas leurs cris.
+~10
+Il y a des hommes et des femmes, cette nuit, derrière de vraies portes. On éteint à heure fixe. Quelqu'un tousse à l'étage.
+Beaucoup ont fait du mal, et y pensent. Quelques-uns n'ont rien fait, et y pensent aussi.
+~3
+&Je te les confie ensemble, sans les trier.
+&Donne-leur de dormir sans tenir leurs chaussures contre eux.
+&Que la visite promise ait lieu. Que le gardien soit un homme juste. Que l'enfant, dehors, reçoive sa lettre.
+~9
+Jésus disait qu'il les connaissait de près. Il parlait d'habits, aussi.
+~3
+>Matthieu 25, 36
+>J'étais nu, et vous m'avez vêtu ; j'étais malade, et vous m'avez visité ; j'étais en prison, et vous êtes venus vers moi.
+~10
+Il nous reste un travail, avant que le ciel change. Il est délicat.
+Dans la cour, à cette heure, on prépare parfois un discours. Celui que l'on tiendra un jour à la personne. Il est parfait, il n'y manque pas une virgule, et elle baisse les yeux à la fin.
+Tu le connais par cœur. Il te tient chaud, et il te tient éveillé.
+~7
+>Romains 12, 19 (extraits)
+>Ne vous vengez point vous-mêmes, bien-aimés, mais laissez agir la colère ;
+~8
+Bien-aimés. Paul a glissé ce mot au milieu, pour des gens en colère.
+Il ne leur dit pas que leur colère est laide. Il leur propose de la remettre à quelqu'un qui saura quoi en faire.
+~7
+&Alors voici mon discours, Seigneur. Je te le remets, avec les ratures.
+&Je ne souhaite pas de bien à cette personne, ce soir. Je te le dis pour ne pas tricher.
+&Je ne te demande pas non plus de la punir. Pour le moment, je te demande de t'en charger à ma place.
+&Le tribunal est fermé. J'enlève la robe du juge, elle me serrait aux épaules.
+~14
+>Psaume 138 (extraits)
+>Quand je marche au milieu de la détresse, tu me rends la vie,
+>L'Éternel agira en ma faveur. Éternel, ta bonté dure toujours, n'abandonne pas les œuvres de tes mains !
+~10
+Quelque part dans la prison, un homme de bientôt trente ans dort sur le côté. Il ne sait pas que le roi, cette nuit, a fait un rêve.
+~32
+@seuil
+#4 Quatrième veille|Avant l'aube : des habits de rechange
+~6
+>Genèse 41, 14
+>Pharaon fit appeler Joseph. On le fit sortir en hâte de prison. Il se rasa, changea de vêtements, et se rendit vers Pharaon.
+~9
+Tout le monde court, et le récit s'arrête pour nous dire qu'il s'est changé.
+Il y a de l'eau dans une cuvette. Il passe la main sur sa joue, il ne reconnaît pas tout de suite l'homme qu'il touche. Quelqu'un lui tend une étoffe propre.
+~5
+Une tunique lui avait été arrachée. Un autre vêtement était resté dans la main de quelqu'un. Celui-ci, il l'enfile lui-même, un bras après l'autre.
+~12
+Il expliquera le rêve du roi. Sept années d'abondance, puis sept années de famine, et du blé à mettre de côté. Le soir même, peut-être, il porte du lin fin et gouverne l'Égypte.
+Je passe vite. Pour beaucoup, la sortie est plus modeste : un matin, on a faim de nouveau.
+~7
+Arrêtons-nous plutôt devant un berceau. Joseph a deux fils, et il choisit leurs noms.
+~3
+>Genèse 41, 51 et 52
+>Joseph donna au premier-né le nom de Manassé, car, dit-il, Dieu m'a fait oublier toutes mes peines et toute la maison de mon père.
+>Et il donna au second le nom d'Éphraïm, car, dit-il, Dieu m'a rendu fécond dans le pays de mon affliction.
+~8
+Pour quelqu'un qui a tout oublié, il en parle encore beaucoup.
+On ne guérit pas d'un seul tenant. Il y a des jours Manassé, où l'on n'y pense plus. Et il y a la fois suivante, où l'on y repense, avec un enfant sur les genoux.
+~9
+@freres
+Puis la famine arrive, jusque chez Jacob. Dix hommes descendent en Égypte acheter du blé. Ils s'inclinent devant le gouverneur.
+~3
+>Genèse 42, 8
+>Joseph reconnut ses frères, mais eux ne le reconnurent pas.
+~7
+C'est l'habit, sans doute. Ils ont vu le lin, le collier, les joues rasées. Une fois encore, on a regardé le vêtement.
+~4
+Joseph leur parle durement. Il ne se jette pas dans leurs bras. Il les accuse, il les met à l'épreuve, il demande à voir leur plus jeune frère.
+Je le comprends. La confiance ne se rend pas d'un coup, comme un parapluie oublié. Il a besoin de savoir qui ils sont devenus.
+~6
+Et voici qu'ils se mettent à parler entre eux, devant lui. Ils pensent que cet Égyptien ne comprend pas leur langue.
+~3
+>Genèse 42, 21
+>Oui, nous avons été coupables envers notre frère, car nous avons vu l'angoisse de son âme, quand il nous demandait grâce, et nous ne l'avons point écouté !
+~11
+Il avait donc crié.
+~7
+Nous l'apprenons ici, plus de vingt ans après. Au bord de la citerne, la page était muette. Ce sont eux qui portaient ce cri. Ils l'entendaient encore.
+~8
+>Genèse 42, 24 (extraits)
+>Il s'éloigna d'eux, pour pleurer.
+~10
+Quelqu'un vient de dire, à voix haute : oui, c'est arrivé, et nous le savions.
+Cela ne répare rien. Mais il y a des gens qui attendent cette phrase toute leur vie, plus que des excuses.
+~7
+&Dieu de vérité, tu sais quelle phrase j'attends, et de quelle bouche.
+&Elle ne viendra peut-être pas. Certains sont morts sans l'avoir dite. D'autres jurent qu'il ne s'est rien passé.
+&Alors dis-la, toi. Dis-moi que tu as entendu.
+~14
+L'histoire est longue, et il y aura un second voyage. Cette fois, le plus jeune, Benjamin, est avec eux. Un piège semble le condamner à rester esclave.
+De douleur, les frères déchirent leurs vêtements. Et Juda s'avance. Juda, qui avait eu l'idée de vendre.
+~3
+>Genèse 44, 33
+>Permets donc, je te prie, à ton serviteur de rester à la place de l'enfant, comme esclave de mon seigneur ; et que l'enfant remonte avec ses frères.
+~9
+Le même homme, devant le même choix. Il y a un enfant préféré, et l'on pourrait rentrer sans lui. Il dit : prenez-moi.
+Alors Joseph n'en peut plus. Il fait sortir tout le monde.
+~3
+>Genèse 45, 3 et 4 (extraits)
+>Je suis Joseph ! Mon père vit-il encore ?
+>Approchez-vous de moi. Et ils s'approchèrent. Il dit : Je suis Joseph, votre frère, que vous avez vendu pour être mené en Égypte.
+~9
+Votre frère. Que vous avez vendu. Il tient les deux dans la même phrase, et il ne lâche ni l'un ni l'autre.
+~10
+Ils pleurent longtemps, puis ils se parlent. Et au moment du départ, il y a cette ligne, que l'on pourrait sauter.
+~4
+>Genèse 45, 22 (extraits)
+>Il leur donna à tous des vêtements de rechange,
+~13
+Voilà à qui.
+~7
+Ceux qui lui avaient arraché sa tunique repartent avec des habits neufs. Les leurs, ils les avaient déchirés sur la route. Je pense qu'il a passé la main sur les coutures.
+~6
+Il y avait eu une seule belle étoffe pour toute une famille, et le malheur était entré par là. Cette fois, chacun a la sienne.
+Benjamin en reçoit cinq, il est vrai. Les familles restent des familles.
+~11
+Je ne te raconte pas cela pour te presser.
+Joseph avait dix-sept ans dans la citerne. Il en a près de quarante ce jour-là. Et il a d'abord vérifié que ses frères avaient changé.
+~4
+Tu peux pardonner un jour, et ne pas rouvrir ta maison. Tu peux n'en être nulle part. Si cette personne est dangereuse pour toi, reste loin d'elle, et fais-toi aider.
+Le vêtement de rechange est peut-être d'abord pour toi.
+~11
+@table
+Bien après Joseph, il y eut un autre repas, et un autre homme trahi par quelqu'un de sa table. La nuit tombait, et il le savait d'avance. Regarde ce qu'il fait de ses vêtements.
+~3
+>Jean 13, 3 à 5 (extraits)
+>Jésus, qui savait que le Père avait remis toutes choses entre ses mains, qu'il était venu de Dieu, et qu'il s'en allait à Dieu,
+>se leva de table, ôta ses vêtements, et prit un linge, dont il se ceignit.
+>Ensuite il versa de l'eau dans un bassin, et il se mit à laver les pieds des disciples,
+~9
+Judas était encore là. L'évangile ne dit pas que Jésus ait sauté quelqu'un.
+Personne ne lui arrache rien, à cet instant. Il pose ses vêtements de lui-même, et il prend une serviette.
+~5
+Ce soir-là, devant eux, il a cité un vieux psaume. Le voici.
+~3
+>Psaume 41 (extraits)
+>Celui-là même avec qui j'étais en paix, qui avait ma confiance et qui mangeait mon pain, lève le talon contre moi.
+~10
+&Jésus, tu sais donc ce que c'est.
+&Je n'ai pas à t'expliquer le bruit de la porte, ni la place vide, ni le pain qu'on n'arrive plus à avaler.
+&Reste avec ceux qui dînent seuls depuis.
+&Et lave-moi les pieds, si tu veux. J'ai beaucoup tourné dans cette cour.
+~12
+@matin
+Jacob est venu en Égypte, et il a serré son fils contre lui. Il a vécu encore, puis il est mort. Alors les frères ont repris peur. Et si Joseph avait fait semblant, pour épargner le père ?
+~3
+>Genèse 50, 19 à 21 (extraits)
+>Joseph leur dit : Soyez sans crainte ; car suis-je à la place de Dieu ?
+>Vous aviez médité de me faire du mal : Dieu l'a changé en bien,
+>Et il les consola, en parlant à leur cœur.
+~10
+Il ne dit pas que ce n'était rien. Il dit : du mal.
+Et il dit que Dieu, pendant ce temps, travaillait le même tissu par l'autre côté.
+~6
+Cette phrase est à lui. Il l'a trouvée au bout d'une vie. Si on te l'a servie trop tôt, tu avais le droit de la laisser dans l'assiette.
+Peut-être qu'un jour tu en auras une, toi aussi, avec tes propres mots. Elle n'est pas attendue pour demain.
+~12
+&Je ne vois que l'envers, Seigneur. Des nœuds, des fils coupés.
+&Je ne te demande pas de me montrer l'endroit.
+&Dis-moi seulement que tu n'as pas posé l'aiguille.
+~12
+>Psaume 30 (extraits)
+>Éternel, mon Dieu ! j'ai crié à toi, et tu m'as guéri.
+>Le soir arrivent les pleurs, et le matin l'allégresse.
+>Et tu as changé mes lamentations en allégresse, tu as délié mon sac, et tu m'as ceint de joie,
+~10
+Le sac, c'était la toile rude que l'on portait dans le deuil. Jacob l'avait mise pour Joseph. Le psaume dit que quelqu'un s'approche, et défait le nœud.
+~7
+Il ne tire pas dessus. Il a de bons doigts.
+~12
+>Ésaïe 61, 3 (extraits)
+>Une huile de joie au lieu du deuil, un vêtement de louange au lieu d'un esprit abattu,
+~14
+@silence
+Sur la chaise, tes habits de la journée ne ressemblent plus à personne.
+~9
+Laisse-les. Ils ne parlent pas de toi.
+~10
+&Que Dieu te couvre, toi à qui l'on a tant pris.
+~9
+&Qu'il te garde des langues, et qu'il garde la tienne.
+~9
+&Qu'il se souvienne de toi, le jour où l'on t'oublie.
+~10
+&Qu'il mette au matin, près de ton lit, de quoi te vêtir.
+~10
+>Psaume 147 (extraits)
+>Il guérit ceux qui ont le cœur brisé, et il panse leurs blessures.
+>Il compte le nombre des étoiles, il leur donne à toutes des noms.
+~13
+La cour est vide.
+~10
+La porte n'est plus fermée.
+~10
+Quelqu'un a remonté la couverture.
+~11
+Elle est à ta taille.
+~12
+@silence
+#5 Repos|Musique seule, jusqu'au matin
+~780
