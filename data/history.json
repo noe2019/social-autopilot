@@ -1028,5 +1028,42 @@
       "chapter": 1
     },
     "ok": true
+  },
+  {
+    "date": "2027-01-01",
+    "slot": "pm",
+    "format": "outil",
+    "episode": 3,
+    "theme": "research",
+    "source": "en = gemini:gemini-3.8-flash · fr = gemini:gemini-3.8-flash",
+    "tool": {
+      "en": "Feedly",
+      "fr": "Feedly"
+    },
+    "titles": {
+      "en": "Track your entire industry effortlessly with Feedly #Shorts",
+      "fr": "Automatise toute ta veille stratégique avec Feedly #Shorts"
+    },
+    "brief": {
+      "en": "Feedly : An AI-powered market intelligence feed that scans millions of sources to surface critical industry trends and competitors. Monitor product launches, executive hires, and partnership announcements across direct rivals automatically every morning. Spot breakout industry topics and regulatory changes before they hit mainstream headlines using Leo AI filters. Generate shareable summaries of weekly sector shifts to update your team without manually browsing dozens of newsletters.",
+      "fr": "Feedly : C'est un agrégateur d'informations équipé d'une intelligence artificielle pour filtrer tes lectures professionnelles. Tu demandes à son assistant d'isoler uniquement les lancements de produits de tes rivaux directs. Tu élimines automatiquement les sujets promotionnels ou répétitifs pour préserver ton temps de travail. Tu obtiens des synthèses claires des études sectorielles pour préparer tes réunions en quelques minutes."
+    },
+    "voice": {
+      "en": "Edge TTS en-US-AndrewMultilingualNeural",
+      "fr": "Edge TTS fr-CA-SylvieNeural"
+    },
+    "youtube": {
+      "en": "9mJl_wMsLpw",
+      "fr": "DjfXGcbcGSM"
+    },
+    "instagram": "18098180510702692",
+    "facebook": "4714620678783458",
+    "errors": [],
+    "warnings": [
+      "Playlist [en] : <HttpError 409 when requesting https://youtube.googleapis.com/youtube/v3/playlistItems?part=snippet&alt=json returned \"Requested entity already exists\". Details",
+      "Playlist [fr] : <HttpError 409 when requesting https://youtube.googleapis.com/youtube/v3/playlistItems?part=snippet&alt=json returned \"Requested entity already exists\". Details"
+    ],
+    "attempts": 1,
+    "ok": true
   }
 ]
