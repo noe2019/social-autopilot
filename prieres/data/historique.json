@@ -82,5 +82,26 @@
   "ok": true,
   "erreurs": [],
   "essais": 1
+ },
+ {
+  "date": "2027-01-01",
+  "titre": "Mettre mes pas sous ta protection",
+  "theme": "protection",
+  "verset": "Psaume 121:7",
+  "clips": [
+   "pixabay:10948",
+   "pixabay:62390",
+   "pixabay:235734",
+   "pixabay:188912",
+   "pixabay:201939",
+   "pixabay:88207"
+  ],
+  "musique": "chaleureux_2.mp3",
+  "texte": "Gemini (gemini-3.8-flash)",
+  "youtube": "Wii8MEPfagI",
+  "facebook": "1693057565610902",
+  "ok": true,
+  "erreurs": [],
+  "essais": 1
  }
 ]
