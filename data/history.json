@@ -991,5 +991,42 @@
       "fr": "écrire un post linkedin"
     },
     "ok": false
+  },
+  {
+    "date": "2027-01-01",
+    "slot": "am",
+    "format": "extrait",
+    "episode": 7,
+    "theme": "data",
+    "source": "en = gemini:gemini-3.8-flash · fr = gemini:gemini-3.8-flash",
+    "tool": {},
+    "titles": {
+      "en": "The 30-Second Client Email Drafting Method | AI in 60s #7 #Shorts",
+      "fr": "Rédige tes courriels pro en quelques secondes | L'IA en 60 s n°7 #Shorts"
+    },
+    "brief": {
+      "en": "",
+      "fr": ""
+    },
+    "voice": {
+      "en": "Edge TTS en-US-AndrewMultilingualNeural",
+      "fr": "Edge TTS fr-CA-SylvieNeural"
+    },
+    "youtube": {
+      "en": "jGq8SzvHqOI",
+      "fr": "sHDX46rQm-g"
+    },
+    "instagram": "18225166120354968",
+    "facebook": "1087748474367191",
+    "errors": [],
+    "warnings": [
+      "Playlist [en] : <HttpError 403 when requesting https://youtube.googleapis.com/youtube/v3/playlistItems?part=snippet&alt=json returned \"Forbidden\". Details: \"[{'message': 'Forbi"
+    ],
+    "attempts": 1,
+    "clip_of": {
+      "date": "2026-12-29",
+      "chapter": 1
+    },
+    "ok": true
   }
 ]
