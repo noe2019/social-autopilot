@@ -103,5 +103,26 @@
   "ok": true,
   "erreurs": [],
   "essais": 1
+ },
+ {
+  "date": "2027-01-02",
+  "titre": "Patienter dans la clarté du jour",
+  "theme": "esperance",
+  "verset": "Romains 5:5",
+  "clips": [
+   "pixabay:313145",
+   "pixabay:121876",
+   "pixabay:42470",
+   "pixabay:85679",
+   "pixabay:241923",
+   "pixabay:38344"
+  ],
+  "musique": "chaleureux_3.mp3",
+  "texte": "Gemini (gemini-3.5-flash-lite)",
+  "youtube": "W1-R_K-VZjc",
+  "facebook": "1163116103218938",
+  "ok": true,
+  "erreurs": [],
+  "essais": 1
  }
 ]
