@@ -1065,5 +1065,42 @@
     ],
     "attempts": 1,
     "ok": true
+  },
+  {
+    "date": "2027-01-02",
+    "slot": "am",
+    "format": "extrait",
+    "episode": 8,
+    "theme": "data",
+    "source": "en = gemini:gemini-3.5-flash-lite · fr = gemini:gemini-3.5-flash-lite",
+    "tool": {},
+    "titles": {
+      "en": "Stop AI Emails From Sounding Fake | AI in 60s #8 #Shorts",
+      "fr": "Garder sa voix unique avec Shortwave | L'IA en 60 s n°8 #Shorts"
+    },
+    "brief": {
+      "en": "",
+      "fr": ""
+    },
+    "voice": {
+      "en": "Edge TTS en-US-AndrewMultilingualNeural",
+      "fr": "Edge TTS fr-CA-SylvieNeural"
+    },
+    "youtube": {
+      "en": "oCWIXSPJwlk",
+      "fr": "z6uQAuHAuq4"
+    },
+    "instagram": "18001584468045673",
+    "facebook": "2152921398668409",
+    "errors": [],
+    "warnings": [
+      "Playlist [en] : <HttpError 403 when requesting https://youtube.googleapis.com/youtube/v3/playlistItems?part=snippet&alt=json returned \"Forbidden\". Details: \"[{'message': 'Forbi"
+    ],
+    "attempts": 1,
+    "clip_of": {
+      "date": "2026-12-29",
+      "chapter": 2
+    },
+    "ok": true
   }
 ]
